@@ -234,3 +234,47 @@ La revisión estática confirma que las rutas de guardado y continuación SQL es
 4. Definir el ciclo de vida de perfiles: actualizar datos de un perfil existente y permitir su eliminación o documentar formalmente su conservación.
 5. Agregar una prueba de integración que inicialice SQL Server, guarde una partida, la liste, la continúe y compare energía, realidad, misión, inventario y eventos.
 6. Completar lectura, actualización y borrado en ProyectoSemestreNEXUS; definir también una clave o nombre único para que guardar de nuevo pueda actualizar una partida existente.
+
+---
+
+## MISIÓN 03 — Infrastructure Request
+
+### Criterio de dimensionamiento
+
+Esta es una solicitud preliminar para un laboratorio de bootcamp con carga baja y grupos pequeños. NEXUS y el proyecto complementario son aplicaciones Windows Forms de escritorio; el servidor propuesto centraliza SQL Server. La interfaz gráfica y el render OpenGL se instalan y ejecutan en los equipos Windows de los usuarios, no dentro de la VM de base de datos.
+
+NEXUS no fija una versión principal del motor SQL en el repositorio: su cadena predeterminada apunta a la instancia local SQLEXPRESS. El proyecto complementario tampoco fija una versión del servidor. Se propone SQL Server 2025 Express como versión inicial común; Microsoft lo admite en Windows Server 2022 y 2025. Su límite publicado de tamaño relacional es 50 GB por base, suficiente para la práctica propuesta. Si el bootcamp ya estandarizó otra versión soportada, debe prevalecer esa versión. [Compatibilidad y requisitos de SQL Server 2025](https://learn.microsoft.com/en-us/sql/sql-server/install/hardware-and-software-requirements-for-installing-sql-server-2025?view=sql-server-ver17) · [Ediciones y límites](https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2025?view=fabric-sqldb)
+
+### Solicitud A — NEXUS
+
+| Pregunta | Solicitud preliminar |
+| --- | --- |
+| 1. Componentes en el servidor | SQL Server Database Engine, una base NEXUS, el esquema de [WindowsForms/database/002-schema.sql](WindowsForms/database/002-schema.sql), copias de seguridad y telemetría básica del servicio. La aplicación NEXUS Windows Forms/OpenGL se instala en los equipos de los jugadores. El flujo de Expediciones SQL guarda snapshots; las partidas del modo gráfico actual se guardan localmente como JSON. |
+| 2. Sistema operativo y software | VM en Proxmox VE con Windows Server 2022 Standard x64 y SQL Server 2025 Express. SQL Server 2025 soporta Windows Server 2022. En clientes: Windows 10/11 compatible, .NET 10 Desktop Runtime y el paquete Microsoft.Data.SqlClient incluido por el proyecto. [Requisitos de SQL Server 2025](https://learn.microsoft.com/en-us/sql/sql-server/install/hardware-and-software-requirements-for-installing-sql-server-2025?view=sql-server-ver17) · [Sistemas operativos compatibles con .NET 10](https://learn.microsoft.com/en-us/dotnet/core/install/windows) |
+| 3. Recursos | 2 vCPU, 4 GB RAM y 80 GB SSD para la VM. Reserva inicial de 20 GB dentro del almacenamiento para copias de seguridad locales; mover respaldos periódicos fuera de la VM. |
+| 4. Motor y versión | El código actual utiliza SQL Server y una instancia llamada SQLEXPRESS por defecto, pero no registra la versión mayor instalada. Propuesta para el bootcamp: SQL Server 2025 Express. La base tendría un tamaño máximo publicado de 50 GB en Express. |
+| 5. Conexión | Clientes Windows Forms por la red interna del laboratorio o VPN al nombre/IP privado de la VM, vía TCP 1433. Configurar NEXUS_SQL_CONNECTION_STRING con la instancia central. Autorizar solo la subred de estudiantes; usar autenticación de Windows del dominio si existe o una cuenta SQL exclusiva con permisos mínimos. No exponer el puerto SQL a Internet. |
+| 6. Justificación | Las partidas contienen perfiles, progreso, inventario, eventos y snapshot JSON, pero el volumen de un grupo de práctica es pequeño. 2 vCPU/4 GB superan los mínimos de instalación de Express y dejan capacidad para Windows Server y copias. 80 GB cubren el sistema operativo, motor, datos y registros iniciales; se debe revisar el crecimiento real después del piloto. |
+
+### Solicitud B — Proyecto semestral complementario
+
+| Pregunta | Solicitud preliminar |
+| --- | --- |
+| 1. Componentes en el servidor | SQL Server Database Engine y una base separada, por ejemplo NEXUS_Semestre, con la tabla ExpeditionSave definida en [ProyectoSemestreNEXUS/schema.sql](ProyectoSemestreNEXUS/schema.sql). La aplicación Windows Forms se ejecuta en los equipos clientes. |
+| 2. Sistema operativo y software | VM en Proxmox VE con Windows Server 2022 Standard x64 y SQL Server 2025 Express, compartiendo versión con NEXUS. En clientes: Windows 10/11 compatible y .NET 10 Desktop Runtime; el proyecto referencia Microsoft.Data.SqlClient. |
+| 3. Recursos | 2 vCPU, 4 GB RAM y 60 GB SSD para una VM de base de datos aislada. Si se consolida con NEXUS en una única VM SQL, solicitar 4 vCPU, 8 GB RAM y 120 GB SSD totales, con bases separadas y respaldos independientes. |
+| 4. Motor y versión | El proyecto usa SQL Server y Microsoft.Data.SqlClient 6.1.3; no especifica la versión del motor. Propuesta: SQL Server 2025 Express, igual que NEXUS. |
+| 5. Conexión | Aplicación cliente por LAN/VPN al servidor SQL central, TCP 1433, con NEXUS_SQL_CONNECTION apuntando a NEXUS_Semestre. Mantener la misma regla de firewall y autenticación con privilegios mínimos. |
+| 6. Justificación | El esquema de práctica tiene una tabla y guarda pocos campos por partida; el consumo esperado es menor que NEXUS. 2 vCPU/4 GB/60 GB ofrece aislamiento didáctico y margen para sistema operativo, motor y respaldos. Puede compartir la VM SQL de NEXUS si el bootcamp prefiere reducir recursos, manteniendo bases y permisos separados. |
+
+### Componentes que no requieren alojarse en el servidor
+
+Ninguno de los dos proyectos tiene una interfaz web ni un servidor de aplicación HTTP. No se solicita IIS, contenedores ni GPU para la VM de SQL. La compilación Windows Forms, controles gráficos y OpenGL se ejecutan en cada PC cliente. En los equipos debe instalarse .NET 10 Desktop Runtime; Windows Server y SQL Server van en el servidor virtualizado. [Instalación de .NET en Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
+
+### Condiciones y datos pendientes para aprobar la solicitud
+
+- Confirmar concurrencia esperada, número de usuarios, tamaño y retención de respaldos; el dimensionamiento asume un piloto de baja carga.
+- Confirmar licenciamiento de Windows Server y la política de Windows Authentication del bootcamp. La edición Express de SQL Server no resuelve el licenciamiento del sistema operativo invitado.
+- Confirmar si se usarán dos VM aisladas o una VM SQL compartida. La opción compartida es suficiente para el piloto y conserva bases separadas.
+- Probar conexión remota desde un cliente y el flujo de guardar/listar/continuar de NEXUS con SQL Server activo antes de producción.
+- El repositorio no permite confirmar qué versión de SQL Server está instalada actualmente; SQL Server 2025 Express es una recomendación para la nueva VM, no una afirmación sobre el entorno actual.
