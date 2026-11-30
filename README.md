@@ -175,3 +175,62 @@ public async Task SaveAsync(Explorer explorer, CancellationToken cancellationTok
 ## Mejora pendiente / información faltante
 
 El proyecto original del semestre no estaba disponible, por lo que creé un proyecto complementario ejecutable con los ejemplos de colección, POO, Windows Forms y SQL Server. Para sustituirlo por el proyecto auténtico del curso, se necesitará su carpeta o enlace. El informe distingue ese material nuevo del código existente en NEXUS.
+
+---
+
+## MISIÓN 02 — Database Assessment
+
+### Alcance y método
+
+Se revisaron el esquema y el código del repositorio: [esquema SQL](WindowsForms/database/002-schema.sql), [NexusPersistence.cs](WindowsForms/NexusPersistence.cs), [NexusForm.cs](WindowsForms/NexusForm.cs) y el proyecto complementario [ProyectoSemestreNEXUS](ProyectoSemestreNEXUS/README.md). La matriz refleja operaciones implementadas en el código. No se ejecutó una sesión contra SQL Server en este entorno; por eso no se afirma que la conexión o las consultas hayan sido probadas en una instancia activa.
+
+### Tablas y CRUD en NEXUS
+
+| Tabla | Create | Read | Update | Delete |
+| --- | --- | --- | --- | --- |
+| ExplorerProfile (exploradores) | Sí: se crea al guardar si el nombre no existe | Sí: búsqueda por nombre y unión al listar partidas | Pendiente: el perfil existente no actualiza género, edad, condición física ni personaje | N/A en la interfaz actual; no hay borrado de perfiles |
+| Reality (realidades) | Sí: catálogo insertado/asegurado por código | Sí: se consulta al guardar y listar partidas | N/A: catálogo de referencia | N/A: catálogo de referencia |
+| MissionDefinition (misiones) | Sí: se asegura al guardar | Sí: búsqueda por nombre | N/A: definiciones fijas en el juego | N/A: definiciones fijas en el juego |
+| MissionObjective (objetivos definidos) | Sí: se insertan los objetivos que falten | Sí: se consulta para registrar progreso | N/A: catálogo de objetivos | N/A: catálogo de objetivos |
+| Expedition (partidas SQL) | Sí: se crea si no existe el nombre para ese explorador | Sí: listado y carga del snapshot | Sí: SaveAsync actualiza la partida existente | Sí: DeleteAsync elimina la partida |
+| ItemDefinition (catálogo de objetos) | Sí: se crea el objeto si falta | Sí: búsqueda por nombre y tipo al guardar | N/A: catálogo sin editor en la aplicación | N/A: se conserva como referencia |
+| InventoryItem (inventario relacional) | Sí: se insertan los objetos al guardar | Parcial: la partida se restaura desde SnapshotJson; no se consulta directamente esta tabla para cargar el inventario | Sí, por reemplazo: se borran y se insertan otra vez las filas del inventario en la misma transacción | Sí: reemplazo al guardar y borrado en cascada al eliminar la partida |
+| ExpeditionMission (misión de una partida) | Sí: se crea si falta | Sí: se consulta para asociar el progreso | Sí: se actualiza estado y experiencia | Sí: borrado en cascada desde Expedition |
+| ObjectiveProgress (progreso por objetivo) | Sí: se insertan filas al guardar | Sí: se cuentan objetivos completados para el listado | Sí, por reemplazo: se vuelven a insertar los valores actuales al guardar | Sí: reemplazo al guardar y borrado en cascada |
+| GameEvent (eventos de partida) | Sí: se insertan eventos al guardar | Parcial: los eventos se restauran desde SnapshotJson; no hay lectura directa de esta tabla | Sí, por reemplazo: se eliminan y se vuelven a insertar en la transacción | Sí: reemplazo al guardar y borrado en cascada |
+
+El esquema declara diez tablas. Las tablas de catálogo (Reality, MissionDefinition, MissionObjective e ItemDefinition) no tienen edición o eliminación desde el juego; esas operaciones no son necesarias para el flujo actual. Las partidas y sus datos dependientes sí tienen ciclo de vida. SaveAsync reemplaza filas hijas dentro de una transacción y confirma todo junto; si ocurre un error, revierte los cambios.
+
+### Matriz del proyecto semestral complementario
+
+El proyecto de ejemplo tiene una sola tabla:
+
+| Tabla | Create | Read | Update | Delete |
+| --- | --- | --- | --- | --- |
+| ExpeditionSave | Sí: schema.sql crea la tabla; SaveAsync inserta una fila | Pendiente: no hay consulta ni pantalla para listar/cargar partidas | Pendiente: cada guardado inserta una fila nueva, no actualiza una existente | Pendiente: no hay operación de borrado |
+
+El esquema debe ejecutarse manualmente en la base NEXUS y la aplicación necesita la variable NEXUS_SQL_CONNECTION. El proyecto es complementario y no reemplaza al proyecto original del semestre, que no se proporcionó.
+
+### Guardar y continuar en NEXUS
+
+El código contiene dos flujos distintos de guardado:
+
+- **Expediciones SQL (modo clásico):** la opción SQL del menú abre ShowSavedGames; el listado usa ListAsync y el botón CONTINUAR llama LoadAsync. La carga deserializa SnapshotJson y StartGame restaura el estado mediante Program.RestaurarPartida. Guardar llama CapturarPartida y SaveAsync, que crea o actualiza por explorador y nombre de partida, guarda el snapshot y sincroniza inventario, objetivos y eventos dentro de una transacción.
+- **Continuar / aventura (modo gráfico):** usa el sistema de archivos local de AdventureGameControl, no las tablas SQL. Sus guardados están en JSON en la carpeta local de datos de NEXUS.
+
+La revisión estática confirma que las rutas de guardado y continuación SQL están conectadas en el código. La ejecución real depende de que SQL Server esté iniciado, exista permiso para crear la base NEXUS durante la inicialización y la cadena de conexión apunte a la instancia correcta. No se pudo confirmar desde este entorno que la instancia local abra, guarde y recupere una partida de extremo a extremo.
+
+### Operaciones identificadas
+
+**Implementadas en NEXUS:** crear/verificar la base y el esquema; guardar y actualizar una partida SQL; listar, cargar y eliminar expediciones SQL; persistir el snapshot y las filas relacionales con una transacción. El esquema se copia a la salida de Windows Forms durante la compilación.
+
+**Pendientes o parciales:** actualizar y borrar perfiles; leer InventoryItem y GameEvent directamente desde sus tablas; ejecutar una prueba de ida y vuelta con una instancia SQL Server; implementar CRUD para el ejemplo complementario.
+
+### Mejoras pendientes de base de datos
+
+1. Añadir migraciones versionadas; ahora InitializeAsync vuelve a ejecutar el archivo de esquema completo, que depende de comprobaciones idempotentes.
+2. Elegir una fuente de verdad para el estado de la partida: el snapshot JSON y las tablas hijas se escriben juntos, pero la carga lee el JSON, no reconstruye el estado desde las tablas normalizadas.
+3. Usar RowVersion para detectar dos guardados concurrentes; la columna existe en Expedition, pero el código no la comprueba al actualizar.
+4. Definir el ciclo de vida de perfiles: actualizar datos de un perfil existente y permitir su eliminación o documentar formalmente su conservación.
+5. Agregar una prueba de integración que inicialice SQL Server, guarde una partida, la liste, la continúe y compare energía, realidad, misión, inventario y eventos.
+6. Completar lectura, actualización y borrado en ProyectoSemestreNEXUS; definir también una clave o nombre único para que guardar de nuevo pueda actualizar una partida existente.
