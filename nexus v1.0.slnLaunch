@@ -3,7 +3,7 @@
     "Name": "NEXUS Windows Forms",
     "Projects": [
       {
-        "Path": "WindowsForms\\NEXUS-WindowsForms.csproj",
+        "Path": "nexus 3.csproj",
         "Action": "Start"
       }
     ]

@@ -125,19 +125,19 @@ internal sealed class NexusForm : Form
         nav.Controls.Add(NavButton("▣   Expediciones SQL", false, () => ShowSavedGames(true)));
         nav.Controls.Add(NavButton("⚙   Configuración SQL", false, InitializeDatabase));
         nav.Controls.Add(NavButton("▥   Estadísticas", false, ShowStatistics));
-        nav.Controls.Add(NavButton("◇   Realidades", false, () => MessageBox.Show("La aventura recorre las cuatro realidades de Nexus: Tierra-01, Tierra-02, Tierra-07 y Nexus-09.", "NEXUS")));
+        nav.Controls.Add(NavButton("◇   Realidades", false, () => MessageBox.Show("La campaña recorre seis realidades, desde el Bosque Vivo hasta el Reino de los Dragones.", "NEXUS")));
         nav.Controls.Add(NavButton("⏻   Salir", false, Close));
         sidebar.Controls.Add(nav);
 
         var content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(22), BackColor = Color.FromArgb(9, 9, 27) };
         var hero = new Panel { Dock = DockStyle.Fill, BackColor = Panel, BackgroundImage = LoadArtwork(hubPath), BackgroundImageLayout = ImageLayout.Zoom, Padding = new Padding(30) };
         var welcome = new Label { Text = "NEXUS", Dock = DockStyle.Top, Height = 76, ForeColor = Color.White, Font = new Font("Segoe UI", 34, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
-        var subtitle = new Label { Text = "HACE 17 AÑOS, UNA FRACTURA APAGÓ LAS ESTRELLAS.\r\nIRIS despertó en una señal perdida; ahora cuatro realidades piden ayuda y el Titán guarda la verdad.", Dock = DockStyle.Top, Height = 74, ForeColor = Color.FromArgb(230, 224, 245), Font = new Font("Segoe UI", 12, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
+        var subtitle = new Label { Text = "HACE 17 AÑOS, UNA FRACTURA APAGÓ LAS ESTRELLAS.\r\nIRIS despertó en una señal perdida; seis realidades piden ayuda y el último dragón guarda la verdad.", Dock = DockStyle.Top, Height = 74, ForeColor = Color.FromArgb(230, 224, 245), Font = new Font("Segoe UI", 12, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
         var badge = new Label { Text = "MISIÓN PRINCIPAL     ◆     LA ANOMALÍA PERDIDA", Dock = DockStyle.Bottom, Height = 42, ForeColor = Cyan, Font = new Font("Segoe UI", 10, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
         var launchStrip = new Panel { Dock = DockStyle.Bottom, Height = 104, BackColor = Color.FromArgb(218, 7, 9, 28), Padding = new Padding(16, 14, 16, 14) };
         var launch = StyledButton("INICIAR EXPEDICIÓN   ▶", Color.FromArgb(111, 31, 211), Color.White, 260, 62);
         launch.Dock = DockStyle.Left; launch.Font = new Font("Segoe UI", 12, FontStyle.Bold); launch.Click += (_, _) => BeginNewAdventure();
-        var launchInfo = new Label { Text = "4 REALIDADES  ·  4 MAZMORRAS  ·  UNA CAMPAÑA\r\nBosque vivo  /  Zona zombi  /  Frontera criogénica  /  Ciudad digital", Dock = DockStyle.Fill, ForeColor = Color.FromArgb(211, 218, 237), Font = new Font("Segoe UI", 10, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(20, 0, 0, 0) };
+        var launchInfo = new Label { Text = "6 REALIDADES  ·  6 MAZMORRAS  ·  UNA CAMPAÑA\r\nBosque vivo / Zona zombi / Hielo / Ciudad digital / Valle cretáceo / Reino de los Dragones", Dock = DockStyle.Fill, ForeColor = Color.FromArgb(211, 218, 237), Font = new Font("Segoe UI", 9, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(20, 0, 0, 0) };
         launchStrip.Controls.Add(launchInfo); launchStrip.Controls.Add(launch);
         hero.Controls.Add(subtitle); hero.Controls.Add(welcome); hero.Controls.Add(launchStrip); hero.Controls.Add(badge);
         hero.Paint += (_, e) => { using var pen = new Pen(Color.FromArgb(90, Cyan), 1); e.Graphics.DrawRectangle(pen, 0, 0, hero.Width - 1, hero.Height - 1); };
@@ -352,14 +352,15 @@ internal sealed class NexusForm : Form
     private void ShowWorldSelection()
     {
         var page = new Panel { Dock = DockStyle.Fill, BackColor = Ink, BackgroundImage = LoadArtwork(hubPath), BackgroundImageLayout = ImageLayout.Stretch };
-        page.Controls.Add(MakeSectionHeader("SELECCIONA UNA REALIDAD", "Cinco dimensiones con terreno, criaturas y rutas propias. El valle cretáceo es una expedición de alto riesgo."));
+        page.Controls.Add(MakeSectionHeader("SELECCIONA UNA REALIDAD", "Seis dimensiones con terreno, criaturas y rutas propias. El Valle Cretáceo y el Reino de los Dragones son expediciones de alto riesgo."));
         var worlds = new (string Name, string Description, Color Accent)[]
         {
             ("TIERRA-01 · BOSQUE VIVO", "Bosques, río, refugio y ruinas antiguas.", Color.FromArgb(86, 200, 121)),
             ("TIERRA-02 · ZONA ZOMBI", "Calles destruidas, edificios evacuados y robots infectados.", Color.FromArgb(212, 127, 81)),
             ("TIERRA-07 · FRONTERA CRIOGÉNICA", "Glaciares, pasos helados y una estación científica.", Color.FromArgb(103, 197, 235)),
             ("NEXUS-09 · CIUDAD DIGITAL", "Avenidas de neón, barreras de datos y la ciudad central.", Color.FromArgb(166, 117, 255)),
-            ("TIERRA-04 · VALLE CRETÁCEO", "Selva antigua, helechos gigantes y depredadores. Alfa recomendado: nivel 3.", Color.FromArgb(192, 166, 78))
+            ("TIERRA-04 · VALLE CRETÁCEO", "Selva antigua, helechos gigantes y depredadores. Alfa recomendado: nivel 3.", Color.FromArgb(192, 166, 78)),
+            ("TIERRA-06 · REINO DE LOS DRAGONES", "Islas volcánicas, acantilados y dragones por descubrir. Forja un vínculo con Varkuun, el Alfa del Umbral. Mundo final · nivel 5 recomendado.", Color.FromArgb(72, 211, 203))
         };
         var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2, Padding = new Padding(28, 88, 28, 82), BackColor = Color.FromArgb(212, 6, 8, 27) };
         for (int i = 0; i < 3; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
@@ -378,7 +379,6 @@ internal sealed class NexusForm : Form
             choose.Click += (_, _) => SelectWorld(); surface.Click += (_, _) => SelectWorld(); name.Click += (_, _) => SelectWorld(); description.Click += (_, _) => SelectWorld();
             surface.Controls.Add(description); surface.Controls.Add(choose); surface.Controls.Add(name); surface.Controls.Add(preview); card.Controls.Add(surface);
             int row = i / 3, column = i % 3;
-            if (row == 1 && worlds.Length == 5) column++;
             grid.Controls.Add(card, column, row);
         }
         var footer = new Panel { Dock = DockStyle.Bottom, Height = 64, BackColor = Color.FromArgb(235, 8, 7, 26), Padding = new Padding(20, 10, 20, 10) };
@@ -421,7 +421,7 @@ internal sealed class NexusForm : Form
                 int height = 22 + (i % 3) * 7;
                 graphics.FillRectangle(silhouette, x + 11, bounds.Bottom - height - 10, 4, height);
                 graphics.FillEllipse(silhouette, x, bounds.Bottom - height - 22, 27, 26);
-                if (world == 5)
+                if (world == 5 || world == 6)
                 {
                     graphics.FillEllipse(silhouette, x - 6, bounds.Bottom - height - 3, 20, 15);
                     graphics.FillEllipse(silhouette, x + 12, bounds.Bottom - height - 27, 18, 19);
@@ -438,6 +438,18 @@ internal sealed class NexusForm : Form
             graphics.FillRectangle(silhouette, dx - 8, ground - 8, 5, 11);
             graphics.FillRectangle(silhouette, dx + 9, ground - 8, 5, 11);
             graphics.FillEllipse(glow, dx + 24, ground - 29, 3, 3);
+        }
+        if (world == 6)
+        {
+            int ground = bounds.Bottom - 13, dx = bounds.Left + bounds.Width / 2;
+            graphics.FillPolygon(silhouette, [new Point(dx - 12, ground - 16), new Point(dx - 31, ground - 40), new Point(dx - 13, ground - 31), new Point(dx - 35, ground - 50), new Point(dx - 4, ground - 34)]);
+            graphics.FillPolygon(silhouette, [new Point(dx + 7, ground - 16), new Point(dx + 28, ground - 40), new Point(dx + 13, ground - 31), new Point(dx + 36, ground - 49), new Point(dx + 18, ground - 31)]);
+            graphics.FillEllipse(silhouette, dx - 14, ground - 25, 35, 17);
+            graphics.FillEllipse(silhouette, dx + 12, ground - 34, 18, 18);
+            graphics.FillPolygon(silhouette, [new Point(dx + 24, ground - 24), new Point(dx + 42, ground - 31), new Point(dx + 30, ground - 19)]);
+            graphics.FillPolygon(silhouette, [new Point(dx - 6, ground - 18), new Point(dx - 3, ground - 5), new Point(dx + 1, ground - 18)]);
+            graphics.FillPolygon(silhouette, [new Point(dx + 10, ground - 18), new Point(dx + 17, ground - 5), new Point(dx + 18, ground - 18)]);
+            graphics.FillEllipse(glow, dx + 25, ground - 31, 3, 3);
         }
         using var line = new Pen(Color.FromArgb(95, accent), 1.2f);
         graphics.DrawLine(line, bounds.Left, bounds.Bottom - 1, bounds.Right, bounds.Bottom - 1);
@@ -554,7 +566,7 @@ internal sealed class NexusForm : Form
         var heading = new Label { Text = "ELIGE UNA EXPEDICIÓN", Left = 18, Top = 14, Width = 700, Height = 32, ForeColor = Cyan, Font = new Font("Segoe UI", 15, FontStyle.Bold) };
         var subheading = new Label { Text = "Revisa el mundo, nivel, salud y equipo guardados antes de continuar.", Left = 18, Top = 45, Width = 700, Height = 25, ForeColor = Color.FromArgb(201, 212, 235), Font = new Font("Segoe UI", 9) };
         var list = new ListBox { Left = 18, Top = 76, Width = 724, Height = 320, BackColor = Color.FromArgb(10, 9, 29), ForeColor = Color.White, Font = new Font("Segoe UI", 10), DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 62, IntegralHeight = false };
-        string[] worlds = ["TIERRA-01 · BOSQUE VIVO", "TIERRA-02 · ZONA ZOMBI", "TIERRA-07 · FRONTERA CRIOGÉNICA", "NEXUS-09 · CIUDAD DIGITAL", "TIERRA-04 · VALLE CRETÁCEO"];
+        string[] worlds = AdventureGameControl.WorldNamesForUi;
         list.DrawItem += (_, e) =>
         {
             if (e.Index < 0 || e.Index >= list.Items.Count) return;
@@ -567,7 +579,7 @@ internal sealed class NexusForm : Form
             using var detailFont = new Font("Segoe UI", 8.5f);
             e.Graphics.FillRectangle(background, e.Bounds);
             e.Graphics.DrawString($"{save.Name}  ·  {save.Explorer}", titleFont, titleBrush, e.Bounds.Left + 12, e.Bounds.Top + 8);
-            e.Graphics.DrawString($"{worlds[Math.Clamp(save.World, 1, 5) - 1]}  ·  NIVEL {save.Level}  ·  ♥ {save.Hp}/{save.MaxHp}  ·  ◈ {save.Coins} créditos", detailFont, detailBrush, e.Bounds.Left + 12, e.Bounds.Top + 31);
+            e.Graphics.DrawString($"{worlds[Math.Clamp(save.World, 1, 6) - 1]}  ·  NIVEL {save.Level}  ·  ♥ {save.Hp}/{save.MaxHp}  ·  ◈ {save.Coins} créditos", detailFont, detailBrush, e.Bounds.Left + 12, e.Bounds.Top + 31);
             e.Graphics.DrawString($"Arma: {save.Weapon}  ·  Equipo: {save.Armor}  ·  Guardada: {save.Updated:g}", detailFont, detailBrush, e.Bounds.Left + 12, e.Bounds.Top + 46);
             e.DrawFocusRectangle();
         };
@@ -585,7 +597,7 @@ internal sealed class NexusForm : Form
         {
             if (list.SelectedIndex < 0 || list.SelectedIndex >= saves.Count) return;
             var selectedSave = saves[list.SelectedIndex];
-            string summary = $"{selectedSave.Name}\r\n{worlds[Math.Clamp(selectedSave.World, 1, 5) - 1]} · Nivel {selectedSave.Level}\r\nSalud {selectedSave.Hp}/{selectedSave.MaxHp} · {selectedSave.Coins} créditos\r\nArma: {selectedSave.Weapon} · Protección: {selectedSave.Armor}";
+            string summary = $"{selectedSave.Name}\r\n{worlds[Math.Clamp(selectedSave.World, 1, 6) - 1]} · Nivel {selectedSave.Level}\r\nSalud {selectedSave.Hp}/{selectedSave.MaxHp} · {selectedSave.Coins} créditos\r\nArma: {selectedSave.Weapon} · Protección: {selectedSave.Armor}";
             if (MessageBox.Show("¿Continuar con esta partida?\r\n\r\n" + summary, "NEXUS · confirmar carga", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             dialog.Tag = selectedSave.Name; dialog.DialogResult = DialogResult.OK; dialog.Close();
         };
@@ -607,7 +619,7 @@ internal sealed class NexusForm : Form
     private void StartAdventure(AdventureGameControl.SaveData saved, int world)
     {
         AcceptButton = null;
-        selectedWorld = Math.Clamp(world, 1, 5);
+        selectedWorld = Math.Clamp(world, 1, 6);
         var adventure = new AdventureGameControl(explorerName, selectedFemale, selectedCharacter, ShowHub, saved, selectedWorld);
         activeAdventure = adventure;
         KeyDown -= ForwardAdventureKey;

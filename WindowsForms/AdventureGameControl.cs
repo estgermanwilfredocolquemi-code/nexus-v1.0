@@ -7,22 +7,23 @@ using System.Windows.Forms;
 
 namespace NexusWinForms;
 
-/// <summary>The graphical, four-reality adventure layer for the original NEXUS game.</summary>
+/// <summary>The graphical, six-reality adventure layer for the original NEXUS game.</summary>
 internal sealed class AdventureGameControl : UserControl
 {
-    private const int WorldCount = 5;
+    private const int WorldCount = 6;
     private static readonly Color Ink = Color.FromArgb(8, 12, 27);
     private static readonly Color PanelColor = Color.FromArgb(17, 29, 49);
     private static readonly Color Cyan = Color.FromArgb(119, 226, 255);
     private static readonly string SaveFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NEXUS", "Partidas");
-    private static readonly string[] Realities = ["TIERRA-01", "TIERRA-02", "TIERRA-07", "NEXUS-09", "TIERRA-04"];
-    private static readonly string[] WorldNames = ["TIERRA-01 · BOSQUE VIVO", "TIERRA-02 · ZONA ZOMBI", "TIERRA-07 · FRONTERA CRIOGÉNICA", "NEXUS-09 · CIUDAD DIGITAL", "TIERRA-04 · VALLE CRETÁCEO"];
+    private static readonly string[] Realities = ["TIERRA-01", "TIERRA-02", "TIERRA-07", "NEXUS-09", "TIERRA-04", "TIERRA-06"];
+    private static readonly string[] WorldNames = ["TIERRA-01 · BOSQUE VIVO", "TIERRA-02 · ZONA ZOMBI", "TIERRA-07 · FRONTERA CRIOGÉNICA", "NEXUS-09 · CIUDAD DIGITAL", "TIERRA-04 · VALLE CRETÁCEO", "TIERRA-06 · REINO DE LOS DRAGONES"];
     private static readonly string[] WorldLore = [
         "La primera fractura partió el cielo sobre el Bosque Vivo. Mara Veld mantiene encendido el Refugio Raíz mientras busca a la cartógrafa que oyó por primera vez la voz de IRIS.",
         "La Zona Cero cayó cuando Némesis reescribió las órdenes de evacuación. Vexa conoce cada calle, pero aún busca a su hermano entre las máquinas infectadas.",
         "La científica Niva Orun sigue transmitiendo desde una estación bajo el hielo. Sus datos podrían demostrar quién abrió realmente los portales.",
         "En NEXUS-09, el Titán protege el núcleo de la anomalía. Kael-7 y los desertores saben que el robot no nació hostil: alguien le borró sus recuerdos.",
-        "TIERRA-04 conserva un ecosistema imposible bajo una cúpula temporal. La paleobióloga Yara Sol busca el origen de las criaturas y necesita que alguien cruce el valle sin despertar al depredador alfa."];
+        "TIERRA-04 conserva un ecosistema imposible bajo una cúpula temporal. La paleobióloga Yara Sol busca el origen de las criaturas y necesita que alguien cruce el valle sin despertar al depredador alfa.",
+        "TIERRA-06 es un archipiélago volcánico donde los dragones planean entre acantilados y fumarolas. Eira Nhal protege sus nidos y busca frenar a Varkuun, el Alfa del Umbral, antes de que la anomalía alcance los cielos."];
     // Each reality is a large, scrolling region. The camera only shows a portion
     // at once, and undiscovered terrain remains hidden until the explorer travels.
     // Each reality is a large, procedurally textured region with plenty of room
@@ -55,6 +56,7 @@ internal sealed class AdventureGameControl : UserControl
         public List<string> ClearedEnemies { get; set; } = [];
         public List<string> DiscoveredTiles { get; set; } = [];
         public bool IrisAwake { get; set; }
+        public bool DragonBonded { get; set; }
         public bool InDungeon { get; set; }
         public bool PrologueSeen { get; set; }
         public int DungeonX { get; set; } = 1;
@@ -170,11 +172,13 @@ internal sealed class AdventureGameControl : UserControl
     internal bool SceneInDungeon => data.InDungeon;
     internal bool SceneInBattle => mode == "battle" && enemy != null;
     internal bool SceneHasIris => data.IrisAwake;
+    internal bool SceneHasDragonCompanion => data.DragonBonded && data.World == 6 && !data.InDungeon && !SceneInBattle;
     internal int SceneCharacter => data.CharacterId;
     internal float SceneFacingAngle => lastMoveX switch { 1 => -90f, -1 => 90f, _ => lastMoveY > 0 ? 180f : 0f };
     internal bool SceneEnemyIsBoss => enemy?.Boss == true;
     internal float SceneEnemyHealthFraction => enemy == null ? 0 : enemy.Hp / (float)Math.Max(1, enemy.MaxHp);
     internal bool SceneAttackFlash => DateTime.UtcNow < battleImpactUntil;
+    internal static string[] WorldNamesForUi => WorldNames;
     internal uint SceneNoise(int x, int y) => CellNoise(data.World, x, y);
     internal char SceneTile(int x, int y)
     {
@@ -269,16 +273,16 @@ internal sealed class AdventureGameControl : UserControl
         panel.Controls.Add(MakeAction("EQUIPAR OBJETO DEL INVENTARIO", () => { CloseOverlay(); ShowInventory(); }));
     });
 
-    private void ShowMissions() => ShowOverlay("DIARIO DE MISIÓN", "Objetivo principal y encargos secundarios de las cinco realidades.", panel =>
+    private void ShowMissions() => ShowOverlay("DIARIO DE MISIÓN", "Objetivo principal y encargos secundarios de las seis realidades.", panel =>
     {
         var list = MakeList();
         for (int w = 1; w <= WorldCount; w++)
         {
             string key = "main-" + w;
             bool mainComplete = data.CompletedMissions.Contains(key) || data.DefeatedBosses.Contains("boss-" + w);
-            string bossObjective = w == 4 && !data.IrisAwake ? "Nivel 2 requerido · despierta a IRIS" : w == 5 && data.Level < 3 ? "Nivel 3 recomendado · prepara tu equipo" : "Derrota al jefe de la mazmorra";
+            string bossObjective = w == 4 && !data.IrisAwake ? "Nivel 2 requerido · despierta a IRIS" : w == 5 && data.Level < 3 ? "Nivel 3 recomendado · prepara tu equipo" : w == 6 && data.Level < 5 ? "Nivel 5 recomendado · prepara tu equipo" : "Derrota al jefe de la mazmorra";
             list.Items.Add((mainComplete ? "✓" : "○") + $" PRINCIPAL · {WorldNames[w - 1]} · {(mainComplete ? "Jefe derrotado, portal abierto" : bossObjective)}");
-            string objective = w switch { 1 => "Abre un cofre de suministros", 2 => "Derrota 3 robots de esta zona", 3 => "Recupera el cofre de la mazmorra", 4 => "Derrota al Titán NEXUS", _ => "Rastrea 3 depredadores del valle" };
+            string objective = w switch { 1 => "Abre un cofre de suministros", 2 => "Derrota 3 robots de esta zona", 3 => "Recupera el cofre de la mazmorra", 4 => "Derrota al Titán NEXUS", 5 => "Rastrea 3 depredadores del valle", _ => "Sigue 3 rastros de dragón" };
             bool sideComplete = data.CompletedMissions.Contains("side-" + w);
             string questState = sideComplete ? "COMPLETADA" : data.AcceptedMissions.Contains("side-" + w) ? "ACEPTADA" : "HABLA CON " + QuestNpcName(w).ToUpperInvariant();
             list.Items.Add((sideComplete ? "✓" : "○") + $" SECUNDARIA · {objective} · {questState} · {SecondaryProgress(w)}");
@@ -288,7 +292,7 @@ internal sealed class AdventureGameControl : UserControl
         panel.Controls.Add(list);
     });
 
-    private void ShowMapInfo() => ShowOverlay("MAPA DE REALIDADES", "Cinco mundos conectados. Los portales se activan al derrotar al guardián de cada mazmorra.", panel =>
+    private void ShowMapInfo() => ShowOverlay("MAPA DE REALIDADES", "Seis mundos conectados. Los portales se activan al derrotar al guardián de cada mazmorra.", panel =>
     {
         var list = MakeList();
         int revealed = data.DiscoveredTiles.Count(k => k.StartsWith(data.World + ":"));
@@ -298,7 +302,7 @@ internal sealed class AdventureGameControl : UserControl
         list.Items.Add("SEÑALES LEJANAS: suministro al este (35,20) · enlace de misión al sureste (49,31) · alijo al noreste (51,6)");
         for (int i = 0; i < WorldCount; i++)
         {
-            string requirement = i == 3 ? " · Titán: nivel 2 + IRIS" : i == 4 ? " · Alfa: nivel 3 recomendado" : " · Derrota al guardián para abrir el portal";
+            string requirement = i == 3 ? " · Titán: nivel 2 + IRIS" : i == 4 ? " · Alfa: nivel 3 recomendado" : i == 5 ? " · Dragón Alfa: nivel 5 recomendado · final de campaña" : " · Derrota al guardián para abrir el portal";
             list.Items.Add($"MUNDO {i + 1} · {WorldNames[i]}{requirement}\r\n{WorldLore[i]}");
         }
         panel.Controls.Add(list);
@@ -372,7 +376,7 @@ internal sealed class AdventureGameControl : UserControl
         if (data.InDungeon && (ny < 0 || nx < 0 || ny >= Dungeon.Length || nx >= Dungeon[ny].Length)) return;
         if (!data.InDungeon && (nx is < -1_000_000 or > 1_000_000 || ny is < -1_000_000 or > 1_000_000)) return;
         char tile = data.InDungeon ? Dungeon[ny][nx] : GetWorldTile(data.World, nx, ny);
-        if (tile is '#' or 'T' or '~' or 'H') return;
+        if (tile is '#' or 'T' or '~' or 'H' or 'L') return;
         if (data.InDungeon) { data.DungeonX = nx; data.DungeonY = ny; }
         else { data.X = nx; data.Y = ny; }
         lastMoveX = dx; lastMoveY = dy;
@@ -418,20 +422,24 @@ internal sealed class AdventureGameControl : UserControl
                 1 => $"{npc}: El bosque está perdiendo su luz. Necesito que recuperes suministros de un cofre. ¿Aceptas?",
                 2 => $"{npc}: La infección tomó tres drones de patrulla. Desactívalos antes de que encuentren el refugio. ¿Aceptas?",
                 3 => $"{npc}: En la estación hay datos capaces de estabilizar el clima. Recupera el módulo de la mazmorra. ¿Aceptas?",
-                _ => $"{npc}: El Titán controla la ciudad. Necesito que lo derrotes para abrir una ruta de evacuación. ¿Aceptas?"
+                4 => $"{npc}: El Titán controla la ciudad. Necesito que lo derrotes para abrir una ruta de evacuación. ¿Aceptas?",
+                5 => $"{npc}: Los raptores de ceniza rodean el campamento. Rastrea y derrota a tres para que podamos cruzar el valle. ¿Aceptas?",
+                _ => $"{npc}: Los dracos de bruma se han vuelto agresivos por la anomalía. Protege los nidos derrotando a tres guardianes alterados. ¿Aceptas?"
             };
             ShowQuestOffer(npc, offer, key);
             return;
         }
         int worldTwoDefeats = data.ClearedEnemies.Count(x => x.StartsWith("field-2-"));
         int dinosaurDefeats = data.ClearedEnemies.Count(x => x.StartsWith("field-5-"));
+        int dragonDefeats = data.ClearedEnemies.Count(x => x.StartsWith("field-6-"));
         bool objectiveDone = data.World switch
         {
             1 => data.OpenedChests.Any(x => x.StartsWith("field-1-")),
             2 => worldTwoDefeats >= 3,
             3 => data.OpenedChests.Contains("dungeon-3"),
             4 => data.DefeatedBosses.Contains("boss-4"),
-            _ => dinosaurDefeats >= 3
+            5 => dinosaurDefeats >= 3,
+            _ => dragonDefeats >= 3
         };
         if (!objectiveDone)
         {
@@ -441,7 +449,8 @@ internal sealed class AdventureGameControl : UserControl
                 2 => $"Desactiva drones infectados: {worldTwoDefeats}/3.",
                 3 => "Recupera el módulo de datos de la mazmorra.",
                 4 => "Derrota al Titán NEXUS. Recomendado: nivel 2 con IRIS.",
-                _ => $"Rastrea depredadores del valle: {Math.Min(3, dinosaurDefeats)}/3."
+                5 => $"Rastrea raptores de ceniza: {Math.Min(3, dinosaurDefeats)}/3.",
+                _ => $"Protege los nidos: dracos alterados derrotados {Math.Min(3, dragonDefeats)}/3."
             };
             SetNotice($"{npc}: {progress} Vuelve conmigo cuando lo logres."); return;
         }
@@ -458,7 +467,8 @@ internal sealed class AdventureGameControl : UserControl
             2 => "Derrota tres autómatas infectados en la Zona Cero.",
             3 => "Explora la mazmorra helada y recupera el módulo de datos.",
             4 => "Derrota al Titán NEXUS y abre la ruta de evacuación.",
-            _ => "Rastrea tres raptores de ceniza en el valle jurásico."
+            5 => "Rastrea y derrota tres raptores de ceniza en el valle cretáceo.",
+            _ => "Derrota tres dracos de bruma alterados y protege sus nidos."
         };
         ShowOverlay("ENCARGO · " + WorldNames[data.World - 1], npc, panel =>
         {
@@ -494,14 +504,34 @@ internal sealed class AdventureGameControl : UserControl
         2 => "Tarek Sola, médico de la Zona Cero",
         3 => "Doctora Niva Orun, última científica de la estación",
         4 => "Kael-7, piloto de la resistencia NEXUS",
-        _ => "Yara Sol, paleobióloga de la Reserva Velada"
+        5 => "Yara Sol, paleobióloga de la Reserva Velada",
+        _ => "Eira Nhal, cuidadora de los nidos del Reino de los Dragones"
     };
 
     private void AdvanceWorld()
     {
         string boss = "boss-" + data.World;
         if (!data.DefeatedBosses.Contains(boss)) { SetNotice("El portal está sellado. Primero derrota al jefe dentro de la mazmorra."); return; }
-        if (data.World == WorldCount) { data.CompletedMissions.Add("campaign-complete"); SetNotice("¡Campaña completada! La anomalía dimensional quedó contenida y la Reserva Velada está a salvo."); return; }
+        if (data.World == WorldCount)
+        {
+            if (!data.CompletedMissions.Contains("campaign-complete")) data.CompletedMissions.Add("campaign-complete");
+            ShowOverlay("CAMPAÑA COMPLETADA · EL VÍNCULO", "El final de NEXUS", panel =>
+            {
+                var ending = new Label
+                {
+                    Dock = DockStyle.Fill,
+                    ForeColor = Color.White,
+                    Font = new Font("Segoe UI", 12),
+                    Text = "La anomalía se cierra sobre los volcanes. Varkuun vuelve a los cielos junto a su bandada y el Reino de los Dragones queda a salvo.\r\n\r\nSeis realidades vuelven a estar conectadas. IRIS conserva la señal y tu compañero dracónico te acompaña en las últimas exploraciones.",
+                    TextAlign = ContentAlignment.MiddleLeft,
+                    Padding = new Padding(12)
+                };
+                panel.Controls.Add(ending);
+                panel.Controls.Add(MakeAction("SEGUIR EXPLORANDO CON VARKUUN", CloseOverlay));
+            });
+            SetNotice("Final de campaña desbloqueado. Varkuun te acompaña por el Reino de los Dragones.");
+            return;
+        }
         data.CompletedMissions.Add("main-" + data.World);
         data.World++; data.X = 2; data.Y = 10; data.InDungeon = false; data.Hp = Math.Min(data.MaxHp, data.Hp + 25); DiscoverAroundPlayer();
         SetNotice("Portal activado: " + WorldNames[data.World - 1] + ". Recuperaste salud al cruzar.");
@@ -511,7 +541,7 @@ internal sealed class AdventureGameControl : UserControl
     {
         if (data.OpenedChests.Contains(key)) { SetNotice("Este cofre ya fue abierto."); return; }
         data.OpenedChests.Add(key); data.Coins += 20 + data.World * 5;
-        string reward = data.World switch { 1 => "Espada de guardabosques", 2 => "Blindaje antiplaga", 3 => "Rifle criogénico", 4 => "Armadura NEXUS", _ => "Lanza de obsidiana" };
+        string reward = data.World switch { 1 => "Espada de guardabosques", 2 => "Blindaje antiplaga", 3 => "Rifle criogénico", 4 => "Armadura NEXUS", 5 => "Lanza de obsidiana", _ => "Armadura de escamas dracónicas" };
         data.Inventory.Add(reward); data.Inventory.Add("Poción médica");
         if (key.StartsWith("dungeon-")) data.CompletedMissions.Add("cache-" + data.World);
         SetNotice($"Cofre abierto: {reward}, una poción y {20 + data.World * 5} créditos."); UpdateHud(); canvas.Invalidate();
@@ -523,7 +553,8 @@ internal sealed class AdventureGameControl : UserControl
         2 => "Blindaje reforzado",
         3 => "Rifle de precisión",
         4 => "Armadura de fase",
-        _ => "Lanza de obsidiana"
+        5 => "Lanza de obsidiana",
+        _ => "Armadura de escamas dracónicas"
     };
 
     private string SecondaryProgress(int world)
@@ -535,7 +566,8 @@ internal sealed class AdventureGameControl : UserControl
             2 => $"{Math.Min(3, data.ClearedEnemies.Count(x => x.StartsWith("field-2-")))}/3 robots",
             3 => data.OpenedChests.Contains("dungeon-3") ? "datos recuperados" : "cofre de mazmorra pendiente",
             4 => data.DefeatedBosses.Contains("boss-4") ? "Titán derrotado" : "Titán pendiente",
-            _ => $"{Math.Min(3, data.ClearedEnemies.Count(x => x.StartsWith("field-5-")))}/3 depredadores"
+            5 => $"{Math.Min(3, data.ClearedEnemies.Count(x => x.StartsWith("field-5-")))}/3 raptores",
+            _ => $"{Math.Min(3, data.ClearedEnemies.Count(x => x.StartsWith("field-6-")))}/3 dracos"
         };
     }
 
@@ -557,9 +589,14 @@ internal sealed class AdventureGameControl : UserControl
             SetNotice("El Alfa del valle es peligroso. Se recomienda nivel 3, equipo mejorado y suministros.");
             canvas.Invalidate(); return;
         }
+        if (boss && data.World == 6 && data.Level < 5)
+        {
+            SetNotice("Varkuun protege el nido final. Se recomienda nivel 5, armadura mejorada y energía completa.");
+            canvas.Invalidate(); return;
+        }
         int hp = (boss ? 85 : 34) + data.World * (boss ? 25 : 12);
-        string[] bossNames = ["", "Coloso de raíces", "Némesis infectada", "Guardián criogénico", "Titán NEXUS", "Tyran, Alfa del Cráter"];
-        string[] enemyNames = ["", "Autómata de vigilancia", "Robot infectado", "Centinela de hielo", "Dron de la brecha", "Raptor de ceniza"];
+        string[] bossNames = ["", "Coloso de raíces", "Némesis infectada", "Guardián criogénico", "Titán NEXUS", "Tyran, Alfa del Cráter", "Varkuun, Alfa del Umbral"];
+        string[] enemyNames = ["", "Autómata de vigilancia", "Robot infectado", "Centinela de hielo", "Dron de la brecha", "Raptor de ceniza", "Draco de bruma alterado"];
         enemy = new EnemyData { Name = boss ? bossNames[data.World] : enemyNames[data.World], Hp = hp, MaxHp = hp, Boss = boss, Key = key };
         mode = "battle"; battleActions.Visible = true; SetNotice("¡Encuentro! El enemigo telegrafía sus ataques pesados. Usa 1–5 para decidir."); canvas.Invalidate();
     }
@@ -586,9 +623,12 @@ internal sealed class AdventureGameControl : UserControl
             int critChance = data.CharacterId switch { 2 => 32, 3 => 30, 4 => 18, _ => 22 };
             bool critical = combatRng.Next(100) < critChance;
             int damage = baseDamage + (data.IrisAwake ? 8 : 0);
+            if (special && data.DragonBonded && data.World == 6) damage += 25;
             if (critical) damage = (int)(damage * 1.75f);
             enemy.Hp -= damage;
-            string ability = special ? data.CharacterId switch { 2 => "SOBRECARGA IÓNICA", 3 => "RUPTURA DE FASE", 4 => "CAÑÓN DE ASALTO", _ => "CORTE DIMENSIONAL" } : "ATAQUE BÁSICO";
+            string ability = special && data.DragonBonded && data.World == 6
+                ? "ATAQUE COORDINADO · VARKUUN"
+                : special ? data.CharacterId switch { 2 => "SOBRECARGA IÓNICA", 3 => "RUPTURA DE FASE", 4 => "CAÑÓN DE ASALTO", _ => "CORTE DIMENSIONAL" } : "ATAQUE BÁSICO";
             SetNotice($"{ability}{(critical ? " · ¡CRÍTICO!" : "")}: {damage} de daño · Energía {data.Energy}/100.");
         }
         else if (action == 3)
@@ -616,6 +656,11 @@ internal sealed class AdventureGameControl : UserControl
                 data.DefeatedBosses.Add(defeated.Key);
                 data.CompletedMissions.Add("main-" + data.World);
                 data.Inventory.Add(reward.Item);
+                if (data.World == 6)
+                {
+                    data.DragonBonded = true;
+                    data.Inventory.Add("Armadura de escamas dracónicas");
+                }
                 GainExperience(experience);
             }
             else
@@ -624,9 +669,11 @@ internal sealed class AdventureGameControl : UserControl
                 if (!string.IsNullOrEmpty(reward.Item)) data.Inventory.Add(reward.Item);
                 GainExperience(experience);
             }
-            SetNotice(defeated.Boss
-                ? $"¡Jefe derrotado! +{credits} créditos, {experience} XP y núcleo legendario. El portal quedó abierto."
-                : $"¡Victoria! +{credits} créditos y {experience} XP · {reward.Item}");
+            SetNotice(defeated.Boss && data.World == 6
+                ? $"Varkuun deja de luchar y te acepta como aliado. ¡Vínculo dracónico formado! +{credits} créditos, {experience} XP y núcleo legendario."
+                : defeated.Boss
+                    ? $"¡Jefe derrotado! +{credits} créditos, {experience} XP y núcleo legendario. El portal quedó abierto."
+                    : $"¡Victoria! +{credits} créditos y {experience} XP · {reward.Item}");
             UpdateHud();
             canvas.Invalidate();
             ShowLootReveal(defeated, reward, credits, experience);
@@ -839,9 +886,9 @@ internal sealed class AdventureGameControl : UserControl
             if (!data.InDungeon && ch == 'C' && data.OpenedChests.Contains($"field-{data.World}-{x}-{y}")) DrawGround(g, rect, data.World, x, y);
             if (!data.InDungeon && ch == 'E' && data.ClearedEnemies.Contains($"field-{data.World}-{x}-{y}")) DrawGround(g, rect, data.World, x, y);
             if (data.InDungeon && x == 10 && y == 1 && !data.OpenedChests.Contains("dungeon-" + data.World)) DrawChest(g, rect);
-            if (data.InDungeon && x == 10 && y == 7 && !data.DefeatedBosses.Contains("boss-" + data.World)) DrawEnemy(g, rect, true);
-            if (!data.InDungeon && ch == 'B' && !data.DefeatedBosses.Contains("guardian-" + data.World)) DrawEnemy(g, rect, true);
-            if (!data.InDungeon && ch == 'E' && !data.ClearedEnemies.Contains($"field-{data.World}-{x}-{y}")) DrawEnemy(g, rect, false);
+            if (data.InDungeon && x == 10 && y == 7 && !data.DefeatedBosses.Contains("boss-" + data.World)) DrawEnemy(g, rect, true, data.World);
+            if (!data.InDungeon && ch == 'B' && !data.DefeatedBosses.Contains("guardian-" + data.World)) DrawEnemy(g, rect, true, data.World);
+            if (!data.InDungeon && ch == 'E' && !data.ClearedEnemies.Contains($"field-{data.World}-{x}-{y}")) DrawEnemy(g, rect, false, data.World);
             if (!data.InDungeon && ch == 'C' && !data.OpenedChests.Contains($"field-{data.World}-{x}-{y}")) DrawChest(g, rect);
             if (!data.InDungeon && ch == 'Q') DrawQuestNpc(g, rect);
             if (!data.InDungeon && ch == 'P') DrawPortal(g, rect);
@@ -849,6 +896,8 @@ internal sealed class AdventureGameControl : UserControl
         }
         int heroWidth = Math.Max(22, tile * 11 / 10), heroHeight = Math.Max(32, tile * 3 / 2);
         DrawHero(g, new Rectangle(ox + (px - startX) * tile + (tile - heroWidth) / 2, oy + (py - startY + 1) * tile - heroHeight, heroWidth, heroHeight));
+        if (!data.InDungeon && data.DragonBonded && data.World == 6)
+            DrawDragonSilhouette(g, new Rectangle(ox + (px - startX) * tile - tile / 3, oy + (py - startY) * tile - tile / 3, tile + tile / 2, tile), false);
         if (!data.InDungeon && data.IrisAwake)
             DrawIrisCompanion(g, new Rectangle(ox + (px - startX) * tile + tile / 2, oy + (py - startY) * tile + tile / 3, Math.Max(18, tile / 2), Math.Max(24, tile * 2 / 3)));
         using var titleFont = new Font("Segoe UI", 10, FontStyle.Bold);
@@ -868,6 +917,7 @@ internal sealed class AdventureGameControl : UserControl
         }
         DrawGround(g, r, data.World, x, y);
         if (ch == '~') { using var water = new LinearGradientBrush(r, Color.FromArgb(36, 107, 154), Color.FromArgb(25, 66, 113), LinearGradientMode.Vertical); g.FillRectangle(water, r); using var wave = new Pen(Color.FromArgb(115, 143, 221, 242), Math.Max(1, r.Width / 24)); g.DrawArc(wave, r.Left + 3, r.Top + r.Height / 3, r.Width - 7, r.Height / 3, 195, 140); }
+        else if (ch == 'L') { using var lava = new LinearGradientBrush(r, Color.FromArgb(255, 166, 49), Color.FromArgb(105, 25, 12), LinearGradientMode.Vertical); g.FillRectangle(lava, r); using var crack = new Pen(Color.FromArgb(220, 255, 214, 87), Math.Max(1, r.Width / 18)); g.DrawLine(crack, r.Left + r.Width / 5, r.Top + r.Height / 2, r.Right - r.Width / 5, r.Top + r.Height / 2); }
         else if (ch == 'T') DrawTree(g, r, data.World, x, y);
         else if (ch == 'H') DrawBuilding(g, r, data.World, x, y);
         else if (ch == '#') { using var rock = new SolidBrush(Color.FromArgb(63, 75, 89)); g.FillRectangle(rock, r); using var shade = new Pen(Color.FromArgb(95, 20, 26, 36), 3); g.DrawLine(shade, r.Left + 3, r.Bottom - 5, r.Right - 5, r.Bottom - 5); }
@@ -878,7 +928,7 @@ internal sealed class AdventureGameControl : UserControl
     }
     private static void DrawGround(Graphics g, Rectangle r, int world, int x, int y)
     {
-        Color baseColor = world switch { 2 => Color.FromArgb(93, 89, 72), 3 => Color.FromArgb(133, 157, 169), 4 => Color.FromArgb(76, 83, 125), _ => Color.FromArgb(79, 124, 77) };
+        Color baseColor = world switch { 2 => Color.FromArgb(93, 89, 72), 3 => Color.FromArgb(133, 157, 169), 4 => Color.FromArgb(76, 83, 125), 6 => Color.FromArgb(66, 56, 55), _ => Color.FromArgb(79, 124, 77) };
         using var b = new SolidBrush(baseColor); g.FillRectangle(b, r);
         int shade = (int)(CellNoise(world, x, y) % 13);
         using var d = new SolidBrush(Color.FromArgb(20 + shade, world == 3 ? 255 : 18, world == 3 ? 255 : 31, world == 4 ? 255 : 20));
@@ -891,7 +941,7 @@ internal sealed class AdventureGameControl : UserControl
     }
     private static void DrawTree(Graphics g, Rectangle r, int world, int x, int y)
     {
-        int s = r.Width; Color leaves = world == 2 ? Color.FromArgb(48, 75, 54) : world == 3 ? Color.FromArgb(65, 104, 119) : world == 4 ? Color.FromArgb(45, 59, 112) : Color.FromArgb(42, 102, 56);
+        int s = r.Width; Color leaves = world == 2 ? Color.FromArgb(48, 75, 54) : world == 3 ? Color.FromArgb(65, 104, 119) : world == 4 ? Color.FromArgb(45, 59, 112) : world == 6 ? Color.FromArgb(30, 55, 54) : Color.FromArgb(42, 102, 56);
         using var shadow = new SolidBrush(Color.FromArgb(65, 7, 15, 13)); g.FillEllipse(shadow, r.Left + s / 9, r.Top + s * 3 / 5, s * 4 / 5, s / 3);
         using var trunk = new SolidBrush(Color.FromArgb(91, 64, 45)); g.FillRectangle(trunk, r.Left + s * 2 / 5, r.Top + s * 2 / 5, s / 5, s / 2);
         using var crownDark = new SolidBrush(leaves); g.FillEllipse(crownDark, r.Left + s / 10, r.Top + s / 12, s * 4 / 5, s * 3 / 4);
@@ -1068,14 +1118,49 @@ internal sealed class AdventureGameControl : UserControl
         using var path = RoundedPath(rect, radius);
         g.DrawPath(pen, path);
     }
-    private static void DrawEnemy(Graphics g, Rectangle r, bool boss)
+    private static void DrawEnemy(Graphics g, Rectangle r, bool boss, int world)
     {
+        if (world == 6)
+        {
+            DrawDragonSilhouette(g, r, boss);
+            if (boss) { using var bossFont = new Font("Segoe UI", Math.Max(8, r.Width / 7), FontStyle.Bold); using var gold = new SolidBrush(Color.Gold); g.DrawString("ALFA", bossFont, gold, r.Left, r.Top); }
+            return;
+        }
         int pad = boss ? 7 : 12; var body = Rectangle.Inflate(r, -pad, -pad);
         using var shadow = new SolidBrush(Color.FromArgb(75, 0, 0, 0)); g.FillEllipse(shadow, body.Left, body.Bottom - 3, body.Width, Math.Max(3, body.Height / 4));
         using var armor = new SolidBrush(boss ? Color.FromArgb(138, 45, 63) : Color.FromArgb(74, 126, 101)); g.FillEllipse(armor, body);
         using var head = new SolidBrush(boss ? Color.FromArgb(182, 61, 71) : Color.FromArgb(101, 150, 109)); g.FillEllipse(head, body.Left + body.Width / 5, body.Top - body.Height / 8, body.Width * 3 / 5, body.Height / 2);
         using var eye = new SolidBrush(Color.FromArgb(255, 225, 90)); g.FillEllipse(eye, body.Left + body.Width / 3, body.Top + body.Height / 5, Math.Max(3, body.Width / 7), Math.Max(3, body.Height / 10)); g.FillEllipse(eye, body.Left + body.Width * 3 / 5, body.Top + body.Height / 5, Math.Max(3, body.Width / 7), Math.Max(3, body.Height / 10));
         if (boss) { using var bossFont = new Font("Segoe UI", Math.Max(8, r.Width / 7), FontStyle.Bold); using var gold = new SolidBrush(Color.Gold); g.DrawString("BOSS", bossFont, gold, r.Left, r.Top); }
+    }
+
+    private static void DrawDragonSilhouette(Graphics g, Rectangle r, bool alpha)
+    {
+        var old = g.SmoothingMode;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        float sx = r.Width / 100f, sy = r.Height / 100f;
+        float cx = r.Left + r.Width * .50f, cy = r.Top + r.Height * .57f;
+        PointF P(float x, float y) => new(r.Left + x * sx, r.Top + y * sy);
+        using var wing = new SolidBrush(alpha ? Color.FromArgb(32, 43, 63) : Color.FromArgb(35, 71, 78));
+        using var body = new SolidBrush(alpha ? Color.FromArgb(26, 42, 62) : Color.FromArgb(36, 91, 101));
+        using var highlight = new SolidBrush(alpha ? Color.FromArgb(80, 114, 150) : Color.FromArgb(83, 157, 164));
+        using var eye = new SolidBrush(Color.FromArgb(255, 224, 112));
+        using var line = new Pen(Color.FromArgb(180, 14, 25, 38), Math.Max(1f, sx * 2f));
+        g.FillPolygon(wing, [P(47, 49), P(15, 13), P(31, 48), P(5, 29), P(25, 62)]);
+        g.FillPolygon(wing, [P(53, 49), P(85, 13), P(69, 48), P(95, 29), P(75, 62)]);
+        g.DrawLines(line, [P(47, 49), P(15, 13), P(31, 48), P(5, 29)]);
+        g.DrawLines(line, [P(53, 49), P(85, 13), P(69, 48), P(95, 29)]);
+        g.FillPolygon(body, [P(34, 60), P(18, 76), P(4, 83), P(21, 81), P(42, 69)]);
+        g.FillEllipse(body, new RectangleF(cx - 20 * sx, cy - 13 * sy, 42 * sx, 27 * sy));
+        g.FillEllipse(highlight, new RectangleF(cx - 7 * sx, cy - 4 * sy, 20 * sx, 11 * sy));
+        g.FillEllipse(body, new RectangleF(cx + 13 * sx, cy - 23 * sy, 21 * sx, 21 * sy));
+        g.FillPolygon(body, [P(72, 34), P(85, 40), P(72, 44)]);
+        g.FillPolygon(body, [P(68, 29), P(65, 17), P(76, 30)]);
+        g.FillPolygon(body, [P(77, 30), P(83, 20), P(83, 34)]);
+        g.FillEllipse(eye, new RectangleF(r.Left + 78 * sx, r.Top + 30 * sy, Math.Max(2, 4 * sx), Math.Max(2, 4 * sy)));
+        g.DrawLine(line, P(38, 67), P(34, 84));
+        g.DrawLine(line, P(57, 67), P(61, 84));
+        g.SmoothingMode = old;
     }
     private void DrawBattle(Graphics g, Rectangle b)
     {
@@ -1113,8 +1198,9 @@ internal sealed class AdventureGameControl : UserControl
             g.FillEllipse(shadow, enemyX - spriteWidth / 2, floorY - 7, spriteWidth, 15);
         }
         DrawMapCharacter(g, new Rectangle(heroX - spriteWidth / 2, spriteY, spriteWidth, spriteHeight));
-        DrawBattleEnemy(g, new Rectangle(enemyX - spriteWidth / 2, spriteY, spriteWidth, spriteHeight), enemy.Boss);
+        DrawBattleEnemy(g, new Rectangle(enemyX - spriteWidth / 2, spriteY, spriteWidth, spriteHeight), enemy.Boss, data.World);
         if (data.IrisAwake) DrawIrisCompanion(g, new Rectangle(heroX + spriteWidth / 2 - 5, floorY - spriteHeight * 2 / 3, spriteWidth / 2, spriteHeight * 2 / 3));
+        if (data.DragonBonded && data.World == 6) DrawDragonSilhouette(g, new Rectangle(heroX - spriteWidth / 2, spriteY + 8, spriteWidth / 2, spriteHeight / 2), false);
 
         if (DateTime.UtcNow < battleImpactUntil)
         {
@@ -1192,8 +1278,13 @@ internal sealed class AdventureGameControl : UserControl
         g.DrawString($"{hp} / {maxHp} HP", small, muted, x, y + 17);
     }
 
-    private static void DrawBattleEnemy(Graphics g, Rectangle r, bool boss)
+    private static void DrawBattleEnemy(Graphics g, Rectangle r, bool boss, int world)
     {
+        if (world == 6)
+        {
+            DrawDragonSilhouette(g, r, boss);
+            return;
+        }
         var old = g.SmoothingMode; g.SmoothingMode = SmoothingMode.None;
         using var metal = new SolidBrush(boss ? Color.FromArgb(154, 49, 86) : Color.FromArgb(81, 142, 151));
         using var shade = new SolidBrush(boss ? Color.FromArgb(70, 26, 56) : Color.FromArgb(35, 63, 83));
@@ -1225,6 +1316,7 @@ internal sealed class AdventureGameControl : UserControl
             2 => terrain < 11 ? 'H' : terrain < 19 ? '#' : '.',
             3 => terrain < 13 ? '~' : terrain < 20 ? '#' : '.',
             5 => terrain < 10 ? 'T' : terrain < 13 ? '#' : '.',
+            6 => terrain < 8 ? '~' : terrain < 14 ? '#' : terrain < 20 ? 'L' : terrain < 28 ? 'T' : '.',
             _ => terrain < 16 ? '#' : '.'
         };
 

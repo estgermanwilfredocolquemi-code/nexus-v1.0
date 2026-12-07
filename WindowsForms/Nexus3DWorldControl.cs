@@ -16,7 +16,7 @@ internal sealed class Nexus3DWorldControl : Control
     private const uint Smooth = 0x1D01, FogMode = 0x0B65, FogDensity = 0x0B62, FogColor = 0x0B66, Exp2 = 0x0801;
     private readonly AdventureGameControl owner;
     private readonly Stopwatch clock = Stopwatch.StartNew();
-    private readonly System.Windows.Forms.Timer frameTimer = new() { Interval = 24 };
+    private readonly System.Windows.Forms.Timer frameTimer = new() { Interval = 16 };
     private IntPtr dc, context;
     private bool ready;
     private float visualX, visualY;
@@ -130,9 +130,9 @@ internal sealed class Nexus3DWorldControl : Control
     private void RenderScene()
     {
         int world = owner.SceneWorld;
-        float skyR = world switch { 1 => .31f, 2 => .23f, 3 => .45f, 5 => .49f, _ => .13f };
-        float skyG = world switch { 1 => .57f, 2 => .31f, 3 => .69f, 5 => .69f, _ => .20f };
-        float skyB = world switch { 1 => .76f, 2 => .34f, 3 => .82f, 5 => .48f, _ => .42f };
+        float skyR = world switch { 1 => .31f, 2 => .23f, 3 => .45f, 5 => .49f, 6 => .31f, _ => .13f };
+        float skyG = world switch { 1 => .57f, 2 => .31f, 3 => .69f, 5 => .69f, 6 => .25f, _ => .20f };
+        float skyB = world switch { 1 => .76f, 2 => .34f, 3 => .82f, 5 => .48f, 6 => .35f, _ => .42f };
         glClearColor(skyR, skyG, skyB, 1f); glFogfv(FogColor, [skyR, skyG, skyB, 1f]); glClear(ColorBufferBit | DepthBufferBit);
         glMatrixMode(Projection); glLoadIdentity();
         float aspect = Math.Max(1, ClientSize.Width) / (float)Math.Max(1, ClientSize.Height);
@@ -153,17 +153,18 @@ internal sealed class Nexus3DWorldControl : Control
 
     private void DrawOpenWorld(int world, int px, int py, float heroX, float heroZ, float t)
     {
-        int radiusX = owner.SceneInDungeon ? 7 : 16;
-        int radiusZ = owner.SceneInDungeon ? 5 : 16;
+        int radiusX = owner.SceneInDungeon ? 7 : 12;
+        int radiusZ = owner.SceneInDungeon ? 5 : 12;
         for (int z = -radiusZ; z <= radiusZ; z++)
             for (int x = -radiusX; x <= radiusX; x++)
             {
                 int mapX = px + x, mapY = py + z;
                 char tile = owner.SceneTile(mapX, mapY);
                 DrawTerrainTile(world, tile, x, z, owner.SceneNoise(mapX, mapY));
-                if (tile == 'T') { if (world == 5) DrawJurassicPlant(x, z, owner.SceneNoise(mapX, mapY)); else DrawTree(x, z, owner.SceneNoise(mapX, mapY)); }
+                if (tile == 'T') { if (world == 5) DrawJurassicPlant(x, z, owner.SceneNoise(mapX, mapY)); else DrawTree(x, z, owner.SceneNoise(mapX, mapY), world); }
                 else if (tile == 'H') DrawBuilding(x, z, owner.SceneNoise(mapX, mapY));
                 else if (tile == '~') DrawWater(x, z, t, owner.SceneNoise(mapX, mapY));
+                else if (tile == 'L') DrawLava(x, z, t, owner.SceneNoise(mapX, mapY));
                 else if (tile == '#' && world == 4) DrawBox(x, .52f, z, .72f, 1.04f, .72f, .34f, .22f, .49f);
                 else if (tile == '#') DrawRock(x, z, owner.SceneNoise(mapX, mapY));
                 else if (tile == '.' && owner.SceneNoise(mapX, mapY) % 23 == 0) DrawBush(x, z, owner.SceneNoise(mapX, mapY));
@@ -171,11 +172,13 @@ internal sealed class Nexus3DWorldControl : Control
                 if (tile == 'E' && !owner.SceneEnemyCleared(mapX, mapY))
                 {
                     if (world == 5) DrawDinosaur(x, z, .86f, false, t);
+                    else if (world == 6) DrawDragon(x, z, .72f, false, t);
                     else DrawCharacter(x, z, .92f, (mapX * 31 + mapY * 17) & 1, false, t, true, 0f);
                 }
                 if (tile == 'B' && !owner.SceneBossCleared())
                 {
                     if (world == 5) DrawDinosaur(x, z, 1.48f, true, t);
+                    else if (world == 6) DrawDragon(x, z, 1.35f, true, t);
                     else DrawCharacter(x, z, 1.42f, 4, false, t, true, 0f);
                 }
                 if (tile == 'Q') DrawQuestGiver(x, z, world, t);
@@ -184,6 +187,7 @@ internal sealed class Nexus3DWorldControl : Control
                 if (tile == 'P') DrawPortal(x, z, t);
             }
         DrawCharacter(heroX, heroZ, 1f, owner.SceneCharacter, true, t, Math.Abs(heroX) + Math.Abs(heroZ) > .06f, owner.SceneFacingAngle);
+        if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t);
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
         DrawGuideBeacons(t);
     }
@@ -199,6 +203,7 @@ internal sealed class Nexus3DWorldControl : Control
             }
         DrawCharacter(-2.0f + heroX, 0.6f + heroZ, 1f, owner.SceneCharacter, true, t, true, 90f);
         if (world == 5) DrawDinosaur(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t);
+        else if (world == 6) DrawDragon(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.42f : .98f, owner.SceneEnemyIsBoss, t);
         else DrawCharacter(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.5f : 1.05f, owner.SceneEnemyIsBoss ? 4 : 3, false, t, false, -90f);
         DrawHealthBar3D(2.2f, owner.SceneEnemyHealthFraction, t);
         if (owner.SceneAttackFlash) DrawEnergyStrike(t);
@@ -214,9 +219,11 @@ internal sealed class Nexus3DWorldControl : Control
             2 => (.28f + variation, .25f + variation, .20f),
             3 => (.62f + variation, .74f + variation, .79f),
             5 => (.25f + variation, .43f + variation, .18f),
+            6 => (.20f + variation, .16f + variation, .17f),
             _ => (.22f + variation, .19f, .33f + variation)
         };
         if (tile == '~') baseColor = world == 3 ? (.22f, .55f, .72f) : (.08f, .30f, .47f);
+        if (tile == 'L') baseColor = (.24f, .09f, .055f);
         if (tile == '#') baseColor = (.25f, .27f, .30f);
         if (tile == 'H') baseColor = world == 2 ? (.30f, .28f, .24f) : (.20f, .24f, .31f);
         if (world == 4 && tile == '#') baseColor = (.32f, .20f, .48f);
@@ -226,6 +233,23 @@ internal sealed class Nexus3DWorldControl : Control
         glVertex3f(x - .5f, y, z - .5f); glVertex3f(x + .5f, y, z - .5f); glVertex3f(x + .5f, y, z + .5f); glVertex3f(x - .5f, y, z + .5f);
         glEnd();
         if ((world == 1 || world == 5) && tile == '.' && noise % 4 != 0) DrawGrassTufts(x, z, noise);
+    }
+
+    private static void DrawLava(float x, float z, float t, uint seed)
+    {
+        float glow = .48f + .12f * (float)Math.Sin(t * 2.1f + seed % 31);
+        glDisable(Lighting);
+        glColor3f(.72f + glow * .35f, .12f + glow * .12f, .015f);
+        glBegin(Quads);
+        glVertex3f(x - .48f, .018f, z - .48f); glVertex3f(x + .48f, .018f, z - .48f);
+        glVertex3f(x + .48f, .018f, z + .48f); glVertex3f(x - .48f, .018f, z + .48f);
+        glEnd();
+        glColor3f(1f, .36f + glow * .25f, .035f);
+        glBegin(Lines);
+        glVertex3f(x - .28f, .021f, z - .08f); glVertex3f(x + .20f, .021f, z - .08f);
+        glVertex3f(x - .10f, .022f, z + .20f); glVertex3f(x + .30f, .022f, z + .20f);
+        glEnd();
+        glEnable(Lighting);
     }
 
     private static void DrawGrassTufts(float x, float z, uint seed)
@@ -246,10 +270,23 @@ internal sealed class Nexus3DWorldControl : Control
         glEnd(); glEnable(Lighting);
     }
 
-    private static void DrawTree(float x, float z, uint seed)
+    private static void DrawTree(float x, float z, uint seed, int world = 1)
     {
         float h = 1.75f + (seed % 100) / 230f;
         float lean = ((int)((seed >> 7) % 21) - 10) / 100f;
+        if (world == 6)
+        {
+            DrawCylinder(x, 0, z, .15f, 0, h, .24f, .19f, .16f);
+            for (int tier = 0; tier < 4; tier++)
+            {
+                float y = h * (.34f + tier * .16f);
+                float radius = .54f - tier * .10f;
+                float tint = ((seed >> (tier * 3)) & 7) / 100f;
+                DrawEllipsoid(x + lean * tier, y, z, radius, .28f, radius * .76f, .075f + tint, .17f + tint, .15f + tint);
+            }
+            DrawEllipsoid(x + lean * 4, h * 1.05f, z, .09f, .24f, .09f, .12f, .21f, .19f);
+            return;
+        }
         DrawCylinder(x, 0, z, .15f, 0, h * .73f, .31f, .22f, .13f);
         DrawCylinder(x, h * .36f, z, .075f, 0, h * .38f, .35f, .25f, .14f);
         float green = .30f + ((seed >> 12) % 9) / 100f;
@@ -401,6 +438,69 @@ internal sealed class Nexus3DWorldControl : Control
         DrawEllipsoid(.13f, 1.02f, .56f, .13f, .15f, .20f, bodyR * .68f, bodyG * .68f, bodyB * .68f);
         for (int i = 0; i < 5; i++)
             DrawEllipsoid(0, 1.43f - i * .08f, .42f - i * .36f, alpha ? .13f : .08f, .13f, .13f, .71f, .53f, .22f);
+        glPopMatrix();
+    }
+
+    private static void DrawDragon(float x, float z, float scale, bool alpha, float t)
+    {
+        float wingbeat = (float)Math.Sin(t * (alpha ? 3.1f : 4.4f)) * (alpha ? 25f : 34f);
+        float stride = (float)Math.Sin(t * 4.8f) * .08f;
+        float dark = alpha ? .075f : .075f + (float)Math.Sin(t * .6f) * .012f;
+        float green = alpha ? .22f : .30f;
+        float blue = alpha ? .30f : .27f;
+        glPushMatrix(); glTranslatef(x, .05f + Math.Abs(stride) * .20f, z); glScalef(scale, scale, scale);
+
+        // Compact torso, long neck and sweeping tail form an original gliding dragon silhouette.
+        DrawEllipsoid(0, .91f, 0, .46f, .42f, .72f, dark, green, blue);
+        DrawEllipsoid(0, 1.10f, .42f, .31f, .32f, .43f, dark + .025f, green + .025f, blue + .025f);
+        DrawEllipsoid(0, 1.37f, .70f, .24f, .23f, .34f, dark + .035f, green + .035f, blue + .035f);
+        DrawEllipsoid(0, 1.27f, .94f, .20f, .12f, .26f, .12f, .19f, .22f);
+        DrawEllipsoid(-.13f, 1.43f, .84f, .045f, .05f, .035f, 1f, .69f, .16f);
+        DrawEllipsoid(.13f, 1.43f, .84f, .045f, .05f, .035f, 1f, .69f, .16f);
+        DrawEllipsoid(-.16f, 1.60f, .62f, .055f, .20f, .07f, .18f, .22f, .25f);
+        DrawEllipsoid(.16f, 1.60f, .62f, .055f, .20f, .07f, .18f, .22f, .25f);
+
+        // Shoulder joints and independently animated webbed wings.
+        DrawEllipsoid(-.33f, 1.18f, -.02f, .22f, .24f, .30f, dark + .02f, green + .04f, blue + .04f);
+        DrawEllipsoid(.33f, 1.18f, -.02f, .22f, .24f, .30f, dark + .02f, green + .04f, blue + .04f);
+        DrawDragonWing(-1f, wingbeat);
+        DrawDragonWing(1f, -wingbeat);
+
+        DrawEllipsoid(-.30f, .61f + stride, .26f, .14f, .36f, .19f, dark, green, blue);
+        DrawEllipsoid(.30f, .61f - stride, .26f, .14f, .36f, .19f, dark, green, blue);
+        DrawEllipsoid(-.31f, .49f - stride, .50f, .17f, .14f, .22f, .12f, .17f, .20f);
+        DrawEllipsoid(.31f, .49f + stride, .50f, .17f, .14f, .22f, .12f, .17f, .20f);
+        DrawEllipsoid(0, .83f, -1.03f, .16f, .17f, .70f, dark * .85f, green * .85f, blue * .85f);
+        DrawEllipsoid(-.10f, .78f, -1.57f, .22f, .08f, .25f, .10f, .24f, .28f);
+        DrawEllipsoid(.10f, .78f, -1.57f, .22f, .08f, .25f, .10f, .24f, .28f);
+        for (int i = 0; i < 5; i++)
+            DrawEllipsoid(0, 1.24f - i * .07f, .40f - i * .29f, alpha ? .105f : .07f, .09f, .12f, .48f, .40f, .29f);
+        glPopMatrix();
+    }
+
+    private static void DrawDragonWing(float side, float angle)
+    {
+        glPushMatrix();
+        glTranslatef(side * .36f, 1.22f, -.02f);
+        glRotatef(angle, 0f, 0f, 1f);
+        glScalef(side, 1f, 1f);
+        glDisable(Lighting);
+        glColor3f(.055f, .13f, .17f);
+        glBegin(Triangles);
+        glVertex3f(0f, 0f, 0f); glVertex3f(.58f, .42f, 0f); glVertex3f(1.12f, .29f, .015f);
+        glVertex3f(0f, 0f, 0f); glVertex3f(1.12f, .29f, .015f); glVertex3f(1.52f, -.02f, .025f);
+        glVertex3f(0f, 0f, 0f); glVertex3f(1.52f, -.02f, .025f); glVertex3f(1.22f, -.34f, .015f);
+        glVertex3f(0f, 0f, 0f); glVertex3f(1.22f, -.34f, .015f); glVertex3f(.66f, -.22f, 0f);
+        glEnd();
+        glColor3f(.20f, .38f, .42f);
+        glBegin(Lines);
+        glVertex3f(0f, 0f, .03f); glVertex3f(.58f, .42f, .03f);
+        glVertex3f(0f, 0f, .03f); glVertex3f(1.12f, .29f, .03f);
+        glVertex3f(0f, 0f, .03f); glVertex3f(1.52f, -.02f, .03f);
+        glVertex3f(0f, 0f, .03f); glVertex3f(1.22f, -.34f, .03f);
+        glVertex3f(0f, 0f, .03f); glVertex3f(.66f, -.22f, .03f);
+        glEnd();
+        glEnable(Lighting);
         glPopMatrix();
     }
 

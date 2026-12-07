@@ -4,20 +4,22 @@ NEXUS es una aventura de exploración para Windows escrita en C#. La campaña gr
 
 ## Abrir en Windows
 
-- Ejecuta `NEXUS.exe` desde el paquete publicado, o abre `nexus v1.0.slnx` en Visual Studio y elige `NEXUS Windows Forms`.
+- Al clonar el repositorio, abre `nexus v1.0.slnx` en Visual Studio y ejecuta el perfil `NEXUS Windows Forms` con F5. Si Visual Studio abre `nexus 3.csproj` directamente, ese proyecto también inicia la ventana del juego; no selecciones WSL.
 - Requiere **.NET 10 Desktop Runtime para Windows**. El render 3D usa `opengl32.dll` que incluye Windows; no hay que instalar un motor ni paquetes adicionales.
-- Para iniciar desde terminal: `dotnet run --project "WindowsForms/NEXUS-WindowsForms.csproj"`.
-- Para iniciar el modo clásico: `dotnet run --project "nexus 3.csproj"`.
+- Para iniciar desde terminal: `dotnet run --project "nexus 3.csproj"`.
+- El modo clásico de consola sigue disponible desde el menú del juego.
 
 ## Mundo y campaña
 
-- Cinco realidades: Bosque Vivo, Zona Cero, Frontera Criogénica, Ciudad NEXUS y el Valle Cretáceo.
+- Seis realidades: Bosque Vivo, Zona Cero, Frontera Criogénica, Ciudad NEXUS, Valle Cretáceo y el Reino de los Dragones, que cierra la campaña.
 - El mapa exterior se genera por coordenadas y continúa al explorar en cualquier dirección. Bosques, ruinas, agua, enemigos y suministros vuelven a aparecer en el mismo sitio al regresar.
 - Vista en tercera persona, terreno tridimensional, árboles, arbustos, rocas, ruinas, portales, cofres y personajes con extremidades animadas.
 - Un prólogo presenta la primera fractura, el misterio de IRIS y el conflicto con el Titán. Cada héroe tiene un origen y una ventaja jugable.
 - Mara, Tarek, Niva, Kael y Yara ofrecen encargos en diálogos propios con objetivo, recompensa y opciones para aceptar o rechazar.
 - Las mazmorras conectan cada capítulo. El Titán NEXUS requiere nivel 2 e IRIS; el Alfa del Cráter del mundo jurásico recomienda nivel 3.
 - La Reserva Velada añade flora prehistórica, raptores y al jefe Tyran, con equipo y misión secundaria propios.
+- El Reino de los Dragones añade islas volcánicas, corrientes de lava, dracos alados, una misión de nidos y el jefe original Varkuun. Al derrotarlo se forma un vínculo: Varkuun acompaña al explorador y potencia su habilidad especial.
+- La escena 3D solicita cuadros cada 16 ms y limita la cantidad de terreno visible para mantener el movimiento fluido en equipos modestos.
 - La banda sonora instrumental original se genera en estéreo y se guarda en `%LOCALAPPDATA%\NEXUS\Audio`; no usa voces ni audio de los videos de referencia. El botón **Música** permite silenciarla o reactivarla.
 - Al ganar un combate aparece una pantalla de botín con la probabilidad de caída. Los enemigos normales empiezan en 51% en la primera realidad, la probabilidad sube con la región y el nivel, y queda limitada a 82%; los jefes entregan siempre su núcleo legendario.
 - El botín normal tiene calidades común, poco común, rara, épica y legendaria. Las armas y protecciones de mayor calidad elevan el ataque o la defensa, y el equipo disponible cambia según la realidad.
