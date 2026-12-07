@@ -171,13 +171,21 @@ internal sealed class Nexus3DWorldControl : Control
     {
         int radiusX = owner.SceneInDungeon ? 7 : 12;
         int radiusZ = owner.SceneInDungeon ? 5 : 12;
+        glEnable(Texture2D); glBindTexture(Texture2D, groundTextures[Math.Clamp(world - 1, 0, groundTextures.Length - 1)]); glBegin(Quads);
+        for (int z = -radiusZ; z <= radiusZ; z++)
+            for (int x = -radiusX; x <= radiusX; x++)
+            {
+                int mapX = px + x, mapY = py + z;
+                DrawTerrainTile(world, owner.SceneTile(mapX, mapY), x, z, owner.SceneNoise(mapX, mapY), mapX, mapY);
+            }
+        glEnd(); glDisable(Texture2D);
         for (int z = -radiusZ; z <= radiusZ; z++)
             for (int x = -radiusX; x <= radiusX; x++)
             {
                 int mapX = px + x, mapY = py + z;
                 char tile = owner.SceneTile(mapX, mapY);
-                DrawTerrainTile(world, tile, x, z, owner.SceneNoise(mapX, mapY), mapX, mapY);
                 glPushMatrix(); glTranslatef(0f, GroundHeight(world, mapX, mapY), 0f);
+                if ((world == 1 || world == 5) && tile == '.' && owner.SceneNoise(mapX, mapY) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(mapX, mapY));
                 if (tile == 'T') { if (world == 5) DrawJurassicPlant(x, z, owner.SceneNoise(mapX, mapY)); else DrawTree(x, z, owner.SceneNoise(mapX, mapY), world); }
                 else if (tile == 'H') DrawBuilding(x, z, owner.SceneNoise(mapX, mapY));
                 else if (tile == '~') DrawWater(x, z, t, owner.SceneNoise(mapX, mapY));
@@ -214,11 +222,15 @@ internal sealed class Nexus3DWorldControl : Control
 
     private void DrawBattleArena(int world, float t, float heroX, float heroZ)
     {
+        glEnable(Texture2D); glBindTexture(Texture2D, groundTextures[Math.Clamp(world - 1, 0, groundTextures.Length - 1)]); glBegin(Quads);
+        for (int z = -10; z <= 10; z++)
+            for (int x = -12; x <= 12; x++) DrawTerrainTile(world, '.', x, z, owner.SceneNoise(x, z), x, z);
+        glEnd(); glDisable(Texture2D);
         for (int z = -10; z <= 10; z++)
             for (int x = -12; x <= 12; x++)
             {
-                DrawTerrainTile(world, '.', x, z, owner.SceneNoise(x, z), x, z);
                 glPushMatrix(); glTranslatef(0f, GroundHeight(world, x, z), 0f);
+                if ((world == 1 || world == 5) && owner.SceneNoise(x, z) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(x, z));
                 if (Math.Abs(x) > 7 && Math.Abs(z) > 4 && (owner.SceneNoise(x, z) % 5 == 0)) DrawBush(x, z, owner.SceneNoise(x, z));
                 if (Math.Abs(x) == 11 && Math.Abs(z) > 2 && z % 3 == 0) DrawTree(x, z, owner.SceneNoise(x, z));
                 glPopMatrix();
@@ -256,14 +268,10 @@ internal sealed class Nexus3DWorldControl : Control
         float y10 = GroundHeight(world, worldX + .5f, worldZ - .5f) + (tile == '~' ? -.06f : 0f);
         float y11 = GroundHeight(world, worldX + .5f, worldZ + .5f) + (tile == '~' ? -.06f : 0f);
         float y01 = GroundHeight(world, worldX - .5f, worldZ + .5f) + (tile == '~' ? -.06f : 0f);
-        glEnable(Texture2D); glBindTexture(Texture2D, groundTextures[Math.Clamp(world - 1, 0, groundTextures.Length - 1)]);
         glColor3f(tint.r, tint.g, tint.b); glNormal3f(0, 1, 0);
-        glBegin(Quads);
         float u = worldX * .28f, v = worldZ * .28f;
         glTexCoord2f(u, v); glVertex3f(x - .5f, y00, z - .5f); glTexCoord2f(u + .28f, v); glVertex3f(x + .5f, y10, z - .5f);
         glTexCoord2f(u + .28f, v + .28f); glVertex3f(x + .5f, y11, z + .5f); glTexCoord2f(u, v + .28f); glVertex3f(x - .5f, y01, z + .5f);
-        glEnd(); glDisable(Texture2D);
-        if ((world == 1 || world == 5) && tile == '.' && noise % 4 != 0) DrawGrassTufts(x, z, noise);
     }
 
     private static float GroundHeight(int world, float x, float z)
