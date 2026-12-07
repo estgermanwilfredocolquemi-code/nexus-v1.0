@@ -14,6 +14,13 @@ internal sealed class Nexus3DWorldControl : Control
     private const uint Fog = 0x0B60, CullFace = 0x0B44, Back = 0x0405, FrontAndBack = 0x0408, AmbientAndDiffuse = 0x1602;
     private const uint Projection = 0x1701, ModelView = 0x1700, Quads = 0x0007, QuadStrip = 0x0008, Triangles = 0x0004, Lines = 0x0001;
     private const uint Smooth = 0x1D01, FogMode = 0x0B65, FogDensity = 0x0B62, FogColor = 0x0B66, Exp2 = 0x0801;
+    private const uint Texture2D = 0x0DE1, TextureMinFilter = 0x2801, TextureMagFilter = 0x2800, TextureWrapS = 0x2802, TextureWrapT = 0x2803;
+    private const int Linear = 0x2601, Repeat = 0x2901;
+    private const uint Rgba = 0x1908, UnsignedByte = 0x1401;
+    private const uint UnpackAlignment = 0x0CF5;
+    private const uint TextureEnvironment = 0x2300, TextureEnvironmentMode = 0x2200, Modulate = 0x2100;
+    private const int TextureSize = 128;
+    private readonly uint[] groundTextures = new uint[6];
     private readonly AdventureGameControl owner;
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly System.Windows.Forms.Timer frameTimer = new() { Interval = 16 };
@@ -65,6 +72,14 @@ internal sealed class Nexus3DWorldControl : Control
     [DllImport("opengl32.dll")] private static extern void glFogi(uint pname, int value);
     [DllImport("opengl32.dll")] private static extern void glFogf(uint pname, float value);
     [DllImport("opengl32.dll")] private static extern void glFogfv(uint pname, [In] float[] values);
+    [DllImport("opengl32.dll")] private static extern void glGenTextures(int count, [Out] uint[] textures);
+    [DllImport("opengl32.dll")] private static extern void glDeleteTextures(int count, [In] uint[] textures);
+    [DllImport("opengl32.dll")] private static extern void glBindTexture(uint target, uint texture);
+    [DllImport("opengl32.dll")] private static extern void glTexParameteri(uint target, uint parameter, int value);
+    [DllImport("opengl32.dll")] private static extern void glTexEnvi(uint target, uint parameter, int value);
+    [DllImport("opengl32.dll")] private static extern void glTexImage2D(uint target, int level, int internalFormat, int width, int height, int border, uint format, uint type, IntPtr pixels);
+    [DllImport("opengl32.dll")] private static extern void glTexCoord2f(float s, float t);
+    [DllImport("opengl32.dll")] private static extern void glPixelStorei(uint parameter, int value);
 
     internal Nexus3DWorldControl(AdventureGameControl owner)
     {
@@ -92,6 +107,7 @@ internal sealed class Nexus3DWorldControl : Control
             glLightfv(Light0, 0x1200, [0.42f, 0.44f, 0.48f, 1f]);
             glLightfv(Light0, 0x1201, [0.9f, 0.88f, 0.82f, 1f]);
             glLightfv(Light0, 0x1203, [-0.35f, 0.8f, 0.3f, 0f]);
+            CreateGroundTextures();
             glEnable(Fog); glFogi(FogMode, (int)Exp2); glFogf(FogDensity, 0.018f);
             glViewport(0, 0, Math.Max(1, ClientSize.Width), Math.Max(1, ClientSize.Height));
             frameTimer.Start(); ready = true;
@@ -160,7 +176,8 @@ internal sealed class Nexus3DWorldControl : Control
             {
                 int mapX = px + x, mapY = py + z;
                 char tile = owner.SceneTile(mapX, mapY);
-                DrawTerrainTile(world, tile, x, z, owner.SceneNoise(mapX, mapY));
+                DrawTerrainTile(world, tile, x, z, owner.SceneNoise(mapX, mapY), mapX, mapY);
+                glPushMatrix(); glTranslatef(0f, GroundHeight(world, mapX, mapY), 0f);
                 if (tile == 'T') { if (world == 5) DrawJurassicPlant(x, z, owner.SceneNoise(mapX, mapY)); else DrawTree(x, z, owner.SceneNoise(mapX, mapY), world); }
                 else if (tile == 'H') DrawBuilding(x, z, owner.SceneNoise(mapX, mapY));
                 else if (tile == '~') DrawWater(x, z, t, owner.SceneNoise(mapX, mapY));
@@ -185,10 +202,13 @@ internal sealed class Nexus3DWorldControl : Control
                 if (tile == 'C' && !owner.SceneChestOpened(mapX, mapY)) DrawChest(x, z, t);
                 if (tile == 'D') DrawDungeonGate(x, z, t);
                 if (tile == 'P') DrawPortal(x, z, t);
+                glPopMatrix();
             }
+        glPushMatrix(); glTranslatef(0f, GroundHeight(world, px, py), 0f);
         DrawCharacter(heroX, heroZ, 1f, owner.SceneCharacter, true, t, Math.Abs(heroX) + Math.Abs(heroZ) > .06f, owner.SceneFacingAngle);
         if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t);
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
+        glPopMatrix();
         DrawGuideBeacons(t);
     }
 
@@ -197,42 +217,135 @@ internal sealed class Nexus3DWorldControl : Control
         for (int z = -10; z <= 10; z++)
             for (int x = -12; x <= 12; x++)
             {
-                DrawTerrainTile(world, '.', x, z, owner.SceneNoise(x, z));
+                DrawTerrainTile(world, '.', x, z, owner.SceneNoise(x, z), x, z);
+                glPushMatrix(); glTranslatef(0f, GroundHeight(world, x, z), 0f);
                 if (Math.Abs(x) > 7 && Math.Abs(z) > 4 && (owner.SceneNoise(x, z) % 5 == 0)) DrawBush(x, z, owner.SceneNoise(x, z));
                 if (Math.Abs(x) == 11 && Math.Abs(z) > 2 && z % 3 == 0) DrawTree(x, z, owner.SceneNoise(x, z));
+                glPopMatrix();
             }
+        glPushMatrix(); glTranslatef(0f, GroundHeight(world, -2, 0), 0f);
         DrawCharacter(-2.0f + heroX, 0.6f + heroZ, 1f, owner.SceneCharacter, true, t, true, 90f);
+        glPopMatrix();
+        glPushMatrix(); glTranslatef(0f, GroundHeight(world, 2, -1), 0f);
         if (world == 5) DrawDinosaur(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t);
         else if (world == 6) DrawDragon(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.42f : .98f, owner.SceneEnemyIsBoss, t);
         else DrawCharacter(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.5f : 1.05f, owner.SceneEnemyIsBoss ? 4 : 3, false, t, false, -90f);
+        glPopMatrix();
+        if (owner.SceneEnemyCharging || owner.SceneEnemyStunned)
+        {
+            glPushMatrix(); glTranslatef(2.2f, GroundHeight(world, 2, -1) + .025f, -1f);
+            DrawCombatCue(owner.SceneEnemyCharging, t, owner.SceneEnemyIsBoss ? 1.25f : .88f);
+            glPopMatrix();
+        }
         DrawHealthBar3D(2.2f, owner.SceneEnemyHealthFraction, t);
         if (owner.SceneAttackFlash) DrawEnergyStrike(t);
     }
 
-    private static void DrawTerrainTile(int world, char tile, int x, int z, uint noise)
+    private void DrawTerrainTile(int world, char tile, int x, int z, uint noise, float worldX, float worldZ)
     {
-        // Keep adjacent ground cells in the same natural palette; avoid the checkerboard look.
-        float variation = ((int)((noise >> 8) % 9) - 4) / 900f;
-        (float r, float g, float b) baseColor = world switch
+        // Procedural, seamless surface maps add soil grain, stone flecks and ice variation.
+        (float r, float g, float b) tint = tile switch
         {
-            1 => (.24f + variation, .40f + variation, .19f),
-            2 => (.28f + variation, .25f + variation, .20f),
-            3 => (.62f + variation, .74f + variation, .79f),
-            5 => (.25f + variation, .43f + variation, .18f),
-            6 => (.20f + variation, .16f + variation, .17f),
-            _ => (.22f + variation, .19f, .33f + variation)
+            '~' => world == 3 ? (.63f, .82f, .91f) : (.36f, .69f, .87f),
+            'L' => (.72f, .36f, .20f),
+            '#' => world == 4 ? (.75f, .66f, .92f) : (.69f, .71f, .73f),
+            'H' => (.68f, .66f, .61f),
+            _ => (1f, 1f, 1f)
         };
-        if (tile == '~') baseColor = world == 3 ? (.22f, .55f, .72f) : (.08f, .30f, .47f);
-        if (tile == 'L') baseColor = (.24f, .09f, .055f);
-        if (tile == '#') baseColor = (.25f, .27f, .30f);
-        if (tile == 'H') baseColor = world == 2 ? (.30f, .28f, .24f) : (.20f, .24f, .31f);
-        if (world == 4 && tile == '#') baseColor = (.32f, .20f, .48f);
-        glColor3f(baseColor.r, baseColor.g, baseColor.b); glNormal3f(0, 1, 0);
-        float y = tile == '~' ? -.06f : 0f;
+        float y00 = GroundHeight(world, worldX - .5f, worldZ - .5f) + (tile == '~' ? -.06f : 0f);
+        float y10 = GroundHeight(world, worldX + .5f, worldZ - .5f) + (tile == '~' ? -.06f : 0f);
+        float y11 = GroundHeight(world, worldX + .5f, worldZ + .5f) + (tile == '~' ? -.06f : 0f);
+        float y01 = GroundHeight(world, worldX - .5f, worldZ + .5f) + (tile == '~' ? -.06f : 0f);
+        glEnable(Texture2D); glBindTexture(Texture2D, groundTextures[Math.Clamp(world - 1, 0, groundTextures.Length - 1)]);
+        glColor3f(tint.r, tint.g, tint.b); glNormal3f(0, 1, 0);
         glBegin(Quads);
-        glVertex3f(x - .5f, y, z - .5f); glVertex3f(x + .5f, y, z - .5f); glVertex3f(x + .5f, y, z + .5f); glVertex3f(x - .5f, y, z + .5f);
-        glEnd();
+        float u = worldX * .28f, v = worldZ * .28f;
+        glTexCoord2f(u, v); glVertex3f(x - .5f, y00, z - .5f); glTexCoord2f(u + .28f, v); glVertex3f(x + .5f, y10, z - .5f);
+        glTexCoord2f(u + .28f, v + .28f); glVertex3f(x + .5f, y11, z + .5f); glTexCoord2f(u, v + .28f); glVertex3f(x - .5f, y01, z + .5f);
+        glEnd(); glDisable(Texture2D);
         if ((world == 1 || world == 5) && tile == '.' && noise % 4 != 0) DrawGrassTufts(x, z, noise);
+    }
+
+    private static float GroundHeight(int world, float x, float z)
+    {
+        float relief = world == 4 || world == 2 ? .035f : world == 6 ? .19f : .12f;
+        return relief * ((float)Math.Sin(x * .17f + Math.Sin(z * .11f)) + .55f * (float)Math.Cos(z * .23f + Math.Sin(x * .09f)));
+    }
+
+    private static void DrawCombatCue(bool charging, float t, float radius)
+    {
+        float pulse = .72f + .28f * (float)Math.Sin(t * (charging ? 8f : 3f));
+        glDisable(Lighting);
+        glColor3f(charging ? 1f : .12f, charging ? .25f * pulse : .9f, charging ? .04f : 1f);
+        glBegin(Lines);
+        for (int i = 0; i < 48; i++)
+        {
+            double a = i * Math.PI * 2 / 48, b = (i + 1) * Math.PI * 2 / 48;
+            glVertex3f(radius * (float)Math.Cos(a), 0f, radius * (float)Math.Sin(a));
+            glVertex3f(radius * (float)Math.Cos(b), 0f, radius * (float)Math.Sin(b));
+            if (i % 4 == 0)
+            {
+                glVertex3f(radius * .78f * (float)Math.Cos(a), 0f, radius * .78f * (float)Math.Sin(a));
+                glVertex3f(radius * 1.12f * (float)Math.Cos(a), 0f, radius * 1.12f * (float)Math.Sin(a));
+            }
+        }
+        glEnd(); glEnable(Lighting);
+    }
+
+    private void CreateGroundTextures()
+    {
+        glGenTextures(groundTextures.Length, groundTextures);
+        glPixelStorei(UnpackAlignment, 1);
+        glTexEnvi(TextureEnvironment, TextureEnvironmentMode, (int)Modulate);
+        (int r, int g, int b)[] palettes = [(57, 91, 43), (99, 91, 78), (158, 184, 194), (66, 70, 92), (61, 87, 40), (92, 70, 59)];
+        for (int world = 0; world < groundTextures.Length; world++)
+        {
+            byte[] pixels = new byte[TextureSize * TextureSize * 4];
+            var palette = palettes[world];
+            for (int py = 0; py < TextureSize; py++)
+                for (int px = 0; px < TextureSize; px++)
+                {
+                    float broad = WrappedNoise(px, py, 8, (uint)(world * 177 + 17));
+                    float grain = WrappedNoise(px, py, 32, (uint)(world * 271 + 51));
+                    float detail = WrappedNoise(px, py, TextureSize, (uint)(world * 397 + 103));
+                    float shade = .72f + broad * .36f + grain * .20f + detail * .09f;
+                    if (grain > .76f) shade += .13f;
+                    if (grain < .19f) shade -= .14f;
+                    int i = (py * TextureSize + px) * 4;
+                    pixels[i] = (byte)Math.Clamp(palette.r * shade, 0, 255);
+                    pixels[i + 1] = (byte)Math.Clamp(palette.g * shade, 0, 255);
+                    pixels[i + 2] = (byte)Math.Clamp(palette.b * shade, 0, 255);
+                    pixels[i + 3] = 255;
+                }
+            GCHandle pinned = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+            try
+            {
+                glBindTexture(Texture2D, groundTextures[world]);
+                glTexParameteri(Texture2D, TextureMinFilter, Linear); glTexParameteri(Texture2D, TextureMagFilter, Linear);
+                glTexParameteri(Texture2D, TextureWrapS, Repeat); glTexParameteri(Texture2D, TextureWrapT, Repeat);
+                glTexImage2D(Texture2D, 0, 4, TextureSize, TextureSize, 0, Rgba, UnsignedByte, pinned.AddrOfPinnedObject());
+            }
+            finally { pinned.Free(); }
+        }
+        glBindTexture(Texture2D, 0);
+    }
+
+    private static float WrappedNoise(int x, int y, int cells, uint seed)
+    {
+        float px = x * (float)cells / TextureSize, py = y * (float)cells / TextureSize;
+        int x0 = (int)MathF.Floor(px), y0 = (int)MathF.Floor(py);
+        float fx = px - x0, fy = py - y0;
+        fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy);
+        float a = LatticeNoise(x0, y0, cells, seed), b = LatticeNoise(x0 + 1, y0, cells, seed);
+        float c = LatticeNoise(x0, y0 + 1, cells, seed), d = LatticeNoise(x0 + 1, y0 + 1, cells, seed);
+        return ((a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy) * 2f - 1f;
+    }
+
+    private static float LatticeNoise(int x, int y, int cells, uint seed)
+    {
+        uint n = unchecked((uint)(x % cells) * 0x8DA6B343u ^ (uint)(y % cells) * 0xD8163841u ^ seed * 0xCB1AB31Fu);
+        n ^= n >> 13; n *= 0x85EBCA6Bu; n ^= n >> 16;
+        return (n & 0x00FFFFFFu) / 16777215f;
     }
 
     private static void DrawLava(float x, float z, float t, uint seed)
@@ -606,7 +719,12 @@ internal sealed class Nexus3DWorldControl : Control
     protected override void OnHandleDestroyed(EventArgs e)
     {
         frameTimer.Stop();
-        if (context != IntPtr.Zero) { wglMakeCurrent(IntPtr.Zero, IntPtr.Zero); wglDeleteContext(context); context = IntPtr.Zero; }
+        if (context != IntPtr.Zero)
+        {
+            if (wglMakeCurrent(dc, context)) glDeleteTextures(groundTextures.Length, groundTextures);
+            wglMakeCurrent(IntPtr.Zero, IntPtr.Zero); wglDeleteContext(context); context = IntPtr.Zero;
+            Array.Clear(groundTextures, 0, groundTextures.Length);
+        }
         if (dc != IntPtr.Zero) { ReleaseDC(Handle, dc); dc = IntPtr.Zero; }
         ready = false;
         base.OnHandleDestroyed(e);

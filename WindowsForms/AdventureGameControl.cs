@@ -75,6 +75,7 @@ internal sealed class AdventureGameControl : UserControl
         public bool Boss { get; init; }
         public string Key { get; init; }
         public bool Charging { get; set; }
+        public bool Stunned { get; set; }
     }
 
     private readonly Label status = new() { Dock = DockStyle.Bottom, Height = 34, ForeColor = Cyan, BackColor = Color.FromArgb(12, 19, 35), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0) };
@@ -119,7 +120,7 @@ internal sealed class AdventureGameControl : UserControl
         header.Controls.Add(new Label { Text = "N E X U S   //   MULTIVERSO", Dock = DockStyle.Left, Width = 330, ForeColor = Cyan, Font = new Font("Segoe UI", 15, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0) });
         header.Controls.Add(new Label { Text = "EXPLORADOR: " + data.Explorer.ToUpperInvariant(), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(195, 210, 235), TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(0, 0, 18, 0) });
         AddTool("Guardar", () => SaveCurrent()); AddTool("Inventario [I]", ShowInventory); AddTool("Equipo", ShowEquipment); AddTool("Misiones [M]", ShowMissions); AddTool("Mapa", ShowMapInfo); AddTool("Música: ON", () => { bool on = NexusSoundtrack.Toggle(); SetNotice(on ? "Música ambiental activada." : "Música ambiental silenciada."); }); AddTool("Pausa [Esc]", ShowPause); AddTool("Menú principal", () => ConfirmReturn());
-        AddBattleAction("1 · ATAQUE", 1); AddBattleAction("2 · HABILIDAD", 2); AddBattleAction("3 · DEFENDER", 3); AddBattleAction("4 · OBJETO", 4); AddBattleAction("5 · RETIRADA", 5);
+        AddBattleAction("1 · ATAQUE", 1); AddBattleAction("2 · HABILIDAD", 2); AddBattleAction("3 · DEFENDER", 3); AddBattleAction("4 · OBJETO", 4); AddBattleAction("5 · ESQUIVAR / HUIR", 5);
         Controls.Add(canvas); Controls.Add(status); Controls.Add(battleActions); Controls.Add(hud); Controls.Add(toolbar); Controls.Add(header);
         UpdateHud(); status.Text = notice;
         ShownFocus();
@@ -176,6 +177,8 @@ internal sealed class AdventureGameControl : UserControl
     internal int SceneCharacter => data.CharacterId;
     internal float SceneFacingAngle => lastMoveX switch { 1 => -90f, -1 => 90f, _ => lastMoveY > 0 ? 180f : 0f };
     internal bool SceneEnemyIsBoss => enemy?.Boss == true;
+    internal bool SceneEnemyCharging => enemy?.Charging == true;
+    internal bool SceneEnemyStunned => enemy?.Stunned == true;
     internal float SceneEnemyHealthFraction => enemy == null ? 0 : enemy.Hp / (float)Math.Max(1, enemy.MaxHp);
     internal bool SceneAttackFlash => DateTime.UtcNow < battleImpactUntil;
     internal static string[] WorldNamesForUi => WorldNames;
@@ -604,11 +607,23 @@ internal sealed class AdventureGameControl : UserControl
     private void BattleAction(int action)
     {
         if (enemy == null) return;
+        bool enemyWasStunned = enemy.Stunned;
         battleImpactUntil = DateTime.UtcNow.AddMilliseconds(450);
         guarding = false;
         if (action == 5)
         {
-            if (enemy.Boss) SetNotice("El jefe bloquea la retirada. Tendrás que abrirte paso.");
+            if (enemy.Charging)
+            {
+                int dodgeChance = data.CharacterId == 3 ? 92 : 84;
+                if (combatRng.Next(100) < dodgeChance)
+                {
+                    enemy.Charging = false; enemy.Stunned = true;
+                    data.Energy = Math.Min(100, data.Energy + 12);
+                    SetNotice($"¡Esquiva precisa! {enemy.Name} queda expuesto. +12 energía: aprovecha con 1 o 2.");
+                }
+                else SetNotice("La esquiva llegó tarde: ¡el ataque pesado impactará! Prueba DEFENDER la próxima vez.");
+            }
+            else if (enemy.Boss) SetNotice("El jefe bloquea la retirada. Usa esquiva (5) cuando cargue su ataque.");
             else if (combatRng.Next(100) < 70) { enemy = null; mode = "map"; battleActions.Visible = false; SetNotice("Te retiraste del combate. Recupera energía antes de volver."); }
             else SetNotice("No encontraste una salida; el enemigo te corta el paso.");
             if (enemy == null) { canvas.Invalidate(); return; }
@@ -623,18 +638,21 @@ internal sealed class AdventureGameControl : UserControl
             int critChance = data.CharacterId switch { 2 => 32, 3 => 30, 4 => 18, _ => 22 };
             bool critical = combatRng.Next(100) < critChance;
             int damage = baseDamage + (data.IrisAwake ? 8 : 0);
+            if (enemy.Stunned) damage = (int)(damage * 1.35f);
             if (special && data.DragonBonded && data.World == 6) damage += 25;
             if (critical) damage = (int)(damage * 1.75f);
             enemy.Hp -= damage;
             string ability = special && data.DragonBonded && data.World == 6
                 ? "ATAQUE COORDINADO · VARKUUN"
                 : special ? data.CharacterId switch { 2 => "SOBRECARGA IÓNICA", 3 => "RUPTURA DE FASE", 4 => "CAÑÓN DE ASALTO", _ => "CORTE DIMENSIONAL" } : "ATAQUE BÁSICO";
-            SetNotice($"{ability}{(critical ? " · ¡CRÍTICO!" : "")}: {damage} de daño · Energía {data.Energy}/100.");
+            SetNotice($"{(enemy.Stunned ? "GOLPE A RIVAL EXPUESTO · " : "")}{ability}{(critical ? " · ¡CRÍTICO!" : "")}: {damage} de daño · Energía {data.Energy}/100.");
         }
         else if (action == 3)
         {
             guarding = true; data.Energy = Math.Min(100, data.Energy + (data.CharacterId == 1 ? 32 : 25));
-            SetNotice($"Postura defensiva: reducirás el próximo impacto y recargas energía ({data.Energy}/100).");
+            SetNotice(enemy.Charging
+                ? $"¡Parada perfecta! Espera el impacto y abre una ventana de contraataque ({data.Energy}/100 energía)."
+                : $"Postura defensiva: reducirás el próximo impacto y recargas energía ({data.Energy}/100).");
         }
         else if (action == 4)
         {
@@ -680,17 +698,33 @@ internal sealed class AdventureGameControl : UserControl
         }
         else
         {
-            if (enemy.Charging)
+            if (enemyWasStunned)
+            {
+                enemy.Stunned = false;
+            }
+            else if (enemy.Stunned)
+            {
+                // Newly staggered by a well-timed dodge or parry: the player keeps initiative.
+            }
+            else if (enemy.Charging)
             {
                 int incoming = Math.Max(12, 38 + data.World * 9 - DefensePower());
-                if (guarding) incoming = Math.Max(3, incoming / 5);
-                data.Hp = Math.Max(0, data.Hp - incoming); enemy.Charging = false;
-                SetNotice(guarding ? $"¡Bloqueo perfecto! El golpe pesado causa {incoming} de daño." : $"¡ATAQUE PESADO! Recibiste {incoming} de daño.");
+                if (guarding)
+                {
+                    enemy.Charging = false; enemy.Stunned = true;
+                    data.Energy = Math.Min(100, data.Energy + 10);
+                    SetNotice($"¡PARADA PERFECTA! No recibes daño; {enemy.Name} queda aturdido. Contraataca con 1 o 2.");
+                }
+                else
+                {
+                    data.Hp = Math.Max(0, data.Hp - incoming); enemy.Charging = false;
+                    SetNotice($"¡{HeavyAttackName(data.World)}! Recibiste {incoming} de daño.");
+                }
             }
             else if (combatRng.Next(100) < (enemy.Boss ? 38 : 25))
             {
                 enemy.Charging = true;
-                SetNotice($"{enemy.Name} concentra energía. ¡Prepárate para su ataque pesado!");
+                SetNotice($"{enemy.Name}: {HeavyTelegraph(data.World)} ¡Defiende (3) o esquiva (5)!");
             }
             else
             {
@@ -713,6 +747,22 @@ internal sealed class AdventureGameControl : UserControl
         }
         UpdateHud(); canvas.Invalidate();
     }
+
+    private static string HeavyTelegraph(int world) => world switch
+    {
+        1 => "alza sus raíces para golpear el suelo.",
+        2 => "prepara una embestida infecciosa.",
+        3 => "acumula hielo para una descarga.",
+        4 => "carga un pulso de energía.",
+        5 => "se prepara para una embestida.",
+        _ => "llena el pecho de fuego y despliega las alas."
+    };
+
+    private static string HeavyAttackName(int world) => world switch
+    {
+        1 => "GOLPE DE RAÍCES", 2 => "EMBESTIDA INFECTADA", 3 => "DESCARGA DE HIELO",
+        4 => "PULSO DE ENERGÍA", 5 => "CARGA DEL ALFA", _ => "ALIENTO DE FUEGO"
+    };
 
     private void ShowDefeatOverlay(string defeatedBy, int lostCredits)
     {
@@ -1231,8 +1281,9 @@ internal sealed class AdventureGameControl : UserControl
         if (enemy.Charging)
         {
             using var warning = new SolidBrush(Color.FromArgb(245, 255, 172, 87));
-            g.DrawString("⚠ ATAQUE PESADO CARGADO · DEFIÉNDETE", label, warning, b.Width / 2 - 150, b.Height / 2 - 25);
+            g.DrawString($"⚠ {HeavyAttackName(data.World)} · DEFENDER (3) / ESQUIVAR (5)", label, warning, b.Width / 2 - 190, b.Height / 2 - 25);
         }
+        else if (enemy.Stunned) g.DrawString("RIVAL EXPUESTO · TU SIGUIENTE ATAQUE HACE MÁS DAÑO", label, cyan, b.Width / 2 - 190, b.Height / 2 - 25);
         DrawBattleActionButtons(g, b, label, small);
     }
 
@@ -1249,8 +1300,8 @@ internal sealed class AdventureGameControl : UserControl
     {
         int gap = 8, buttonWidth = Math.Min(176, (bounds.Width - 56 - gap * 4) / 5), total = buttonWidth * 5 + gap * 4;
         int left = (bounds.Width - total) / 2, top = bounds.Height - 76;
-        string[] titles = ["1  ATAQUE", "2  ESPECIAL", "3  DEFENSA", "4  OBJETO", "5  HUIR"];
-        string[] subtitles = [data.Weapon, $"35 energía · crítico {CriticalChance()}%", "Bloquea · +25 energía", "Botiquín / poción", enemy.Boss ? "Jefe bloquea" : "70% de escape"];
+        string[] titles = ["1  ATAQUE", "2  ESPECIAL", "3  DEFENSA", "4  OBJETO", enemy.Charging ? "5  ESQUIVAR" : "5  HUIR"];
+        string[] subtitles = [data.Weapon, $"35 energía · crítico {CriticalChance()}%", "Parada perfecta si carga", "Botiquín / poción", enemy.Charging ? "84% · expone al rival" : enemy.Boss ? "Esquiva al cargar" : "70% de escape"];
         for (int i = 0; i < 5; i++)
         {
             var rect = new Rectangle(left + i * (buttonWidth + gap), top, buttonWidth, 58);
