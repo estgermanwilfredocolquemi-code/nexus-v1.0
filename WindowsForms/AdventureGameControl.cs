@@ -635,10 +635,10 @@ internal sealed class AdventureGameControl : UserControl
         {
             if (enemy.Charging)
             {
-                int incoming = Math.Max(8, 28 + data.World * 6 - DefensePower());
-                if (guarding) incoming = Math.Max(2, incoming / 5);
+                int incoming = Math.Max(12, 38 + data.World * 9 - DefensePower());
+                if (guarding) incoming = Math.Max(3, incoming / 5);
                 data.Hp = Math.Max(0, data.Hp - incoming); enemy.Charging = false;
-                SetNotice(guarding ? $"¡Bloqueo perfecto! El impacto pesado solo causa {incoming} de daño." : $"¡Ataque pesado! Recibiste {incoming} de daño.");
+                SetNotice(guarding ? $"¡Bloqueo perfecto! El golpe pesado causa {incoming} de daño." : $"¡ATAQUE PESADO! Recibiste {incoming} de daño.");
             }
             else if (combatRng.Next(100) < (enemy.Boss ? 38 : 25))
             {
@@ -647,14 +647,42 @@ internal sealed class AdventureGameControl : UserControl
             }
             else
             {
-                int incoming = Math.Max(3, 14 + data.World * 5 - DefensePower());
-                if (guarding) incoming = Math.Max(1, incoming / 4);
+                int incoming = Math.Max(4, 22 + data.World * 6 - DefensePower());
+                if (guarding) incoming = Math.Max(2, incoming / 3);
                 data.Hp = Math.Max(0, data.Hp - incoming);
-                SetNotice(guarding ? $"Defendiste el impacto y recibiste {incoming} de daño." : $"El enemigo contraataca: {incoming} de daño.");
+                SetNotice(guarding ? $"Bloqueaste parte del impacto; recibiste {incoming} de daño." : $"El enemigo golpea con fuerza: recibiste {incoming} de daño.");
             }
-            if (data.Hp == 0) { data.Hp = Math.Max(35, data.MaxHp / 2); data.InDungeon = false; data.X = 2; data.Y = 10; enemy = null; mode = "map"; battleActions.Visible = false; SetNotice("Reinicio de emergencia: regresaste al refugio con media salud."); }
+            if (data.Hp == 0)
+            {
+                string defeatedBy = enemy.Name;
+                int lostCredits = Math.Min(data.Coins, data.Coins / 10);
+                data.Coins -= lostCredits;
+                data.Hp = Math.Max(35, data.MaxHp / 2);
+                data.InDungeon = false; data.X = 2; data.Y = 10;
+                enemy = null; mode = "map"; battleActions.Visible = false;
+                SetNotice($"Caíste ante {defeatedBy}. Volviste al refugio con media salud y perdiste {lostCredits} créditos.");
+                ShowDefeatOverlay(defeatedBy, lostCredits);
+            }
         }
         UpdateHud(); canvas.Invalidate();
+    }
+
+    private void ShowDefeatOverlay(string defeatedBy, int lostCredits)
+    {
+        ShowOverlay("DERROTA · REGRESO AL REFUGIO", $"{defeatedBy} te venció. La expedición continúa desde el campamento de este mundo.", panel =>
+        {
+            var recap = new Label
+            {
+                Dock = DockStyle.Fill,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 12),
+                Text = $"Te retiraste del combate y recuperaste el aliento en el refugio.\r\n\r\nSALUD RESTAURADA · {data.Hp}/{data.MaxHp}\r\nCOSTE DE RESCATE · {lostCredits} créditos\r\n\r\nConsejo: guarda energía para defenderte cuando aparezca la alerta naranja de ataque pesado.",
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(12)
+            };
+            panel.Controls.Add(recap);
+            panel.Controls.Add(MakeAction("CONTINUAR DESDE EL REFUGIO", CloseOverlay));
+        });
     }
 
     private sealed record LootReward(string Item, string Rarity, int DropChance);
@@ -1193,10 +1221,10 @@ internal sealed class AdventureGameControl : UserControl
         int terrain = (int)(noise % 100);
         char tile = world switch
         {
-            1 => terrain < 16 ? 'T' : RiverAt(x, y) ? '~' : '.',
+            1 => terrain < 9 ? 'T' : RiverAt(x, y) ? '~' : '.',
             2 => terrain < 11 ? 'H' : terrain < 19 ? '#' : '.',
             3 => terrain < 13 ? '~' : terrain < 20 ? '#' : '.',
-            5 => terrain < 8 ? 'T' : terrain < 13 ? '#' : '.',
+            5 => terrain < 10 ? 'T' : terrain < 13 ? '#' : '.',
             _ => terrain < 16 ? '#' : '.'
         };
 

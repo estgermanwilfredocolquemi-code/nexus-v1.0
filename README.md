@@ -21,6 +21,8 @@ NEXUS es una aventura de exploración para Windows escrita en C#. La campaña gr
 - La banda sonora instrumental original se genera en estéreo y se guarda en `%LOCALAPPDATA%\NEXUS\Audio`; no usa voces ni audio de los videos de referencia. El botón **Música** permite silenciarla o reactivarla.
 - Al ganar un combate aparece una pantalla de botín con la probabilidad de caída. Los enemigos normales empiezan en 51% en la primera realidad, la probabilidad sube con la región y el nivel, y queda limitada a 82%; los jefes entregan siempre su núcleo legendario.
 - El botín normal tiene calidades común, poco común, rara, épica y legendaria. Las armas y protecciones de mayor calidad elevan el ataque o la defensa, y el equipo disponible cambia según la realidad.
+- Los ataques enemigos ahora castigan el descuido: los golpes normales escalan con el mundo y los golpes pesados pueden dejarte al borde de la derrota. La señal de carga permite bloquear; caer te devuelve al campamento con media salud y una pérdida pequeña de créditos.
+- El ejecutable de Windows requiere .NET 10 Desktop Runtime. Usa `NEXUS.exe` desde la carpeta publicada o ejecuta `Instalar-NEXUS.cmd` para copiar el juego a tu perfil y crear un acceso directo en el escritorio.
 
 ## Controles
 

@@ -136,9 +136,10 @@ internal sealed class Nexus3DWorldControl : Control
         glClearColor(skyR, skyG, skyB, 1f); glFogfv(FogColor, [skyR, skyG, skyB, 1f]); glClear(ColorBufferBit | DepthBufferBit);
         glMatrixMode(Projection); glLoadIdentity();
         float aspect = Math.Max(1, ClientSize.Width) / (float)Math.Max(1, ClientSize.Height);
-        glFrustum(-aspect * .42, aspect * .42, -.42, .42, .55, 85.0);
+        glFrustum(-aspect * .48, aspect * .48, -.48, .48, .55, 110.0);
         glMatrixMode(ModelView); glLoadIdentity();
-        glRotatef(27f, 1f, 0f, 0f); glTranslatef(0f, -3.0f, -8.6f);
+        // Elevated adventure camera: keeps the hero readable and reveals the route ahead.
+        glRotatef(49f, 1f, 0f, 0f); glTranslatef(0f, -3.65f, -8.2f);
 
         int px = owner.SceneX, py = owner.SceneY;
         if (!visualPositionReady) { visualX = px; visualY = py; visualPositionReady = true; }
@@ -205,10 +206,11 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawTerrainTile(int world, char tile, int x, int z, uint noise)
     {
-        float variation = ((noise >> 8) % 17) / 240f;
+        // Keep adjacent ground cells in the same natural palette; avoid the checkerboard look.
+        float variation = ((int)((noise >> 8) % 9) - 4) / 900f;
         (float r, float g, float b) baseColor = world switch
         {
-            1 => (.19f + variation, .39f + variation, .17f),
+            1 => (.24f + variation, .40f + variation, .19f),
             2 => (.28f + variation, .25f + variation, .20f),
             3 => (.62f + variation, .74f + variation, .79f),
             5 => (.25f + variation, .43f + variation, .18f),
@@ -223,25 +225,63 @@ internal sealed class Nexus3DWorldControl : Control
         glBegin(Quads);
         glVertex3f(x - .5f, y, z - .5f); glVertex3f(x + .5f, y, z - .5f); glVertex3f(x + .5f, y, z + .5f); glVertex3f(x - .5f, y, z + .5f);
         glEnd();
+        if ((world == 1 || world == 5) && tile == '.' && noise % 4 != 0) DrawGrassTufts(x, z, noise);
+    }
+
+    private static void DrawGrassTufts(float x, float z, uint seed)
+    {
+        float offsetX = ((seed >> 4) % 61) / 100f - .30f;
+        float offsetZ = ((seed >> 11) % 61) / 100f - .30f;
+        float height = .10f + ((seed >> 19) % 8) / 100f;
+        glDisable(Lighting); glBegin(Triangles);
+        for (int blade = 0; blade < 3; blade++)
+        {
+            float bx = x + offsetX + blade * .09f - .09f;
+            float bz = z + offsetZ + (blade - 1) * .055f;
+            float tint = ((seed >> (blade * 3)) & 7) / 100f;
+            glColor3f(.24f + tint, .43f + tint, .16f + tint * .35f);
+            glVertex3f(bx - .035f, .012f, bz); glVertex3f(bx + .035f, .012f, bz);
+            glVertex3f(bx + ((blade - 1) * .025f), height, bz + .018f);
+        }
+        glEnd(); glEnable(Lighting);
     }
 
     private static void DrawTree(float x, float z, uint seed)
     {
-        float h = 1.65f + (seed % 100) / 210f;
-        DrawCylinder(x, 0, z, .14f, 0, h * .55f, .34f, .24f, .12f);
-        DrawEllipsoid(x, h * .76f, z, .62f, .68f, .58f, .10f, .32f, .13f);
-        DrawEllipsoid(x - .29f, h * .65f, z + .06f, .38f, .45f, .37f, .15f, .39f, .15f);
-        DrawEllipsoid(x + .28f, h * .68f, z - .05f, .38f, .43f, .37f, .13f, .36f, .14f);
+        float h = 1.75f + (seed % 100) / 230f;
+        float lean = ((int)((seed >> 7) % 21) - 10) / 100f;
+        DrawCylinder(x, 0, z, .15f, 0, h * .73f, .31f, .22f, .13f);
+        DrawCylinder(x, h * .36f, z, .075f, 0, h * .38f, .35f, .25f, .14f);
+        float green = .30f + ((seed >> 12) % 9) / 100f;
+        DrawEllipsoid(x + lean, h * .77f, z, .43f, .49f, .41f, .08f, green, .12f);
+        DrawEllipsoid(x - .31f, h * .69f, z + .08f, .31f, .37f, .30f, .11f, green + .035f, .13f);
+        DrawEllipsoid(x + .30f, h * .70f, z - .08f, .32f, .35f, .31f, .10f, green - .015f, .12f);
+        DrawEllipsoid(x + lean * 1.5f, h * 1.02f, z, .27f, .34f, .27f, .12f, green + .045f, .15f);
     }
 
     private static void DrawJurassicPlant(float x, float z, uint seed)
     {
-        float height = 1.5f + (seed % 90) / 160f;
-        DrawCylinder(x, 0, z, .11f, 0, height * .56f, .38f, .24f, .12f);
-        DrawEllipsoid(x, height * .72f, z, .62f, .72f, .58f, .18f, .43f, .12f);
-        DrawEllipsoid(x - .28f, height * .66f, z + .08f, .40f, .48f, .35f, .25f, .53f, .14f);
-        DrawEllipsoid(x + .30f, height * .68f, z - .05f, .42f, .46f, .37f, .21f, .48f, .12f);
-        DrawEllipsoid(x, height * .84f, z, .35f, .43f, .34f, .31f, .57f, .16f);
+        float height = 1.65f + (seed % 80) / 190f;
+        float green = .37f + ((seed >> 8) % 8) / 100f;
+        DrawCylinder(x, 0, z, .17f, 0, height * .65f, .34f, .25f, .13f);
+        DrawCylinder(x, height * .38f, z, .075f, 0, height * .45f, .38f, .28f, .14f);
+        DrawEllipsoid(x, height * .77f, z, .48f, .40f, .45f, .12f, green, .13f);
+        DrawEllipsoid(x - .34f, height * .70f, z + .10f, .33f, .31f, .34f, .15f, green + .07f, .17f);
+        DrawEllipsoid(x + .33f, height * .73f, z - .08f, .34f, .34f, .33f, .10f, green - .03f, .12f);
+        DrawEllipsoid(x, height * 1.02f, z, .28f, .30f, .27f, .19f, green + .10f, .18f);
+        glDisable(Lighting); glBegin(Triangles);
+        for (int frond = 0; frond < 5; frond++)
+        {
+            double angle = (seed % 37) * .1 + frond * Math.PI * 2 / 5;
+            float dx = (float)Math.Cos(angle), dz = (float)Math.Sin(angle);
+            float baseY = .34f + frond % 2 * .08f, tipY = .20f + (frond % 3) * .04f;
+            glColor3f(.14f + frond * .012f, .38f + frond * .018f, .10f);
+            glVertex3f(x, baseY, z); glVertex3f(x + dx * .62f, tipY, z + dz * .62f);
+            glVertex3f(x + dx * .30f - dz * .12f, baseY + .12f, z + dz * .30f + dx * .12f);
+            glVertex3f(x, baseY, z); glVertex3f(x + dx * .62f, tipY, z + dz * .62f);
+            glVertex3f(x + dx * .30f + dz * .12f, baseY + .12f, z + dz * .30f - dx * .12f);
+        }
+        glEnd(); glEnable(Lighting);
     }
 
     private static void DrawBush(float x, float z, uint seed)
@@ -313,6 +353,10 @@ internal sealed class Nexus3DWorldControl : Control
         glPushMatrix(); glTranslatef(x, 0, z); glRotatef(facing, 0, 1, 0); glScalef(scale, scale, scale);
         DrawEllipsoid(0, 1.02f, 0, .31f, .45f, .22f, suit.r, suit.g, suit.b);
         DrawEllipsoid(0, .56f, 0, .25f, .17f, .21f, .18f, .21f, .28f);
+        // Layered chest plate, collar and utility strap make the explorer read clearly from above.
+        DrawEllipsoid(0, 1.05f, .19f, .22f, .25f, .065f, suit.r * .72f, suit.g * .72f, suit.b * .72f);
+        DrawEllipsoid(0, 1.34f, .03f, .17f, .09f, .18f, .66f, .69f, .65f);
+        DrawBox(-.19f, .99f, .205f, .035f, .38f, .025f, .73f, .59f, .28f);
         if (robot)
         {
             DrawEllipsoid(0, 1.70f, 0, .25f, .26f, .24f, .40f, .52f, .57f);
@@ -323,6 +367,9 @@ internal sealed class Nexus3DWorldControl : Control
         {
             DrawEllipsoid(0, 1.72f, 0, .23f, .26f, .22f, .75f, .52f, .37f);
             DrawEllipsoid(0, 1.82f, -.02f, .24f, .15f, .23f, .18f, .14f, .14f);
+            DrawEllipsoid(-.075f, 1.75f, .194f, .025f, .022f, .018f, .12f, .16f, .18f);
+            DrawEllipsoid(.075f, 1.75f, .194f, .025f, .022f, .018f, .12f, .16f, .18f);
+            DrawEllipsoid(0, 1.68f, .218f, .035f, .045f, .03f, .62f, .38f, .28f);
         }
         DrawEllipsoid(-.38f, 1.32f, 0, .15f, .16f, .15f, suit.r, suit.g, suit.b);
         DrawEllipsoid(.38f, 1.32f, 0, .15f, .16f, .15f, suit.r, suit.g, suit.b);
@@ -362,6 +409,7 @@ internal sealed class Nexus3DWorldControl : Control
         glPushMatrix(); glTranslatef(x, y, 0); glRotatef(swing * 57f, 1, 0, 0);
         DrawEllipsoid(0, -.18f, 0, robot ? .105f : .11f, .28f, .11f, r * .86f, g * .86f, b * .86f);
         DrawEllipsoid(0, -.43f, 0, .105f, .10f, .105f, robot ? .60f : .75f, robot ? .68f : .52f, robot ? .70f : .37f);
+        DrawEllipsoid(0, -.48f, .045f, .11f, .065f, .13f, .11f, .14f, .19f);
         glPopMatrix();
     }
 
@@ -370,6 +418,7 @@ internal sealed class Nexus3DWorldControl : Control
         glPushMatrix(); glTranslatef(x, .52f, 0); glRotatef(swing * 48f, 1, 0, 0);
         DrawEllipsoid(0, -.20f, 0, .13f, .30f, .14f, .18f, .22f, .30f);
         DrawEllipsoid(0, -.47f, -.05f, .14f, .12f, .22f, .12f, .15f, .20f);
+        DrawEllipsoid(0, -.50f, .07f, .15f, .07f, .16f, .10f, .12f, .16f);
         glPopMatrix();
     }
 
@@ -415,7 +464,7 @@ internal sealed class Nexus3DWorldControl : Control
     private static void DrawEllipsoid(float x, float y, float z, float rx, float ry, float rz, float r, float g, float b)
     {
         glColor3f(r, g, b);
-        const int latitudes = 8, longitudes = 12;
+        const int latitudes = 12, longitudes = 18;
         for (int i = 0; i < latitudes; i++)
         {
             double lat0 = -Math.PI / 2 + Math.PI * i / latitudes, lat1 = -Math.PI / 2 + Math.PI * (i + 1) / latitudes;
