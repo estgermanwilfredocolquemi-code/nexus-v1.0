@@ -27,6 +27,9 @@ internal sealed class Nexus3DWorldControl : Control
     private IntPtr dc, context;
     private bool ready;
     private float visualX, visualY;
+    private float visualVelocityX, visualVelocityY;
+    private float walkPhase;
+    private float previousFrameTime;
     private bool visualPositionReady;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -158,17 +161,38 @@ internal sealed class Nexus3DWorldControl : Control
         glRotatef(49f, 1f, 0f, 0f); glTranslatef(0f, -3.65f, -8.2f);
 
         int px = owner.SceneX, py = owner.SceneY;
-        if (!visualPositionReady) { visualX = px; visualY = py; visualPositionReady = true; }
-        visualX += (px - visualX) * .19f; visualY += (py - visualY) * .19f;
-        float heroOffsetX = visualX - px, heroOffsetZ = visualY - py;
         float t = (float)clock.Elapsed.TotalSeconds;
+        float deltaTime = previousFrameTime <= 0f ? 0f : Math.Clamp(t - previousFrameTime, 0f, .05f);
+        previousFrameTime = t;
+        if (!visualPositionReady) { visualX = px; visualY = py; visualPositionReady = true; }
+        else
+        {
+            AdvanceSpring(ref visualX, ref visualVelocityX, px, deltaTime);
+            AdvanceSpring(ref visualY, ref visualVelocityY, py, deltaTime);
+        }
+        float heroOffsetX = visualX - px, heroOffsetZ = visualY - py;
+        float movementSpeed = MathF.Sqrt(visualVelocityX * visualVelocityX + visualVelocityY * visualVelocityY);
+        walkPhase += movementSpeed * 7f * deltaTime;
 
-        if (owner.SceneInBattle) DrawBattleArena(world, t, heroOffsetX, heroOffsetZ);
-        else DrawOpenWorld(world, px, py, heroOffsetX, heroOffsetZ, t);
+        if (owner.SceneInBattle) DrawBattleArena(world, t, 0f, 0f);
+        else DrawOpenWorld(world, px, py, heroOffsetX, heroOffsetZ, walkPhase, movementSpeed, t);
     }
 
-    private void DrawOpenWorld(int world, int px, int py, float heroX, float heroZ, float t)
+    private static void AdvanceSpring(ref float position, ref float velocity, float target, float deltaTime)
     {
+        if (deltaTime <= 0f) return;
+        const float frequency = 8.5f;
+        float offset = position - target;
+        float combinedVelocity = velocity + frequency * offset;
+        float decay = MathF.Exp(-frequency * deltaTime);
+        position = target + (offset + combinedVelocity * deltaTime) * decay;
+        velocity = (velocity - frequency * combinedVelocity * deltaTime) * decay;
+    }
+
+    private void DrawOpenWorld(int world, int px, int py, float heroX, float heroZ, float walkPhase, float movementSpeed, float t)
+    {
+        glPushMatrix();
+        glTranslatef(-heroX, 0f, -heroZ);
         int radiusX = owner.SceneInDungeon ? 7 : 12;
         int radiusZ = owner.SceneInDungeon ? 5 : 12;
         glEnable(Texture2D); glBindTexture(Texture2D, groundTextures[Math.Clamp(world - 1, 0, groundTextures.Length - 1)]); glBegin(Quads);
@@ -213,11 +237,12 @@ internal sealed class Nexus3DWorldControl : Control
                 glPopMatrix();
             }
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, px, py), 0f);
-        DrawCharacter(heroX, heroZ, 1f, owner.SceneCharacter, true, t, Math.Abs(heroX) + Math.Abs(heroZ) > .06f, owner.SceneFacingAngle);
+        DrawCharacter(heroX, heroZ, 1f, owner.SceneCharacter, true, t, movementSpeed > .08f, owner.SceneFacingAngle, walkPhase);
         if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t);
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
         glPopMatrix();
         DrawGuideBeacons(t);
+        glPopMatrix();
     }
 
     private void DrawBattleArena(int world, float t, float heroX, float heroZ)
@@ -502,13 +527,15 @@ internal sealed class Nexus3DWorldControl : Control
         DrawEllipsoid(x, .92f, z, .30f, .57f, .10f, .13f, .55f, .92f);
     }
 
-    private void DrawCharacter(float x, float z, float scale, int character, bool hero, float t, bool walking, float facing)
+    private void DrawCharacter(float x, float z, float scale, int character, bool hero, float t, bool walking, float facing, float walkPhase = float.NaN)
     {
-        float swing = walking ? (float)Math.Sin(t * 10) * .55f : (float)Math.Sin(t * 1.7f) * .025f;
+        float gaitPhase = float.IsNaN(walkPhase) ? t * 10f : walkPhase;
+        float swing = walking ? (float)Math.Sin(gaitPhase) * .40f : (float)Math.Sin(t * 1.7f) * .025f;
         bool robot = character is 2 or 4 || (!hero && character == 4);
         (float r, float g, float b) suit = hero ? character switch { 2 => (.16f, .48f, .43f), 3 => (.61f, .20f, .25f), 4 => (.34f, .38f, .47f), _ => (.15f, .40f, .61f) }
             : character == 4 ? (.47f, .17f, .22f) : (.39f, .43f, .36f);
-        glPushMatrix(); glTranslatef(x, 0, z); glRotatef(facing, 0, 1, 0); glScalef(scale, scale, scale);
+        float bodyBounce = walking ? (1f - MathF.Cos(gaitPhase * 2f)) * .018f : 0f;
+        glPushMatrix(); glTranslatef(x, bodyBounce, z); glRotatef(facing, 0, 1, 0); glScalef(scale, scale, scale);
         DrawEllipsoid(0, 1.02f, 0, .31f, .45f, .22f, suit.r, suit.g, suit.b);
         DrawEllipsoid(0, .56f, 0, .25f, .17f, .21f, .18f, .21f, .28f);
         // Layered chest plate, collar and utility strap make the explorer read clearly from above.
