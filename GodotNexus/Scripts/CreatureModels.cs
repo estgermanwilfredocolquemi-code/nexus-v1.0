@@ -5,6 +5,32 @@ namespace Nexus.GodotGame;
 /// <summary>Original creature silhouettes for the six NEXUS realities.</summary>
 internal static class CreatureModels
 {
+    private static readonly Texture2D FineSurface = CreateFineSurface();
+
+    internal static void ApplySurfaceDetail(StandardMaterial3D material)
+    {
+        if (material.Metallic > 0.45f) return;
+        material.AlbedoTexture = FineSurface;
+        material.Uv1Scale = new Vector3(2.2f, 2.2f, 2.2f);
+    }
+
+    private static Texture2D CreateFineSurface()
+    {
+        const int size = 128;
+        var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+        uint state = 0x51F15E5Du;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                state ^= state << 13; state ^= state >> 17; state ^= state << 5;
+                float grain = (state & 255) / 255f;
+                float broad = 0.5f + 0.5f * Mathf.Sin(x * 0.21f + Mathf.Sin(y * 0.13f));
+                float value = Mathf.Clamp(0.86f + (grain - 0.5f) * 0.14f + (broad - 0.5f) * 0.06f, 0.68f, 1f);
+                image.SetPixel(x, y, new Color(value, value, value, 1f));
+            }
+        return ImageTexture.CreateFromImage(image);
+    }
+
     internal static StandardMaterial3D Build(Node3D root, int dimension, Color accent)
     {
         foreach (Node child in root.GetChildren()) child.Free();
@@ -159,5 +185,9 @@ internal static class CreatureModels
         parent.AddChild(part);
     }
     private static StandardMaterial3D Mat(Color c,float roughness,float metallic=0.02f)
-        => new() { AlbedoColor=c,Roughness=roughness,Metallic=metallic,ClearcoatEnabled=true,Clearcoat=.08f };
+    {
+        var material = new StandardMaterial3D { AlbedoColor=c,Roughness=roughness,Metallic=metallic,ClearcoatEnabled=true,Clearcoat=.08f };
+        ApplySurfaceDetail(material);
+        return material;
+    }
 }

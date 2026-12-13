@@ -191,6 +191,13 @@ public partial class Player : CharacterBody3D
         Part(joint,new TorusMesh { InnerRadius=0.11f,OuterRadius=0.14f,Rings=8,RingSegments=18 },new Vector3(0,-0.55f,0),metal,new Vector3(Mathf.Pi/2,0,0));
         Part(joint,new SphereMesh { Radius=0.115f,Height=0.19f,RadialSegments=18,Rings=10 },new Vector3(0,-0.65f,0),skin);
         Part(joint,new BoxMesh { Size=new Vector3(0.19f,0.16f,0.18f) },new Vector3(0,-0.68f,-0.015f),leather);
+        // Individual finger forms follow the hand joint during the walk and combat animations.
+        for (int finger = 0; finger < 4; finger++)
+        {
+            float fx = (finger - 1.5f) * 0.043f;
+            Part(joint,new CapsuleMesh { Radius=0.022f,Height=0.14f,RadialSegments=12,Rings=8 },new Vector3(fx,-0.79f,-0.055f),skin,new Vector3(0.12f,0,0));
+        }
+        Part(joint,new CapsuleMesh { Radius=0.025f,Height=0.12f,RadialSegments=12,Rings=8 },new Vector3(position.X < 0 ? -0.11f : 0.11f,-0.71f,-0.02f),skin,new Vector3(0,0,position.X < 0 ? -0.7f : 0.7f));
         if (position.X>0)
         {
             _weapon=new Node3D { Position=new Vector3(0,-0.73f,-0.02f) }; joint.AddChild(_weapon);
@@ -206,5 +213,10 @@ public partial class Player : CharacterBody3D
         var part=new MeshInstance3D { Mesh=mesh,Position=position,MaterialOverride=material };
         if(rotation.HasValue)part.Rotation=rotation.Value; parent.AddChild(part);
     }
-    private static StandardMaterial3D Mat(Color color,float roughness,float metallic=0.02f)=>new(){AlbedoColor=color,Roughness=roughness,Metallic=metallic,ClearcoatEnabled=true,Clearcoat=0.10f};
+    private static StandardMaterial3D Mat(Color color,float roughness,float metallic=0.02f)
+    {
+        var material = new StandardMaterial3D { AlbedoColor=color,Roughness=roughness,Metallic=metallic,ClearcoatEnabled=true,Clearcoat=0.10f };
+        CreatureModels.ApplySurfaceDetail(material);
+        return material;
+    }
 }
