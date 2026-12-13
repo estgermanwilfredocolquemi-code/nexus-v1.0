@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -14,9 +14,11 @@
 
   <ItemGroup>
     <Compile Remove="ProyectoSemestreNEXUS/**/*.cs" />
+    <Compile Remove="GodotNexus/**/*.cs" />
     <Compile Remove="WindowsForms/obj/**/*.cs" />
     <Compile Remove="WindowsForms/bin/**/*.cs" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <ProjectReference Include="GodotNexus\NEXUS.Godot.csproj" ReferenceOutputAssembly="false" />
     <Content Include="WindowsForms\nexus-splash.png" Link="nexus-splash.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="WindowsForms\hub-background.png" Link="hub-background.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="WindowsForms\game-side-art.png" Link="game-side-art.png" CopyToOutputDirectory="PreserveNewest" />
