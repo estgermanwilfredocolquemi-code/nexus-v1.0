@@ -5,7 +5,7 @@ NEXUS es una aventura de exploración para Windows escrita en C#. La ruta de ini
 
 ## Juego 3D activo en Godot con C#
 
-La solución incluye `GodotNexus/`, un prototipo 3D jugable con movimiento WASD continuo, cámara de tercera persona, carrera, salto, esquiva, combate, seis dimensiones con ambientes diferentes y una misión por capítulo. Al abrir `nexus v1.0.slnx` y presionar **F5**, el proyecto de inicio construye el código C# y abre esta versión en Godot. Requiere **Godot 4.8 edición .NET** y **.NET SDK 10**. Si Godot no se detecta automáticamente, define la variable `NEXUS_GODOT_EXE` con la ruta a `Godot_v4.8-stable_mono_win64.exe`. Consulta `GodotNexus/README.md` para controles y estado de los recursos.
+La solución incluye `GodotNexus/`, un prototipo 3D jugable con movimiento WASD continuo, cámara de tercera persona, carrera, salto, esquiva, combate, seis dimensiones con ambientes diferentes y una misión por capítulo. Abre `nexus v1.0.slnx` y presiona **F5**: el proyecto ejecutable construye Godot como dependencia y lanza el juego. No selecciones `NEXUS.Godot` como proyecto de inicio: es una biblioteca para el motor. Requiere **Godot 4.8 edición .NET** y **.NET SDK 10**. Si Godot no se detecta automáticamente, define la variable `NEXUS_GODOT_EXE` con la ruta a `Godot_v4.8-stable_mono_win64.exe`. Consulta `GodotNexus/README.md` para controles y estado de los recursos.
 
 El personaje y los ambientes siguen siendo un prototipo estilizado hecho con mallas generadas por código. Aún faltan modelos humanos detallados, texturas PBR, animaciones avanzadas, mapas grandes y los catálogos completos de criaturas. No se incluyen modelos ajenos ni assets sin licencia verificada.
 ## Abrir en Windows
