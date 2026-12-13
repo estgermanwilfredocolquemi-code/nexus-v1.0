@@ -48,6 +48,7 @@ public partial class Player : CharacterBody3D
             Input.MouseMode = Input.MouseMode == Input.MouseModeEnum.Captured ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         if (input is InputEventMouseButton button && button.Pressed)
         {
+            if (Input.MouseMode == Input.MouseModeEnum.Visible) Input.MouseMode = Input.MouseModeEnum.Captured;
             if (button.ButtonIndex == MouseButton.Left) StartAttack();
             if (button.ButtonIndex == MouseButton.Right) StartDodge();
         }
@@ -105,7 +106,12 @@ public partial class Player : CharacterBody3D
     public void ReceiveHit(int damage)
     {
         _health = Mathf.Max(0, _health - damage);
-        if (_health == 0) _health = 100; // Temporary respawn loop for this combat slice.
+        if (_health == 0)
+        {
+            _health = 100;
+            GlobalPosition = new Vector3(0, 1.2f, 4);
+            Velocity = Vector3.Zero;
+        }
     }
 
     private void StartAttack()
