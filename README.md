@@ -29,11 +29,11 @@ NEXUS es una aventura de exploración para Windows escrita en C#. La campaña gr
 ## Controles
 
 - **Mantén WASD** o las **flechas**: caminar continuamente; **Shift**: correr. El movimiento diagonal conserva una velocidad uniforme.
-- En combate, mantén WASD/flechas para moverte por la arena mientras eliges acciones con **1–5**.
+- En combate, mantén WASD/flechas para moverte libremente por la arena y combinar desplazamientos con acciones **1–6**.
 - **E**: hablar, abrir cofres, entrar a mazmorras y usar portales.
 - **I**: inventario; **M**: diario de misiones; **Esc**: pausa.
-- En combate: **1** ataque normal, **2** habilidad especial, **3** defensa, **4** objeto y **5** intentar huir.
-- El golpe crítico depende del héroe. Las habilidades consumen energía; defenderse reduce el daño y recarga energía. Los enemigos cargan ataques pesados que se pueden bloquear.
+- En combate: **1** ataque (encadena hasta 3 golpes), **2** habilidad especial, **3** defensa, **4** objeto, **5** esquiva direccional y **6** captura de fauna.
+- El golpe crítico depende del héroe. Las habilidades consumen energía; defenderse reduce el daño y recarga energía. Los enemigos cargan ataques pesados que se pueden bloquear o esquivar; los combos aumentan el daño del segundo y tercer golpe.
 
 ## Guardados y modo clásico
 
@@ -292,3 +292,10 @@ Ninguno de los dos proyectos tiene una interfaz web ni un servidor de aplicació
 - Usa el botón **Fauna** para consultar el catálogo, elegir un dinosaurio o dragón capturado como acompañante, o dejarlo guardado.
 - Las misiones secundarias de ambos mundos piden capturar tres criaturas de su especie; habla con el personaje de misión al regresar para reclamar la recompensa.
 - El renderizador actual usa modelos geométricos originales con variantes de color. Los catálogos no incorporan modelos ni personajes de franquicias externas.
+
+### Presentación 3D y combate
+
+- Cámara más cercana y suave; el personaje tiene mayor presencia en pantalla.
+- Suavizado de superficies, texturas procedurales de terreno y escamas, y sombras de contacto para personajes y criaturas.
+- El combate muestra la dirección del golpe, el impacto y el rastro de la esquiva. La esquiva desplaza al jugador y abre una ventana breve para evitar daño; sus combos son de tres golpes.
+- Estos cambios afinan el renderizador OpenGL integrado. El proyecto aún no incorpora modelos 3D escaneados, animación esquelética ni un motor AAA; no se afirma que alcance la fidelidad visual de GTA o God of War.
