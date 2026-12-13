@@ -210,7 +210,7 @@ internal sealed class Nexus3DWorldControl : Control
             }
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, px, py), 0f);
         DrawCharacter(heroX, heroZ, 1f, owner.SceneCharacter, true, t, Math.Abs(heroX) + Math.Abs(heroZ) > .06f, owner.SceneFacingAngle);
-        if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t);
+        if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t, 0);
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
         glPopMatrix();
         DrawGuideBeacons(t);
@@ -673,7 +673,7 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawDragonCrystalCrest(float x,float z,float scale)
     {
-        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
         for(int side=-1;side<=1;side+=2) {
             DrawEllipsoid(side*.19f,1.73f,.66f,.06f,.28f,.06f,.62f,.91f,1f);
             DrawEllipsoid(side*.33f,1.48f,.43f,.055f,.19f,.07f,.48f,.81f,.96f);
@@ -684,7 +684,7 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawDragonSunCrest(float x,float z,float scale)
     {
-        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
         for(int side=-1;side<=1;side+=2) {
             DrawEllipsoid(side*.18f,1.72f,.64f,.065f,.28f,.065f,.96f,.74f,.34f);
             DrawEllipsoid(side*.36f,1.35f,.36f,.06f,.16f,.07f,.94f,.63f,.24f);
@@ -695,7 +695,7 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawDragonSpines(float x,float z,float scale)
     {
-        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
         for(int i=0;i<11;i++) DrawEllipsoid(0,1.33f-i*.065f,.40f-i*.25f,.085f,.19f,.10f,.48f,.63f,.25f);
         for(int side=-1;side<=1;side+=2) for(int i=0;i<4;i++)
             DrawEllipsoid(side*(.29f+i*.035f),1.12f-i*.11f,.34f-i*.22f,.055f,.12f,.07f,.59f,.69f,.31f);
@@ -704,7 +704,7 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawDragonElderCrest(float x,float z,float scale)
     {
-        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
         for(int side=-1;side<=1;side+=2) {
             DrawEllipsoid(side*.22f,1.78f,.63f,.09f,.34f,.09f,.80f,.66f,.34f);
             DrawEllipsoid(side*.39f,1.53f,.34f,.07f,.24f,.08f,.63f,.52f,.32f);
