@@ -196,15 +196,11 @@ internal sealed class Nexus3DWorldControl : Control
 
                 if (tile == 'E' && !owner.SceneEnemyCleared(mapX, mapY))
                 {
-                    if (world == 5) DrawDinosaur(x, z, .86f, false, t);
-                    else if (world == 6) DrawDragon(x, z, .72f, false, t);
-                    else DrawCharacter(x, z, .92f, (mapX * 31 + mapY * 17) & 1, false, t, true, 0f);
+                    DrawWorldEnemy(x, z, world == 5 ? .86f : .92f, world, false, t, owner.SceneNoise(mapX, mapY));
                 }
                 if (tile == 'B' && !owner.SceneBossCleared())
                 {
-                    if (world == 5) DrawDinosaur(x, z, 1.48f, true, t);
-                    else if (world == 6) DrawDragon(x, z, 1.35f, true, t);
-                    else DrawCharacter(x, z, 1.42f, 4, false, t, true, 0f);
+                    DrawWorldEnemy(x, z, world == 5 ? 1.48f : 1.42f, world, true, t, owner.SceneNoise(mapX, mapY));
                 }
                 if (tile == 'Q') DrawQuestGiver(x, z, world, t);
                 if (tile == 'C' && !owner.SceneChestOpened(mapX, mapY)) DrawChest(x, z, t);
@@ -239,9 +235,7 @@ internal sealed class Nexus3DWorldControl : Control
         DrawCharacter(-2.0f + heroX, 0.6f + heroZ, 1f, owner.SceneCharacter, true, t, true, 90f);
         glPopMatrix();
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, 2, -1), 0f);
-        if (world == 5) DrawDinosaur(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t);
-        else if (world == 6) DrawDragon(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.42f : .98f, owner.SceneEnemyIsBoss, t);
-        else DrawCharacter(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.5f : 1.05f, owner.SceneEnemyIsBoss ? 4 : 3, false, t, false, -90f);
+        DrawWorldEnemy(2.2f, -1.0f, world == 5 ? (owner.SceneEnemyIsBoss ? 1.55f : 1.02f) : 1f, world, owner.SceneEnemyIsBoss, t, owner.SceneNoise(world, 11));
         glPopMatrix();
         if (owner.SceneEnemyCharging || owner.SceneEnemyStunned)
         {
@@ -515,6 +509,71 @@ internal sealed class Nexus3DWorldControl : Control
         DrawEllipsoid(x, .92f, z, .30f, .57f, .10f, .13f, .55f, .92f);
     }
 
+    private void DrawWorldEnemy(float x, float z, float scale, int world, bool boss, float t, uint seed)
+    {
+        if (world == 5) { DrawDinosaur(x, z, scale, boss, t); return; }
+        if (world == 6) { DrawDragon(x, z, scale, boss, t); return; }
+        if (world == 1) { DrawCharacter(x, z, scale, boss ? 4 : (int)(seed & 1), false, t, true, 0f); return; }
+        glPushMatrix(); glTranslatef(x, 0f, z); glScalef(scale, scale, scale);
+        if (world == 2)
+        {
+            float stagger = .06f * (float)Math.Sin(t * 2.4f + seed % 9);
+            DrawEllipsoid(0, .92f + stagger, 0, .40f, .47f, .24f, .28f, .34f, .24f);
+            DrawEllipsoid(0, 1.60f + stagger, -.04f, .25f, .27f, .23f, .36f, .42f, .29f);
+            DrawEllipsoid(0, 1.38f, -.22f, .17f, .24f, .08f, .20f, .26f, .18f);
+            DrawEllipsoid(-.08f, 1.64f, -.255f, .035f, .025f, .02f, .98f, .30f, .08f);
+            DrawEllipsoid(.08f, 1.64f, -.255f, .035f, .025f, .02f, .98f, .30f, .08f);
+            for (int side=-1; side<=1; side+=2)
+            {
+                DrawEllipsoid(side*.42f,1.10f,0,.15f,.30f,.15f,.30f,.36f,.24f);
+                DrawEllipsoid(side*.44f,.78f,-.12f,.12f,.10f,.13f,.32f,.39f,.26f);
+                DrawEllipsoid(side*.15f,.44f,0,.13f,.32f,.14f,.19f,.24f,.18f);
+                for(int finger=0;finger<4;finger++) DrawEllipsoid(side*.44f+(finger-1.5f)*.045f,.66f,-.20f,.025f,.10f,.028f,.24f,.30f,.20f);
+            }
+        }
+        else if (world == 3)
+        {
+            DrawEllipsoid(0,.98f,0,.47f,.53f,.38f,.52f,.70f,.76f);
+            DrawEllipsoid(0,1.70f,-.01f,.30f,.31f,.27f,.62f,.79f,.84f);
+            DrawEllipsoid(-.10f,1.73f,-.255f,.045f,.04f,.025f,.66f,.95f,1f);
+            DrawEllipsoid(.10f,1.73f,-.255f,.045f,.04f,.025f,.66f,.95f,1f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                DrawEllipsoid(side*.36f,1.28f,0,.25f,.25f,.30f,.36f,.55f,.62f);
+                DrawEllipsoid(side*.16f,.50f,0,.16f,.38f,.18f,.44f,.62f,.68f);
+                DrawEllipsoid(side*.62f,1.25f,-.03f,.13f,.38f,.15f,.40f,.64f,.71f);
+                DrawEllipsoid(side*.65f,.91f,-.11f,.14f,.13f,.16f,.54f,.75f,.82f);
+                DrawEllipsoid(side*.20f,1.12f,.30f,.11f,.25f,.12f,.74f,.91f,.95f);
+            }
+            for(int spike=0;spike<5;spike++) DrawEllipsoid((spike-2)*.15f,1.33f,.33f,.055f,.19f,.07f,.82f,.94f,1f);
+        }
+        else
+        {
+            // Armored NEXUS sentinel with plated torso, visor, powered joints and a heavy forearm.
+            DrawEllipsoid(0,1.03f,0,.38f,.52f,.27f,.15f,.20f,.27f);
+            DrawEllipsoid(0,1.72f,0,.27f,.28f,.24f,.24f,.31f,.38f);
+            DrawEllipsoid(0,1.72f,-.22f,.22f,.075f,.035f,.10f,.82f,.98f);
+            DrawEllipsoid(0,.61f,.02f,.32f,.20f,.25f,.12f,.16f,.21f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                DrawEllipsoid(side*.40f,1.34f,0,.20f,.20f,.22f,.25f,.33f,.39f);
+                DrawEllipsoid(side*.47f,1.02f,-.01f,.14f,.32f,.15f,.17f,.24f,.29f);
+                DrawEllipsoid(side*.50f,.73f,-.05f,.14f,.13f,.15f,.35f,.48f,.53f);
+                DrawEllipsoid(side*.16f,.35f,0,.14f,.32f,.16f,.18f,.24f,.29f);
+                DrawEllipsoid(side*.17f,.10f,-.04f,.18f,.11f,.23f,.10f,.14f,.18f);
+                DrawEllipsoid(side*.17f,1.14f,.18f,.05f,.21f,.035f,.13f,.84f,.96f);
+            }
+            for(int plate=0;plate<3;plate++) DrawEllipsoid(0,1.25f-plate*.15f,-.25f,.27f,.045f,.025f,.35f,.46f,.52f);
+        }
+        if (boss)
+        {
+            DrawEllipsoid(0,2.08f,0,.36f,.08f,.20f,.82f,.53f,.17f);
+            DrawEllipsoid(-.18f,2.05f,-.06f,.06f,.18f,.07f,.86f,.64f,.22f);
+            DrawEllipsoid(.18f,2.05f,-.06f,.06f,.18f,.07f,.86f,.64f,.22f);
+        }
+        glPopMatrix();
+    }
+
     private void DrawCharacter(float x, float z, float scale, int character, bool hero, float t, bool walking, float facing)
     {
         float swing = walking ? (float)Math.Sin(t * 10) * .55f : (float)Math.Sin(t * 1.7f) * .025f;
@@ -644,6 +703,9 @@ internal sealed class Nexus3DWorldControl : Control
         DrawEllipsoid(0, -.18f, 0, robot ? .105f : .11f, .28f, .11f, r * .86f, g * .86f, b * .86f);
         DrawEllipsoid(0, -.43f, 0, .105f, .10f, .105f, robot ? .60f : .75f, robot ? .68f : .52f, robot ? .70f : .37f);
         DrawEllipsoid(0, -.48f, .045f, .11f, .065f, .13f, .11f, .14f, .19f);
+        for (int finger = 0; finger < 4; finger++)
+            DrawEllipsoid((finger - 1.5f) * .042f, -.56f, .095f, .022f, .085f, .025f, .72f, .58f, .42f);
+        DrawEllipsoid(x < 0 ? -.12f : .12f, -.51f, .03f, .035f, .075f, .035f, .68f, .54f, .39f);
         glPopMatrix();
     }
 
