@@ -1,4 +1,5 @@
 <Solution>
-  <Project Path="nexus 3.csproj" DefaultStartup="true" />
+  <Project Path="WindowsForms/NEXUS-WindowsForms.csproj" DefaultStartup="true" />
+  <Project Path="nexus 3.csproj" />
   <Project Path="GodotNexus/NEXUS.Godot.csproj" />
 </Solution>

@@ -185,7 +185,7 @@ internal sealed class Nexus3DWorldControl : Control
                 int mapX = px + x, mapY = py + z;
                 char tile = owner.SceneTile(mapX, mapY);
                 glPushMatrix(); glTranslatef(0f, GroundHeight(world, mapX, mapY), 0f);
-                if ((world == 1 || world == 5) && tile == '.' && owner.SceneNoise(mapX, mapY) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(mapX, mapY));
+                if ((world == 1 || world == 5) && tile == '.' && owner.SceneNoise(mapX, mapY) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(mapX, mapY), t);
                 if (tile == 'T') { if (world == 5) DrawJurassicPlant(x, z, owner.SceneNoise(mapX, mapY)); else DrawTree(x, z, owner.SceneNoise(mapX, mapY), world); }
                 else if (tile == 'H') DrawBuilding(x, z, owner.SceneNoise(mapX, mapY));
                 else if (tile == '~') DrawWater(x, z, t, owner.SceneNoise(mapX, mapY));
@@ -230,7 +230,7 @@ internal sealed class Nexus3DWorldControl : Control
             for (int x = -12; x <= 12; x++)
             {
                 glPushMatrix(); glTranslatef(0f, GroundHeight(world, x, z), 0f);
-                if ((world == 1 || world == 5) && owner.SceneNoise(x, z) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(x, z));
+                if ((world == 1 || world == 5) && owner.SceneNoise(x, z) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(x, z), t);
                 if (Math.Abs(x) > 7 && Math.Abs(z) > 4 && (owner.SceneNoise(x, z) % 5 == 0)) DrawBush(x, z, owner.SceneNoise(x, z));
                 if (Math.Abs(x) == 11 && Math.Abs(z) > 2 && z % 3 == 0) DrawTree(x, z, owner.SceneNoise(x, z));
                 glPopMatrix();
@@ -373,20 +373,24 @@ internal sealed class Nexus3DWorldControl : Control
         glEnable(Lighting);
     }
 
-    private static void DrawGrassTufts(float x, float z, uint seed)
+    private static void DrawGrassTufts(float x, float z, uint seed, float t)
     {
         float offsetX = ((seed >> 4) % 61) / 100f - .30f;
         float offsetZ = ((seed >> 11) % 61) / 100f - .30f;
-        float height = .10f + ((seed >> 19) % 8) / 100f;
+        float height = .14f + ((seed >> 19) % 12) / 100f;
+        float wind = .035f * (float)Math.Sin(t * 2.2f + seed % 23);
         glDisable(Lighting); glBegin(Triangles);
-        for (int blade = 0; blade < 3; blade++)
+        for (int blade = 0; blade < 9; blade++)
         {
-            float bx = x + offsetX + blade * .09f - .09f;
-            float bz = z + offsetZ + (blade - 1) * .055f;
-            float tint = ((seed >> (blade * 3)) & 7) / 100f;
-            glColor3f(.24f + tint, .43f + tint, .16f + tint * .35f);
-            glVertex3f(bx - .035f, .012f, bz); glVertex3f(bx + .035f, .012f, bz);
-            glVertex3f(bx + ((blade - 1) * .025f), height, bz + .018f);
+            float angle = (float)(seed % 29) * .11f + blade * 2.399f;
+            float radius = .04f + blade * .011f;
+            float bx = x + offsetX + (float)Math.Cos(angle) * radius;
+            float bz = z + offsetZ + (float)Math.Sin(angle) * radius;
+            float tint = ((seed >> (blade % 16)) & 7) / 100f;
+            float lean = wind + (blade % 3 - 1) * .025f;
+            glColor3f(.17f + tint, .34f + tint, .095f + tint * .4f);
+            glVertex3f(bx - .025f, .012f, bz); glVertex3f(bx + .025f, .012f, bz);
+            glVertex3f(bx + lean, height * (.72f + (blade % 4) * .08f), bz + .04f);
         }
         glEnd(); glEnable(Lighting);
     }
@@ -410,11 +414,20 @@ internal sealed class Nexus3DWorldControl : Control
         }
         DrawCylinder(x, 0, z, .15f, 0, h * .73f, .31f, .22f, .13f);
         DrawCylinder(x, h * .36f, z, .075f, 0, h * .38f, .35f, .25f, .14f);
-        float green = .30f + ((seed >> 12) % 9) / 100f;
+        float green = .28f + ((seed >> 12) % 13) / 100f;
+        float crown = h * .75f;
         DrawEllipsoid(x + lean, h * .77f, z, .43f, .49f, .41f, .08f, green, .12f);
         DrawEllipsoid(x - .31f, h * .69f, z + .08f, .31f, .37f, .30f, .11f, green + .035f, .13f);
         DrawEllipsoid(x + .30f, h * .70f, z - .08f, .32f, .35f, .31f, .10f, green - .015f, .12f);
         DrawEllipsoid(x + lean * 1.5f, h * 1.02f, z, .27f, .34f, .27f, .12f, green + .045f, .15f);
+        for (int leaf = 0; leaf < 11; leaf++)
+        {
+            float angle = (float)(seed % 41) * .13f + leaf * 2.399f;
+            float spread = .20f + (leaf % 4) * .105f;
+            float lift = crown + ((leaf % 5) - 2) * .105f;
+            float shade = ((seed >> (leaf % 16)) & 7) / 100f;
+            DrawEllipsoid(x + lean + (float)Math.Cos(angle) * spread, lift, z + (float)Math.Sin(angle) * spread, .14f + (leaf % 3) * .025f, .12f + (leaf % 2) * .035f, .14f, .075f + shade, green + shade, .085f + shade * .5f);
+        }
     }
 
     private static void DrawJurassicPlant(float x, float z, uint seed)

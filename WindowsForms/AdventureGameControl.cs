@@ -175,7 +175,7 @@ internal sealed class AdventureGameControl : UserControl
     internal bool SceneHasIris => data.IrisAwake;
     internal bool SceneHasDragonCompanion => data.DragonBonded && data.World == 6 && !data.InDungeon && !SceneInBattle;
     internal int SceneCharacter => data.CharacterId;
-    internal float SceneFacingAngle => lastMoveX switch { 1 => -90f, -1 => 90f, _ => lastMoveY > 0 ? 180f : 0f };
+    internal float SceneFacingAngle => lastMoveX switch { 1 => 90f, -1 => -90f, _ => lastMoveY < 0 ? 180f : 0f };
     internal bool SceneEnemyIsBoss => enemy?.Boss == true;
     internal bool SceneEnemyCharging => enemy?.Charging == true;
     internal bool SceneEnemyStunned => enemy?.Stunned == true;
