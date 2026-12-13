@@ -240,14 +240,14 @@ internal sealed class Nexus3DWorldControl : Control
 
                 if (tile == 'E' && !owner.SceneEnemyCleared(mapX, mapY))
                 {
-                    if (world == 5) DrawDinosaur(x, z, .86f, false, t);
-                    else if (world == 6) DrawDragon(x, z, .72f, false, t);
+                    if (world == 5) DrawDinosaur(x, z, .86f, false, t, owner.SceneCreatureVariantAt(mapX, mapY));
+                    else if (world == 6) DrawDragon(x, z, .72f, false, t, owner.SceneCreatureVariantAt(mapX, mapY));
                     else DrawCharacter(x, z, 1.04f, (mapX * 31 + mapY * 17) & 1, false, t, true, 0f);
                 }
                 if (tile == 'B' && !owner.SceneBossCleared())
                 {
-                    if (world == 5) DrawDinosaur(x, z, 1.48f, true, t);
-                    else if (world == 6) DrawDragon(x, z, 1.35f, true, t);
+                    if (world == 5) DrawDinosaur(x, z, 1.48f, true, t, owner.SceneEnemyCreatureVariant);
+                    else if (world == 6) DrawDragon(x, z, 1.35f, true, t, owner.SceneEnemyCreatureVariant);
                     else DrawCharacter(x, z, 1.42f, 4, false, t, true, 0f);
                 }
                 if (tile == 'Q') DrawQuestGiver(x, z, world, t);
@@ -258,7 +258,8 @@ internal sealed class Nexus3DWorldControl : Control
             }
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, px, py), 0f);
         DrawCharacter(heroX, heroZ, 1.16f, owner.SceneCharacter, true, t, movementSpeed > .08f, owner.SceneFacingAngle, walkPhase);
-        if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t);
+        if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t, owner.SceneCompanionCreatureVariant);
+        if (owner.SceneHasDinosaurCompanion) DrawDinosaur(heroX - 1.35f, heroZ + 1.55f, .64f, false, t, owner.SceneCompanionCreatureVariant);
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
         glPopMatrix();
         DrawGuideBeacons(t);
@@ -337,8 +338,8 @@ internal sealed class Nexus3DWorldControl : Control
         DrawCharacter(heroXPosition, heroZPosition, 1.16f, owner.SceneCharacter, true, t, true, owner.SceneFacingAngle);
         glPopMatrix();
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, 2, -1), 0f);
-        if (world == 5) DrawDinosaur(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t);
-        else if (world == 6) DrawDragon(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.42f : .98f, owner.SceneEnemyIsBoss, t);
+        if (world == 5) DrawDinosaur(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t, owner.SceneEnemyCreatureVariant);
+        else if (world == 6) DrawDragon(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.42f : .98f, owner.SceneEnemyIsBoss, t, owner.SceneEnemyCreatureVariant);
         else DrawCharacter(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.5f : 1.05f, owner.SceneEnemyIsBoss ? 4 : 3, false, t, false, -90f);
         glPopMatrix();
         if (owner.SceneEnemyCharging || owner.SceneEnemyStunned)
@@ -689,10 +690,12 @@ internal sealed class Nexus3DWorldControl : Control
         glDisable(Texture2D);
     }
 
-    private static void DrawDinosaur(float x, float z, float scale, bool alpha, float t)
+    private static void DrawDinosaur(float x, float z, float scale, bool alpha, float t, int variant = 0)
     {
         float stride = (float)Math.Sin(t * (alpha ? 3.2 : 5.5)) * (alpha ? .10f : .18f);
-        float bodyR = alpha ? .40f : .34f, bodyG = alpha ? .22f : .31f, bodyB = alpha ? .13f : .19f;
+        float bodyR = alpha ? .40f : new[] { .34f, .24f, .43f, .19f, .48f }[variant % 5];
+        float bodyG = alpha ? .22f : new[] { .31f, .40f, .25f, .34f, .26f }[variant % 5];
+        float bodyB = alpha ? .13f : new[] { .19f, .17f, .12f, .45f, .32f }[variant % 5];
         glPushMatrix(); glTranslatef(x, 0, z); glScalef(scale, scale, scale);
         DrawEllipsoid(0, .94f + Math.Abs(stride) * .12f, 0, .46f, .48f, .78f, bodyR, bodyG, bodyB);
         DrawEllipsoid(0, 1.18f, .42f, .34f, .34f, .43f, bodyR * 1.12f, bodyG * 1.12f, bodyB * 1.12f);
@@ -712,13 +715,13 @@ internal sealed class Nexus3DWorldControl : Control
         glPopMatrix();
     }
 
-    private static void DrawDragon(float x, float z, float scale, bool alpha, float t)
+    private static void DrawDragon(float x, float z, float scale, bool alpha, float t, int variant = 0)
     {
         float wingbeat = (float)Math.Sin(t * (alpha ? 3.1f : 4.4f)) * (alpha ? 25f : 34f);
         float stride = (float)Math.Sin(t * 4.8f) * .08f;
-        float dark = alpha ? .075f : .075f + (float)Math.Sin(t * .6f) * .012f;
-        float green = alpha ? .22f : .30f;
-        float blue = alpha ? .30f : .27f;
+        float dark = alpha ? .075f : new[] { .075f, .12f, .18f, .10f, .16f }[variant % 5] + (float)Math.Sin(t * .6f) * .008f;
+        float green = alpha ? .22f : new[] { .30f, .20f, .48f, .38f, .27f }[variant % 5];
+        float blue = alpha ? .30f : new[] { .27f, .52f, .68f, .22f, .60f }[variant % 5];
         glPushMatrix(); glTranslatef(x, .05f + Math.Abs(stride) * .20f, z); glScalef(scale, scale, scale);
 
         // Compact torso, long neck and sweeping tail form an original gliding dragon silhouette.
