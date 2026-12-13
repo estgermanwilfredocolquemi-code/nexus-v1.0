@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -88,12 +90,20 @@ internal sealed class AdventureGameControl : UserControl
     private SaveData data;
     private string mode = "map";
     private bool prologuePending;
-    private string notice = "Explora con WASD o flechas · E interactuar · I inventario · M misiones · Esc pausa";
+    private string notice = "Mantén WASD o flechas para avanzar · Shift correr · E interactuar · I inventario · M misiones";
     private EnemyData enemy;
     private Panel overlay;
     private DateTime battleImpactUntil = DateTime.MinValue;
     private readonly Random combatRng = new();
+    private readonly HashSet<Keys> heldMovementKeys = [];
+    private readonly HashSet<Keys> ignoredUntilReleased = [];
+    private readonly System.Windows.Forms.Timer movementTimer = new() { Interval = 16 };
+    private readonly Stopwatch movementHoldClock = new();
+    private readonly Stopwatch movementStepClock = new();
+    private DateTime lastBattleMovementAt = DateTime.UtcNow;
+    private float battleHeroX = -2f, battleHeroZ = .6f;
     private bool guarding;
+    private bool sprintHeld;
     private int lastMoveX, lastMoveY = -1;
 
     private static readonly string[] Dungeon = [
@@ -115,6 +125,7 @@ internal sealed class AdventureGameControl : UserControl
         string portraitPath = Path.Combine(AppContext.BaseDirectory, portrait);
         if (File.Exists(portraitPath)) { using var image = Image.FromFile(portraitPath); heroPortrait = new Bitmap(image); }
         canvas = new Nexus3DWorldControl(this);
+        movementTimer.Tick += (_, _) => AdvanceHeldMovement();
         canvas.MouseDown += (_, _) => canvas.Focus();
         var header = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Color.FromArgb(10, 16, 32) };
         header.Controls.Add(new Label { Text = "N E X U S   //   MULTIVERSO", Dock = DockStyle.Left, Width = 330, ForeColor = Cyan, Font = new Font("Segoe UI", 15, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0) });
@@ -162,7 +173,7 @@ internal sealed class AdventureGameControl : UserControl
         };
         ShowOverlay("CAPÍTULO I · LA PRIMERA FRACTURA", WorldLore[data.World - 1], panel =>
         {
-            var story = new Label { Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 12), Text = $"{origin}\r\n\r\nLa Anomalía está conectando realidades y despertando máquinas que ya no distinguen aliados. Sigue las señales hasta el refugio, escucha a sus habitantes y averigua quién abrió el primer portal.\r\n\r\nWASD o flechas para moverte · E para hablar y usar estructuras · 1–5 durante el combate · M para el diario.", TextAlign = ContentAlignment.MiddleLeft };
+            var story = new Label { Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 12), Text = $"{origin}\r\n\r\nLa Anomalía está conectando realidades y despertando máquinas que ya no distinguen aliados. Sigue las señales hasta el refugio, escucha a sus habitantes y averigua quién abrió el primer portal.\r\n\r\nMantén WASD o flechas para avanzar · Shift para correr · E para hablar y usar estructuras · 1–5 durante el combate · M para el diario.", TextAlign = ContentAlignment.MiddleLeft };
             panel.Controls.Add(story);
         });
     }
@@ -175,7 +186,9 @@ internal sealed class AdventureGameControl : UserControl
     internal bool SceneHasIris => data.IrisAwake;
     internal bool SceneHasDragonCompanion => data.DragonBonded && data.World == 6 && !data.InDungeon && !SceneInBattle;
     internal int SceneCharacter => data.CharacterId;
-    internal float SceneFacingAngle => lastMoveX switch { 1 => -90f, -1 => 90f, _ => lastMoveY > 0 ? 180f : 0f };
+    internal float SceneFacingAngle => (float)(Math.Atan2(lastMoveX, lastMoveY) * 180.0 / Math.PI);
+    internal float SceneBattleX => battleHeroX;
+    internal float SceneBattleZ => battleHeroZ;
     internal bool SceneEnemyIsBoss => enemy?.Boss == true;
     internal bool SceneEnemyCharging => enemy?.Charging == true;
     internal bool SceneEnemyStunned => enemy?.Stunned == true;
@@ -320,6 +333,7 @@ internal sealed class AdventureGameControl : UserControl
 
     private void ShowOverlay(string title, string subtitle, Action<Panel> build)
     {
+        StopMovement();
         CloseOverlay();
         overlay = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(225, 5, 10, 25), Padding = new Padding(30) };
         var card = new Panel { Width = 640, Height = 440, BackColor = PanelColor, Padding = new Padding(22) };
@@ -352,29 +366,98 @@ internal sealed class AdventureGameControl : UserControl
         if (e.KeyCode == Keys.Escape) { ShowPause(); e.SuppressKeyPress = true; return; }
         if (mode == "battle")
         {
-            if (e.KeyCode is Keys.D1 or Keys.NumPad1) BattleAction(1);
+            if (IsMovementKey(e.KeyCode)) RegisterMovementKey(e.KeyCode);
+            else if (e.KeyCode is Keys.D1 or Keys.NumPad1) BattleAction(1);
             else if (e.KeyCode is Keys.D2 or Keys.NumPad2) BattleAction(2);
             else if (e.KeyCode is Keys.D3 or Keys.NumPad3) BattleAction(3);
             else if (e.KeyCode is Keys.D4 or Keys.NumPad4) BattleAction(4);
             else if (e.KeyCode is Keys.D5 or Keys.NumPad5) BattleAction(5);
             e.SuppressKeyPress = true; return;
         }
-        int dx = 0, dy = 0;
-        if (e.KeyCode is Keys.Up or Keys.W) dy = -1;
-        else if (e.KeyCode is Keys.Down or Keys.S) dy = 1;
-        else if (e.KeyCode is Keys.Left or Keys.A) dx = -1;
-        else if (e.KeyCode is Keys.Right or Keys.D) dx = 1;
-        else if (e.KeyCode == Keys.E) { Interact(); e.SuppressKeyPress = true; return; }
-        else return;
-        MovePlayer(dx, dy); e.SuppressKeyPress = true;
+        if (e.KeyCode == Keys.E) { Interact(); e.SuppressKeyPress = true; return; }
+        if (!IsMovementKey(e.KeyCode)) return;
+        RegisterMovementKey(e.KeyCode); e.SuppressKeyPress = true;
     }
 
-    internal void ProcessGameKey(KeyEventArgs e) => HandleKey(e);
+    private static bool IsMovementKey(Keys key) => key is Keys.Up or Keys.W or Keys.Down or Keys.S or Keys.Left or Keys.A or Keys.Right or Keys.D;
+
+    private void RegisterMovementKey(Keys key)
+    {
+        if (ignoredUntilReleased.Contains(key) || !heldMovementKeys.Add(key)) return;
+        if (heldMovementKeys.Count > 1) return;
+        movementHoldClock.Restart(); movementStepClock.Restart(); lastBattleMovementAt = DateTime.UtcNow;
+        movementTimer.Start();
+        if (mode != "battle" && TryGetHeldDirection(out int dx, out int dy))
+        {
+            MovePlayer(dx, dy);
+            movementStepClock.Restart();
+        }
+    }
+
+    internal void ProcessGameKey(KeyEventArgs e) { sprintHeld = e.Shift; HandleKey(e); }
+    internal void ProcessGameKeyUp(KeyEventArgs e)
+    {
+        sprintHeld = e.Shift;
+        ignoredUntilReleased.Remove(e.KeyCode);
+        if (heldMovementKeys.Remove(e.KeyCode) && heldMovementKeys.Count == 0) StopMovement();
+    }
+
+    internal void StopMovement()
+    {
+        foreach (Keys key in heldMovementKeys) ignoredUntilReleased.Add(key);
+        heldMovementKeys.Clear(); sprintHeld = false; movementTimer.Stop(); movementHoldClock.Reset(); movementStepClock.Reset();
+    }
+
+    private bool TryGetHeldDirection(out int dx, out int dy)
+    {
+        dx = (heldMovementKeys.Any(k => k is Keys.Right or Keys.D) ? 1 : 0) - (heldMovementKeys.Any(k => k is Keys.Left or Keys.A) ? 1 : 0);
+        dy = (heldMovementKeys.Any(k => k is Keys.Down or Keys.S) ? 1 : 0) - (heldMovementKeys.Any(k => k is Keys.Up or Keys.W) ? 1 : 0);
+        return dx != 0 || dy != 0;
+    }
+
+    private void AdvanceHeldMovement()
+    {
+        if (overlay != null || heldMovementKeys.Count == 0) { StopMovement(); return; }
+        if (!TryGetHeldDirection(out int dx, out int dy)) return;
+        if (mode == "battle") { AdvanceBattleMovement(dx, dy); return; }
+
+        float heldSeconds = (float)movementHoldClock.Elapsed.TotalSeconds;
+        bool sprinting = sprintHeld;
+        float baseInterval = sprinting ? .13f : .22f;
+        float interval = Math.Max(sprinting ? .09f : .14f, baseInterval - Math.Min(.06f, heldSeconds * .035f));
+        if (dx != 0 && dy != 0) interval *= MathF.Sqrt(2f);
+        if (movementStepClock.Elapsed.TotalSeconds < interval) return;
+        movementStepClock.Restart();
+        MovePlayer(dx, dy);
+    }
+
+    private void AdvanceBattleMovement(int dx, int dy)
+    {
+        DateTime now = DateTime.UtcNow;
+        float deltaTime = (float)Math.Clamp((now - lastBattleMovementAt).TotalSeconds, 0.0, .06);
+        lastBattleMovementAt = now;
+        float length = MathF.Sqrt(dx * dx + dy * dy);
+        if (length <= 0f || deltaTime <= 0f) return;
+        float speed = sprintHeld ? 5f : 3f;
+        battleHeroX = Math.Clamp(battleHeroX + dx / length * speed * deltaTime, -10f, 10f);
+        battleHeroZ = Math.Clamp(battleHeroZ + dy / length * speed * deltaTime, -8f, 8f);
+        lastMoveX = dx; lastMoveY = dy;
+        canvas.Invalidate();
+    }
+
     internal void FocusGame() { if (canvas.CanFocus) canvas.Focus(); }
+
+    private bool IsMovementBlocked(int x, int y)
+    {
+        if (data.InDungeon) return y < 0 || y >= Dungeon.Length || x < 0 || x >= Dungeon[y].Length || Dungeon[y][x] == '#';
+        if (x is < -1_000_000 or > 1_000_000 || y is < -1_000_000 or > 1_000_000) return true;
+        return GetWorldTile(data.World, x, y) is '#' or 'T' or '~' or 'H' or 'L';
+    }
 
     private void MovePlayer(int dx, int dy)
     {
         int x = data.InDungeon ? data.DungeonX : data.X, y = data.InDungeon ? data.DungeonY : data.Y;
+        if (dx != 0 && dy != 0 && (IsMovementBlocked(x + dx, y) || IsMovementBlocked(x, y + dy))) return;
         int nx = x + dx, ny = y + dy;
         if (data.InDungeon && (ny < 0 || nx < 0 || ny >= Dungeon.Length || nx >= Dungeon[ny].Length)) return;
         if (!data.InDungeon && (nx is < -1_000_000 or > 1_000_000 || ny is < -1_000_000 or > 1_000_000)) return;
@@ -600,6 +683,7 @@ internal sealed class AdventureGameControl : UserControl
         int hp = (boss ? 85 : 34) + data.World * (boss ? 25 : 12);
         string[] bossNames = ["", "Coloso de raíces", "Némesis infectada", "Guardián criogénico", "Titán NEXUS", "Tyran, Alfa del Cráter", "Varkuun, Alfa del Umbral"];
         string[] enemyNames = ["", "Autómata de vigilancia", "Robot infectado", "Centinela de hielo", "Dron de la brecha", "Raptor de ceniza", "Draco de bruma alterado"];
+        StopMovement(); battleHeroX = -2f; battleHeroZ = .6f;
         enemy = new EnemyData { Name = boss ? bossNames[data.World] : enemyNames[data.World], Hp = hp, MaxHp = hp, Boss = boss, Key = key };
         mode = "battle"; battleActions.Visible = true; SetNotice("¡Encuentro! El enemigo telegrafía sus ataques pesados. Usa 1–5 para decidir."); canvas.Invalidate();
     }
@@ -624,7 +708,7 @@ internal sealed class AdventureGameControl : UserControl
                 else SetNotice("La esquiva llegó tarde: ¡el ataque pesado impactará! Prueba DEFENDER la próxima vez.");
             }
             else if (enemy.Boss) SetNotice("El jefe bloquea la retirada. Usa esquiva (5) cuando cargue su ataque.");
-            else if (combatRng.Next(100) < 70) { enemy = null; mode = "map"; battleActions.Visible = false; SetNotice("Te retiraste del combate. Recupera energía antes de volver."); }
+            else if (combatRng.Next(100) < 70) { StopMovement(); enemy = null; mode = "map"; battleActions.Visible = false; SetNotice("Te retiraste del combate. Recupera energía antes de volver."); }
             else SetNotice("No encontraste una salida; el enemigo te corta el paso.");
             if (enemy == null) { canvas.Invalidate(); return; }
         }
@@ -664,7 +748,7 @@ internal sealed class AdventureGameControl : UserControl
         }
         if (enemy.Hp <= 0)
         {
-            var defeated = enemy; enemy = null; mode = "map"; battleActions.Visible = false; data.EnemiesDefeated++;
+            var defeated = enemy; StopMovement(); enemy = null; mode = "map"; battleActions.Visible = false; data.EnemiesDefeated++;
             int credits = defeated.Boss ? 80 : 10 + data.World * 2;
             int experience = defeated.Boss ? 160 : 35 + data.World * 5;
             data.Coins += credits;
@@ -740,7 +824,7 @@ internal sealed class AdventureGameControl : UserControl
                 data.Coins -= lostCredits;
                 data.Hp = Math.Max(35, data.MaxHp / 2);
                 data.InDungeon = false; data.X = 2; data.Y = 10;
-                enemy = null; mode = "map"; battleActions.Visible = false;
+                StopMovement(); enemy = null; mode = "map"; battleActions.Visible = false;
                 SetNotice($"Caíste ante {defeatedBy}. Volviste al refugio con media salud y perdiste {lostCredits} créditos.");
                 ShowDefeatOverlay(defeatedBy, lostCredits);
             }
@@ -1408,6 +1492,6 @@ internal sealed class AdventureGameControl : UserControl
             return h;
         }
     }
-    protected override void Dispose(bool disposing) { if (disposing) heroPortrait?.Dispose(); base.Dispose(disposing); }
+    protected override void Dispose(bool disposing) { if (disposing) { StopMovement(); movementTimer.Dispose(); heroPortrait?.Dispose(); } base.Dispose(disposing); }
 }
 
