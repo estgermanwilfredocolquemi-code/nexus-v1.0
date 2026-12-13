@@ -1,6 +1,6 @@
 [
   {
-    "Name": "NEXUS Windows Forms",
+    "Name": "NEXUS Godot (C#)",
     "Projects": [
       {
         "Path": "nexus 3.csproj",
