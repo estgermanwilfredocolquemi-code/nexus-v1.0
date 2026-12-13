@@ -511,8 +511,8 @@ internal sealed class Nexus3DWorldControl : Control
 
     private void DrawWorldEnemy(float x, float z, float scale, int world, bool boss, float t, uint seed)
     {
-        if (world == 5) { DrawDinosaur(x, z, scale, boss, t); return; }
-        if (world == 6) { DrawDragon(x, z, scale, boss, t); return; }
+        if (world == 5) { DrawDinosaur(x,z,scale,boss,t,boss?4:(int)(seed%4u)); return; }
+        if (world == 6) { DrawDragon(x,z,scale,boss,t,boss?4:(int)(seed%4u)); return; }
         if (world == 1) { DrawCharacter(x, z, scale, boss ? 4 : (int)(seed & 1), false, t, true, 0f); return; }
         glPushMatrix(); glTranslatef(x, 0f, z); glScalef(scale, scale, scale);
         if (world == 2)
@@ -611,7 +611,108 @@ internal sealed class Nexus3DWorldControl : Control
         glPopMatrix();
     }
 
-    private static void DrawDinosaur(float x, float z, float scale, bool alpha, float t)
+    // Encounter seed selects a distinct original silhouette for each creature.
+    private static void DrawDinosaur(float x,float z,float scale,bool boss,float t,int species)
+    {
+        float formScale=species switch { 1=>.78f, 2=>1.08f, 3=>1.03f, 4=>1.16f, _=>1f };
+        DrawDinosaurCore(x,z,scale*formScale,boss||species==4,t);
+        if(species==1) DrawDinoFeathers(x,z,scale*formScale,t);
+        else if(species==2) DrawDinoHorns(x,z,scale*formScale);
+        else if(species==3) DrawDinoPlates(x,z,scale*formScale);
+        else if(species==4) DrawDinoTitanCrest(x,z,scale*formScale);
+    }
+
+    private static void DrawDinoFeathers(float x,float z,float scale,float t)
+    {
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
+        for(int side=-1;side<=1;side+=2) for(int i=0;i<5;i++)
+            DrawEllipsoid(side*(.24f+i*.035f),1.10f+i*.025f,.36f-i*.18f,.045f,.17f,.075f,.72f,.47f,.20f);
+        DrawEllipsoid(0,1.59f,.72f,.18f,.11f,.21f,.71f,.40f,.16f);
+        glPopMatrix();
+    }
+
+    private static void DrawDinoHorns(float x,float z,float scale)
+    {
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
+        DrawEllipsoid(0,1.56f,.86f,.42f,.30f,.28f,.62f,.49f,.30f);
+        for(int side=-1;side<=1;side+=2) {
+            DrawEllipsoid(side*.30f,1.67f,.97f,.07f,.22f,.08f,.91f,.85f,.67f);
+            DrawEllipsoid(side*.39f,1.47f,.91f,.06f,.07f,.08f,.91f,.85f,.67f);
+            DrawEllipsoid(side*.47f,.35f,.38f,.13f,.31f,.15f,.38f,.31f,.20f);
+            DrawEllipsoid(side*.47f,.35f,-.46f,.13f,.31f,.15f,.38f,.31f,.20f);
+        }
+        glPopMatrix();
+    }
+
+    private static void DrawDinoPlates(float x,float z,float scale)
+    {
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
+        for(int i=0;i<9;i++) DrawEllipsoid(0,1.43f-i*.075f,.40f-i*.29f,.12f,.22f,.09f,.72f,.42f,.16f);
+        for(int side=-1;side<=1;side+=2) for(int i=0;i<2;i++)
+            DrawEllipsoid(side*(.17f+i*.04f),.93f,-.99f,.045f,.10f,.06f,.84f,.78f,.59f);
+        glPopMatrix();
+    }
+
+    private static void DrawDinoTitanCrest(float x,float z,float scale)
+    {
+        glPushMatrix(); glTranslatef(x,0,z); glScalef(scale,scale,scale);
+        DrawEllipsoid(0,1.73f,.66f,.39f,.13f,.17f,.80f,.51f,.17f);
+        for(int side=-1;side<=1;side+=2) DrawEllipsoid(side*.24f,1.60f,1.0f,.055f,.14f,.06f,.93f,.83f,.53f);
+        glPopMatrix();
+    }
+
+    private static void DrawDragon(float x,float z,float scale,bool boss,float t,int species)
+    {
+        float formScale=species switch { 1=>.98f, 2=>1.04f, 3=>1.10f, 4=>1.20f, _=>1f };
+        DrawDragonCore(x,z,scale*formScale,boss||species==4,t);
+        if(species==1) DrawDragonCrystalCrest(x,z,scale*formScale);
+        else if(species==2) DrawDragonSunCrest(x,z,scale*formScale);
+        else if(species==3) DrawDragonSpines(x,z,scale*formScale);
+        else if(species==4) DrawDragonElderCrest(x,z,scale*formScale);
+    }
+
+    private static void DrawDragonCrystalCrest(float x,float z,float scale)
+    {
+        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        for(int side=-1;side<=1;side+=2) {
+            DrawEllipsoid(side*.19f,1.73f,.66f,.06f,.28f,.06f,.62f,.91f,1f);
+            DrawEllipsoid(side*.33f,1.48f,.43f,.055f,.19f,.07f,.48f,.81f,.96f);
+        }
+        for(int i=0;i<5;i++) DrawEllipsoid(0,1.31f-i*.07f,.36f-i*.25f,.045f,.13f,.06f,.71f,.94f,1f);
+        glPopMatrix();
+    }
+
+    private static void DrawDragonSunCrest(float x,float z,float scale)
+    {
+        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        for(int side=-1;side<=1;side+=2) {
+            DrawEllipsoid(side*.18f,1.72f,.64f,.065f,.28f,.065f,.96f,.74f,.34f);
+            DrawEllipsoid(side*.36f,1.35f,.36f,.06f,.16f,.07f,.94f,.63f,.24f);
+        }
+        for(int i=0;i<7;i++) DrawEllipsoid(0,1.30f-i*.07f,.37f-i*.27f,.075f,.12f,.09f,.97f,.76f,.32f);
+        glPopMatrix();
+    }
+
+    private static void DrawDragonSpines(float x,float z,float scale)
+    {
+        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        for(int i=0;i<11;i++) DrawEllipsoid(0,1.33f-i*.065f,.40f-i*.25f,.085f,.19f,.10f,.48f,.63f,.25f);
+        for(int side=-1;side<=1;side+=2) for(int i=0;i<4;i++)
+            DrawEllipsoid(side*(.29f+i*.035f),1.12f-i*.11f,.34f-i*.22f,.055f,.12f,.07f,.59f,.69f,.31f);
+        glPopMatrix();
+    }
+
+    private static void DrawDragonElderCrest(float x,float z,float scale)
+    {
+        glPushMatrix(); gl.Translatef(x,0,z); gl.Scalef(scale,scale,scale);
+        for(int side=-1;side<=1;side+=2) {
+            DrawEllipsoid(side*.22f,1.78f,.63f,.09f,.34f,.09f,.80f,.66f,.34f);
+            DrawEllipsoid(side*.39f,1.53f,.34f,.07f,.24f,.08f,.63f,.52f,.32f);
+        }
+        glPopMatrix();
+    }
+
+    private static void DrawDinosaurCore(float x, float z, float scale, bool alpha, float t)
     {
         float stride = (float)Math.Sin(t * (alpha ? 3.2 : 5.5)) * (alpha ? .10f : .18f);
         float bodyR = alpha ? .40f : .34f, bodyG = alpha ? .22f : .31f, bodyB = alpha ? .13f : .19f;
@@ -634,7 +735,7 @@ internal sealed class Nexus3DWorldControl : Control
         glPopMatrix();
     }
 
-    private static void DrawDragon(float x, float z, float scale, bool alpha, float t)
+    private static void DrawDragonCore(float x, float z, float scale, bool alpha, float t)
     {
         float wingbeat = (float)Math.Sin(t * (alpha ? 3.1f : 4.4f)) * (alpha ? 25f : 34f);
         float stride = (float)Math.Sin(t * 4.8f) * .08f;
