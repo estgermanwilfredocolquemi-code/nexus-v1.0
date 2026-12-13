@@ -19,7 +19,7 @@ El personaje y los ambientes siguen siendo un prototipo estilizado hecho con mal
 
 - Seis realidades: Bosque Vivo, Zona Cero, Frontera Criogénica, Ciudad NEXUS, Valle Cretáceo y el Reino de los Dragones, que cierra la campaña.
 - El mapa exterior se genera por coordenadas y continúa al explorar en cualquier dirección. Bosques, ruinas, agua, enemigos y suministros vuelven a aparecer en el mismo sitio al regresar.
-- Vista en tercera persona, terreno tridimensional, árboles, arbustos, rocas, ruinas, portales, cofres y personajes con extremidades animadas.
+- Cámara en tercera persona que sigue la dirección del explorador, terreno 3D con texturas, clima por bioma y personajes con ropa texturizada y animación de pasos.
 - Un prólogo presenta la primera fractura, el misterio de IRIS y el conflicto con el Titán. Cada héroe tiene un origen y una ventaja jugable.
 - Mara, Tarek, Niva, Kael y Yara ofrecen encargos en diálogos propios con objetivo, recompensa y opciones para aceptar o rechazar.
 - Las mazmorras conectan cada capítulo. El Titán NEXUS requiere nivel 2 e IRIS; el Alfa del Cráter del mundo jurásico recomienda nivel 3.
@@ -34,11 +34,12 @@ El personaje y los ambientes siguen siendo un prototipo estilizado hecho con mal
 
 ## Controles
 
-- **WASD** o **flechas**: moverse.
+- **Mantén WASD** o las **flechas**: caminar continuamente; **Shift**: correr. El movimiento diagonal conserva una velocidad uniforme.
+- En combate, mantén WASD/flechas para moverte libremente por la arena y combinar desplazamientos con acciones **1–6**.
 - **E**: hablar, abrir cofres, entrar a mazmorras y usar portales.
 - **I**: inventario; **M**: diario de misiones; **Esc**: pausa.
-- En combate: **1** ataque normal, **2** habilidad especial, **3** defensa, **4** objeto y **5** intentar huir.
-- El golpe crítico depende del héroe. Las habilidades consumen energía; defenderse reduce el daño y recarga energía. Los enemigos cargan ataques pesados que se pueden bloquear.
+- En combate: **1** ataque (encadena hasta 3 golpes), **2** habilidad especial, **3** defensa, **4** objeto, **5** esquiva direccional y **6** captura de fauna.
+- El golpe crítico depende del héroe. Las habilidades consumen energía; defenderse reduce el daño y recarga energía. Los enemigos cargan ataques pesados que se pueden bloquear o esquivar; los combos aumentan el daño del segundo y tercer golpe.
 
 ## Guardados y modo clásico
 
@@ -288,3 +289,19 @@ Ninguno de los dos proyectos tiene una interfaz web ni un servidor de aplicació
 - Confirmar si se usarán dos VM aisladas o una VM SQL compartida. La opción compartida es suficiente para el piloto y conserva bases separadas.
 - Probar conexión remota desde un cliente y el flujo de guardar/listar/continuar de NEXUS con SQL Server activo antes de producción.
 - El repositorio no permite confirmar qué versión de SQL Server está instalada actualmente; SQL Server 2025 Express es una recomendación para la nueva VM, no una afirmación sobre el entorno actual.
+
+
+### Catálogo de fauna y acompañantes
+
+- En los mundos 5 (valle cretáceo) y 6 (reino de dragones), los encuentros de campo tienen variantes originales con apariencias y colores propios.
+- Debilita a una criatura por debajo del 45% de salud y usa la acción **6 · CAPTURAR** (tecla 6). Cada partida recibe tres trampas de contención iniciales.
+- Usa el botón **Fauna** para consultar el catálogo, elegir un dinosaurio o dragón capturado como acompañante, o dejarlo guardado.
+- Las misiones secundarias de ambos mundos piden capturar tres criaturas de su especie; habla con el personaje de misión al regresar para reclamar la recompensa.
+- El renderizador actual usa modelos geométricos originales con variantes de color. Los catálogos no incorporan modelos ni personajes de franquicias externas.
+
+### Presentación 3D y combate
+
+- Cámara más cercana y suave; el personaje tiene mayor presencia en pantalla.
+- Suavizado de superficies, texturas procedurales de terreno y escamas, y sombras de contacto para personajes y criaturas.
+- El combate muestra la dirección del golpe, el impacto y el rastro de la esquiva. La esquiva desplaza al jugador y abre una ventana breve para evitar daño; sus combos son de tres golpes.
+- Estos cambios afinan el renderizador OpenGL integrado. El proyecto aún no incorpora modelos 3D escaneados, animación esquelética ni un motor AAA; no se afirma que alcance la fidelidad visual de GTA o God of War.
