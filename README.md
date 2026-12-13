@@ -283,3 +283,12 @@ Ninguno de los dos proyectos tiene una interfaz web ni un servidor de aplicació
 - Confirmar si se usarán dos VM aisladas o una VM SQL compartida. La opción compartida es suficiente para el piloto y conserva bases separadas.
 - Probar conexión remota desde un cliente y el flujo de guardar/listar/continuar de NEXUS con SQL Server activo antes de producción.
 - El repositorio no permite confirmar qué versión de SQL Server está instalada actualmente; SQL Server 2025 Express es una recomendación para la nueva VM, no una afirmación sobre el entorno actual.
+
+
+### Catálogo de fauna y acompañantes
+
+- En los mundos 5 (valle cretáceo) y 6 (reino de dragones), los encuentros de campo tienen variantes originales con apariencias y colores propios.
+- Debilita a una criatura por debajo del 45% de salud y usa la acción **6 · CAPTURAR** (tecla 6). Cada partida recibe tres trampas de contención iniciales.
+- Usa el botón **Fauna** para consultar el catálogo, elegir un dinosaurio o dragón capturado como acompañante, o dejarlo guardado.
+- Las misiones secundarias de ambos mundos piden capturar tres criaturas de su especie; habla con el personaje de misión al regresar para reclamar la recompensa.
+- El renderizador actual usa modelos geométricos originales con variantes de color. Los catálogos no incorporan modelos ni personajes de franquicias externas.
