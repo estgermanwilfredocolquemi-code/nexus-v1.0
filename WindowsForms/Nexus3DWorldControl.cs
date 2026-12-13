@@ -973,7 +973,7 @@ internal sealed class Nexus3DWorldControl : Control
     private static void DrawEllipsoid(float x, float y, float z, float rx, float ry, float rz, float r, float g, float b)
     {
         glColor3f(r, g, b);
-        const int latitudes = 18, longitudes = 28;
+        const int latitudes = 16, longitudes = 24;
         for (int i = 0; i < latitudes; i++)
         {
             double lat0 = -Math.PI / 2 + Math.PI * i / latitudes, lat1 = -Math.PI / 2 + Math.PI * (i + 1) / latitudes;
@@ -1025,12 +1025,12 @@ internal sealed class Nexus3DWorldControl : Control
         {
             if (wglMakeCurrent(dc, context))
             {
-                uint[] textures = [.. groundTextures, characterTexture];
+                uint[] textures = [.. groundTextures, characterTexture, creatureTexture];
                 glDeleteTextures(textures.Length, textures);
             }
             wglMakeCurrent(IntPtr.Zero, IntPtr.Zero); wglDeleteContext(context); context = IntPtr.Zero;
             Array.Clear(groundTextures, 0, groundTextures.Length);
-            characterTexture = 0;
+            characterTexture = 0; creatureTexture = 0;
         }
         if (dc != IntPtr.Zero) { ReleaseDC(Handle, dc); dc = IntPtr.Zero; }
         ready = false;
