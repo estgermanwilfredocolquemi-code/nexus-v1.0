@@ -1,2 +1,88 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×^9N‹Z–‹­¦ëeŠw¬ÕÕÍ¥¹œMåÍÑ•´ì4)ÕÍ¥¹œMåÍÑ•´¹¥…¹½ÍÑ¥Ìì4)ÕÍ¥¹œMåÍÑ•´¹%<ì4)ÕÍ¥¹œMåÍÑ•´¹]¥¹‘½ÝÌ¹½ÉµÌì4(4)¹…µ•ÍÁ…”9•áÕÍ]¥¹½ÉµÌì4(4)¥¹Ñ•É¹…°ÍÑ…Ñ¥Œ±…ÍÌAÉ½É…´4)ì4(€€€mMQQ¡É•…‘t4(€€€ÁÉ¥Ù…Ñ”ÍÑ…Ñ¥ŒÙ½¥5…¥¸ ¤4(€€€ì4(€€€€€€€Ù…ÈÁÉ½©•ÑI½½Ð€ô¥¹‘½‘½ÑAÉ½©•Ð ¤ì4(€€€€€€€Ù…È½‘½Ð€ô¥¹‘½‘½Ñá•ÕÑ…‰±” ¤ì4(4(€€€€€€€¥˜€¡ÁÉ½©•ÑI½½Ð€ôô¹Õ±°ñð½‘½Ð€ôô¹Õ±°¤4(€€€€€€€ì4(€€€€€€€€€€€ÁÁ±¥…Ñ¥½¹½¹™¥ÕÉ…Ñ¥½¸¹%¹¥Ñ¥…±¥é” ¤ì4(€€€€€€€€€€€Ù…È‘•Ñ…¥±Ì€ôÁÉ½©•ÑI½½Ð€ôô¹Õ±°4(€€€€€€€€€€€€€€€€ü€‰9¼Í”•¹½¹ÑËÌ½‘½Ñ9•áÕÌ½ÁÉ½©•Ð¹½‘½Ð©Õ¹Ñ¼„±„Í½±Õ§Í¸¸ˆ4(€€€€€€€€€€€€€€€€è€‰9¼Í”•¹½¹ÑËÌ½‘½Ð€Ð¸à•‘¥§Í¸€¹9P¸%¹ÍÓ…±…±¼¼½¹™¥ÕÉ„9aUM}==Q}a½¸±„ÉÕÑ„„ÍÔ•©•ÕÑ…‰±”¸ˆì4(€€€€€€€€€€€5•ÍÍ…•	½à¹M¡½Ü 4(€€€€€€€€€€€€€€€€‰9aUL€Í¹¼ÁÕ‘¼¥¹¥¥…ÉÍ”¹q¹q¹í‘•Ñ…¥±Íõq¹q¹‰É”¹•áÕÌØÄ¸À¹Í±¹à‘•Í‘”±„É‡µè‘•°±½¸äÙÕ•±Ù”„¥¹Ñ•¹Ñ…É±¼¸ˆ°4(€€€€€€€€€€€€€€€€‰9aULƒ
-Ü™…±Ñ„•°µ½Ñ½È½‘½Ðˆ°4(€€€€€€€€€€€€€€€5•ÍÍ…•	½á	ÕÑÑ½¹Ì¹=,°4(€€€€€€€€€€€€€€€5•ÍÍ…•	½á%½¸¹]…É¹¥¹œ¤ì4(€€€€€€€€€€€É•ÑÕÉ¸ì4(€€€€€€€ô4(4(€€€€€€€ÑÉä4(€€€€€€€ì4(€€€€€€€€€€€AÉ½•ÍÌ¹MÑ…ÉÐ¡¹•ÜAÉ½•ÍÍMÑ…ÉÑ%¹™¼4(€€€€€€€€€€€ì4(€€€€€€€€€€€€€€€¥±•9…µ”€ô½‘½Ð°4(€€€€€€€€€€€€€€€ÉÕµ•¹ÑÌ€ô€ˆ´µÁ…Ñ p‰íÁÉ½©•ÑI½½Ñõpˆˆ°4(€€€€€€€€€€€€€€€]½É­¥¹¥É•Ñ½Éä€ôÁÉ½©•ÑI½½Ð°4(€€€€€€€€€€€€€€€UÍ•M¡•±±á•ÕÑ”€ôÑÉÕ”4(€€€€€€€€€€€ô¤ì4(€€€€€€€ô4(€€€€€€€…Ñ €¡á•ÁÑ¥½¸•à¤4(€€€€€€€ì4(€€€€€€€€€€€ÁÁ±¥…Ñ¥½¹½¹™¥ÕÉ…Ñ¥½¸¹%¹¥Ñ¥…±¥é” ¤ì4(€€€€€€€€€€€5•ÍÍ…•	½à¹M¡½Ü 4(€€€€€€€€€€€€€€€€‰9¼Í”ÁÕ‘¼…‰É¥È•°©Õ•¼½‘½Ð¹q¹q¹í•à¹5•ÍÍ…•ôˆ°4(€€€ƒ^9¶‰žËkºwµç@€€€ì4(€€€€€€€€€€€€€€€Ù…È…¹‘¥‘…Ñ”€ôA…Ñ ¹½µ‰¥¹”¡‘¥É•Ñ½Éä¹Õ±±9…µ”°€‰½‘½Ñ9•áÕÌˆ¤ì4(€€€€€€€€€€€€€€€¥˜€¡¥±”¹á¥ÍÑÌ¡A…Ñ ¹½µ‰¥¹”¡…¹‘¥‘…Ñ”°€‰ÁÉ½©•Ð¹½‘½Ðˆ¤¤¤4(€€€€€€€€€€€€€€€€€€€É•ÑÕÉ¸…¹‘¥‘…Ñ”ì4(€€€€€€€€€€€€€€€‘¥É•Ñ½Éä€ô‘¥É•Ñ½Éä¹A…É•¹Ðì4(€€€€€€€€€€€ô4(€€€€€€€ô4(€€€€€€€É•ÑÕÉ¸¹Õ±°ì4(€€€ô4(4(€€€ÁÉ¥Ù…Ñ”ÍÑ…Ñ¥ŒÍÑÉ¥¹œ¥¹‘½‘½Ñá•ÕÑ…‰±” ¤4(€€€ì4(€€€€€€€Ù…È½¹™¥ÕÉ•€ô¹•Ýmtì¹Ù¥É½¹µ•¹Ð¹•Ñ¹Ù¥É½¹µ•¹ÑY…É¥…‰±” ‰9aUM}==Q}aˆ¤°¹Ù¥É½¹µ•¹Ð¹•Ñ¹Ù¥É½¹µ•¹ÑY…É¥…‰±” ‰==PÐˆ¤ôì4(€€€€€€€™½É•… €¡Ù…ÈÁ…Ñ ¥¸½¹™¥ÕÉ•¤4(€€€€€€€€€€€¥˜€ …ÍÑÉ¥¹œ¹%Í9Õ±±=É]¡¥Ñ•MÁ…”¡Á…Ñ ¤€˜˜¥±”¹á¥ÍÑÌ¡Á…Ñ ¤¤É•ÑÕÉ¸Á…Ñ ì4(4(€€€€€€€Ù…È•á•ÕÑ…‰±•9…µ•Ì€ô¹•Ýmtì€‰½‘½Ñ}ØÐ¸àµÍÑ…‰±•}µ½¹½}Ý¥¸ØÐ¹•á”ˆ°€‰½‘½Ñ}ØÐ¸àµÍÑ…‰±•}µ½¹½}Ý¥¸ØÑ}½¹Í½±”¹•á”ˆ°€‰½‘½ÐÐ¹•á”ˆ°€‰½‘½Ð¹•á”ˆôì4(€€€€€€€Ù…ÈÁ…Ñ¡¹ÑÉ¥•Ì€ô€¡¹Ù¥É½¹µ•¹Ð¹•Ñ¹Ù¥É½¹µ•¹ÑY…É¥…‰±” ‰AQ ˆ¤€üü€ˆˆ¤¹MÁ±¥Ð¡A…Ñ ¹A…Ñ¡M•Á…É…Ñ½È°MÑÉ¥¹MÁ±¥Ñ=ÁÑ¥½¹Ì¹I•µ½Ù•µÁÑå¹ÑÉ¥•Ì¤ì4(€€€€€€€™½É•… €¡Ù…È‘¥É•Ñ½Éä¥¸Á…Ñ¡¹ÑÉ¥•Ì¤4(€€€€€€€€€€€™½É•… €¡Ù…È¹…µ”¥¸•á•ÕÑ…‰±•9…µ•Ì¤4(€€€€€€€€€€€ì4(€€€€€€€€€€€€€€€Ù…È…¹‘¥‘…Ñ”€ôA…Ñ ¹½µ‰¥¹”¡‘¥É•Ñ½Éä¹QÉ¥´ œˆœ¤°¹…µ”¤ì4(€€€€€€€€€€€€€€€¥˜€¡¥±”¹á¥ÍÑÌ¡…¹‘¥‘…Ñ”¤¤É•ÑÕÉ¸…¹‘¥‘…Ñ”ì4(€€€€€€€€€€€ô4(4(€€€€€€€Ù…ÈÁ½ÉÑ…‰±”€ôA…Ñ ¹½µ‰¥¹” 4(€€€€€€€€€€€¹Ù¥É½¹µ•¹Ð¹•Ñ½±‘•ÉA…Ñ ¡¹Ù¥É½¹µ•¹Ð¹MÁ•¥…±½±‘•È¹5å½Õµ•¹ÑÌ¤°€‰½‘•àˆ°€‰9aULµ¹ÑÉ•„ˆ°€‰½‘½ÑA½ÉÑ…‰±”ˆ°4(€€€€€€€€€€€€‰½‘½Ñ}ØÐ¸àµÍÑ…‰±•}µ½¹½}Ý¥¸ØÐˆ°€‰½‘½Ñ}ØÐ¸àµÍÑ…‰±•}µ½¹½}Ý¥¸ØÐ¹•á”ˆ¤ì4(€€€€€€€É•ÑÕÉ¸¥±”¹á¥ÍÑÌ¡Á½ÉÑ…‰±”¤€üÁ½ÉÑ…‰±”€è¹Õ±°ì4(€€€ô4)ô4
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Forms;
+
+namespace NexusWinForms;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        var projectRoot = FindGodotProject();
+        var godot = FindGodotExecutable();
+
+        if (projectRoot == null || godot == null)
+        {
+            ApplicationConfiguration.Initialize();
+            var details = projectRoot == null
+                ? "No se encontrÃ³ GodotNexus/project.godot junto a la soluciÃ³n."
+                : "No se encontrÃ³ Godot 4.8 ediciÃ³n .NET. InstÃ¡lalo o configura NEXUS_GODOT_EXE con la ruta a su ejecutable.";
+            MessageBox.Show(
+                $"NEXUS 3D no pudo iniciarse.\n\n{details}\n\nAbre nexus v1.0.slnx desde la raÃ­z del clon y vuelve a intentarlo.",
+                "NEXUS Â· falta el motor Godot",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = godot,
+                Arguments = $"--path \"{projectRoot}\"",
+                WorkingDirectory = projectRoot,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            ApplicationConfiguration.Initialize();
+            MessageBox.Show(
+                $"No se pudo abrir el juego Godot.\n\n{ex.Message}",
+                "NEXUS Â· error al iniciar",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private static string FindGodotProject()
+    {
+        var starts = new[] { AppContext.BaseDirectory, Environment.CurrentDirectory };
+        foreach (var start in starts)
+        {
+            var directory = new DirectoryInfo(start);
+            while (directory != null)
+            {
+                var candidate = Path.Combine(directory.FullName, "GodotNexus");
+                if (File.Exists(Path.Combine(candidate, "project.godot")))
+                    return candidate;
+                directory = directory.Parent;
+            }
+        }
+        return null;
+    }
+
+    private static string FindGodotExecutable()
+    {
+        var configured = new[] { Environment.GetEnvironmentVariable("NEXUS_GODOT_EXE"), Environment.GetEnvironmentVariable("GODOT4") };
+        foreach (var path in configured)
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path)) return path;
+
+        var executableNames = new[] { "Godot_v4.8-stable_mono_win64.exe", "Godot_v4.8-stable_mono_win64_console.exe", "godot4.exe", "godot.exe" };
+        var pathEntries = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var directory in pathEntries)
+            foreach (var name in executableNames)
+            {
+                var candidate = Path.Combine(directory.Trim('"'), name);
+                if (File.Exists(candidate)) return candidate;
+            }
+
+        var portable = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Codex", "NEXUS-Entrega", "GodotPortable",
+            "Godot_v4.8-stable_mono_win64", "Godot_v4.8-stable_mono_win64.exe");
+        return File.Exists(portable) ? portable : null;
+    }
+}
