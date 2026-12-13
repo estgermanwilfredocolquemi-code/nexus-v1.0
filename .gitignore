@@ -403,3 +403,8 @@ FodyWeavers.xsd
 # Build output for .NET
 [Bb]in/
 [Oo]bj/
+
+GodotNexus/.godot/
+GodotNexus/.mono/
+GodotNexus/bin/
+GodotNexus/obj/

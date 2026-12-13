@@ -1,13 +1,19 @@
 # NEXUS v1.0 â€” Aventura de ciencia ficciÃ³n
 
-NEXUS es una aventura de exploraciÃ³n para Windows escrita en C#. La campaÃ±a grÃ¡fica ahora muestra el mundo en **3D en tiempo real** mediante OpenGL nativo de Windows. El juego tambiÃ©n conserva el modo original de consola y sus expediciones SQL.
+NEXUS es una aventura de exploraciÃ³n para Windows escrita en C#. La ruta de inicio actual abre el prototipo 3D de **Godot con C#**. El repositorio conserva la ediciÃ³n clÃ¡sica Windows Forms y el cÃ³digo de consola/SQL como rutas de legado.
 
+
+## Juego 3D activo en Godot con C#
+
+La soluciÃ³n incluye `GodotNexus/`, un prototipo 3D jugable con movimiento WASD continuo, cÃ¡mara de tercera persona, carrera, salto, esquiva, combate, seis dimensiones con ambientes diferentes y una misiÃ³n por capÃ­tulo. Al abrir `nexus v1.0.slnx` y presionar **F5**, el proyecto de inicio construye el cÃ³digo C# y abre esta versiÃ³n en Godot. Requiere **Godot 4.8 ediciÃ³n .NET** y **.NET SDK 10**. Si Godot no se detecta automÃ¡ticamente, define la variable `NEXUS_GODOT_EXE` con la ruta a `Godot_v4.8-stable_mono_win64.exe`. Consulta `GodotNexus/README.md` para controles y estado de los recursos.
+
+El personaje y los ambientes siguen siendo un prototipo estilizado hecho con mallas generadas por cÃ³digo. AÃºn faltan modelos humanos detallados, texturas PBR, animaciones avanzadas, mapas grandes y los catÃ¡logos completos de criaturas. No se incluyen modelos ajenos ni assets sin licencia verificada.
 ## Abrir en Windows
 
-- Al clonar el repositorio, abre `nexus v1.0.slnx` en Visual Studio y ejecuta el perfil `NEXUS Windows Forms` con F5. Si Visual Studio abre `nexus 3.csproj` directamente, ese proyecto tambiÃ©n inicia la ventana del juego; no selecciones WSL.
-- Requiere **.NET 10 Desktop Runtime para Windows**. El render 3D usa `opengl32.dll` que incluye Windows; no hay que instalar un motor ni paquetes adicionales.
-- Para iniciar desde terminal: `dotnet run --project "nexus 3.csproj"`.
-- El modo clÃ¡sico de consola sigue disponible desde el menÃº del juego.
+- Al clonar el repositorio, abre `nexus v1.0.slnx` en Visual Studio y ejecuta el perfil **NEXUS Godot (C#)** con F5.
+- Requiere **Godot 4.8 ediciÃ³n .NET** y **.NET SDK 10** para construir y jugar esta versiÃ³n.
+- Para iniciar el proyecto directamente, abre `GodotNexus/project.godot` en Godot y presiona F5.
+- El proyecto clÃ¡sico de consola y sus expediciones SQL se conservan en `Program.cs`; no son el modo de inicio del prototipo Godot.
 
 ## Mundo y campaÃ±a
 
@@ -101,184 +107,246 @@ internal sealed class Explorer
 
 **UbicaciÃ³n:** [ProyectoSemestreNEXUS/Program.cs, clase Explorer, lÃ­neas 16â€“34](ProyectoSemestreNEXUS/Program.cs)
 
-```csharp
-internal sealed class Explorer
-{
-    public string Name { get; }
-    public int Energy { get; private set; } = 100;
-    public List<string> Inventory { get; } = ["BotiquÃ­n"];
+```cshars]ıçËh‘éì¶»§q«^v[Y\‹Ø]XÚÕ[YKİØ[Ô\ÙNÂˆš]˜]H[ØÛÛX›Ôİ\Âˆš]˜]H›ÛÛØ]XÚÚ[™ÎÂˆš]˜]H[ÚX[HLÂ‚ˆX›XÈİ™\œšYH›ÚYÔ™XYJ
+BˆÂˆ›ÛÜ”Û˜\[™İHŒÙÂˆYÚ[
+™]ÈÛÛ\Ú[Û”Ú\LÑÈÚ\HH™]ÈØ\İ[TÚ\LÑÈ˜Y]\ÏLŒÎ‹ZYÚLK™ˆKÜÚ][Û[™]È™XİÜŒÊLY‹
+HJNÂˆİš\İX[H™]È›ÙLÑÈ˜[YOHÚ\˜Xİ\•š\İX[ˆNÈYÚ[
+İš\İX[
+NÂˆZ[Ú\˜Xİ\Š
+NÂˆØØ[Y\˜T]›İH™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊKL™‹
+HNÈYÚ[
+ØØ[Y\˜T]›İ
+NÂˆ˜\ˆÜš[™ÈH™]ÈÜš[™Ğ\›LÑÈÜš[™Ó[™İMKŒ‹ÛÛ\Ú[Û“X\ÚÏLKX\™Ú[LŒ™ˆNÈØØ[Y\˜T]›İYÚ[
+Üš[™ÊNÂˆÜš[™ËYÚ[
+™]ÈØ[Y\˜LÑÈİ\œ™[]YK›İMÌÜÚ][Û[™]È™XİÜŒÊKŒ™‹Y‹
+HJNÂˆB‚ˆX›XÈİ™\œšYH›ÚYÕ[š[™Y[œ]
+[œ]]™[[œ]
+BˆÂˆYˆ
+[œ]\È[œ]]™[[İ\ÙS[İ[Ûˆ[İ[Ûˆ	‰ˆ[œ]“[İ\ÙS[ÙOOR[œ]“[İ\ÙS[ÙQ[[KØ\\™Y
+BˆÈŞX]ËO[[İ[Û‹”™[]]™K–
+ŒŒÙÈÜ]ÚSX]‹Û[\
+Ü]Ú[[İ[Û‹”™[]]™K–JŒŒ™‹LMY‹ŒNŠNÈØØ[Y\˜T]›İ”›İ][Û[™]È™XİÜŒÊÜ]ÚŞX]Ë
+NÈBˆYˆ
+[œ]\È[œ]]™[Ù^HÙ^H	‰ˆÙ^K”™\ÜÙY	‰ˆÙ^K’Ù^XÛÙOORÙ^K‘\ØØ\JBˆ[œ]“[İ\ÙS[ÙOR[œ]“[İ\ÙS[ÙOOR[œ]“[İ\ÙS[ÙQ[[KØ\\™YÒ[œ]“[İ\ÙS[ÙQ[[K•š\ÚX›N’[œ]“[İ\ÙS[ÙQ[[KØ\\™YÂˆYˆ
+[œ]\È[œ]]™[[İ\ÙP]Ûˆ]Ûˆ	‰ˆ]Û‹”™\ÜÙY
+BˆÂˆYˆ
+[œ]“[İ\ÙS[ÙOOR[œ]“[İ\ÙS[ÙQ[[K•š\ÚX›JH[œ]“[İ\ÙS[ÙOR[œ]“[İ\ÙS[ÙQ[[KØ\\™YÂˆYˆ
+]Û‹]Û’[™^OS[İ\ÙP]Û‹“Y
+Hİ\]XÚÊ
+NÂˆYˆ
+]Û‹]Û’[™^OS[İ\ÙP]Û‹”šYÚ
+Hİ\ÙÙJ
+NÂˆBˆB‚ˆX›XÈİ™\œšYH›ÚYÔ\ÚXÜÔ›ØÙ\ÜÊİX›H[JBˆÂˆ›Ø]J›Ø]
+Y[NÂˆØ]XÚĞÛÛÛİÛSX]‹“X^
+Ø]XÚĞÛÛÛİÛ‹Y
+NÈÙÙÙU[Y\SX]‹“X^
+ÙÙÙU[Y\‹Y
+NÈØÛÛX›Õ[Y\SX]‹“X^
+ØÛÛX›Õ[Y\‹Y
+NÂˆYˆ
+ØÛÛX›Õ[Y\L
+HØÛÛX›Ôİ\LÂˆ™XİÜŒˆ[œ]U™XİÜŒ‹–™\›ÎÂˆYˆ
+[œ]’\ÒÙ^T™\ÜÙY
+Ù^KJJH[œ]–OLNÈYˆ
+[œ]’\ÒÙ^T™\ÜÙY
+Ù^K‘
+JH[œ]–
+ÏLNÂˆYˆ
+[œ]’\ÒÙ^T™\ÜÙY
+Ù^K•ÊJH[œ]–KOLNÈYˆ
+[œ]’\ÒÙ^T™\ÜÙY
+Ù^K”ÊJH[œ]–JÏLNÂˆ[œ]Z[œ]“›Ü›X[^™Y
 
-    public Explorer(string name)
-    {
-        Name = string.IsNullOrWhiteSpace(name) ? "Explorador" : name.Trim();
-    }
+NÂˆ™XİÜŒÈ›ÜØ\™[™]ÊSX]‹”Ú[ŠŞX]ÊKSX]‹ÛÜÊŞX]ÊJKšYÚ[™]ÊX]‹ÛÜÊŞX]ÊKSX]‹”Ú[ŠŞX]ÊJNÂˆ™XİÜŒÈ\™Xİ[ÛJšYÚ
+š[œ]–
+Ù›ÜØ\™
+‹Z[œ]–JK“›Ü›X[^™Y
 
-    public bool Explore()
-    {
-        if (Energy < 20)
-            return false;
+NÂˆ›Ø]ÜYYR[œ]’\ÒÙ^T™\ÜÙY
+Ù^K”ÚY
+OÔ[”ÜYY•Ø[ÔÜYYÂˆ™XİÜŒÈ™[ØÚ]OU™[ØÚ]K\™Ù]Y\™Xİ[ÛŠœÜYY
+Š\ÓÛ‘›ÛÜŠ
+OÌYŒÌ™ŠNÂˆ™[ØÚ]K–SX]‹“[İ™UİØ\™
+™[ØÚ]K–\™Ù]–XØÙ[\˜][ÛŠ™
+NÈ™[ØÚ]K–SX]‹“[İ™UİØ\™
+™[ØÚ]K–‹\™Ù]–‹XØÙ[\˜][ÛŠ™
+NÂˆYˆ
+ÙÙÙU[Y\Œ
+HÈ™XİÜŒÈÙÙOY\™Xİ[Û‹“[™İÜ]X\™Y
 
-        Energy -= 20;
-        Inventory.Add("Fragmento NEXUS");
-        return true;
-    }
-}
-```
+OŒŒYÙ\™Xİ[Û™›ÜØ\™È™[ØÚ]K–YÙÙK–
+ŒL‹YÈ™[ØÚ]K–YÙÙK–ŠŒL‹YÈBˆYˆ
+\ÓÛ‘›ÛÜŠ
+JH™[ØÚ]K–OR[œ]’\ÒÙ^T™\ÜÙY
+Ù^K”ÜXÙJOÍËŒ™‹LŒ™È[ÙH™[ØÚ]K–KOQÜ˜]š]J™Âˆ™[ØÚ]O]™[ØÚ]NÈ[İ™P[™ÛYJ
+NÂˆ›ÛÛ[İš[™ÏY\™Xİ[Û‹“[™İÜ]X\™Y
 
-**QuÃ© hace:** la clase `Explorer` encapsula nombre, energÃ­a e inventario. Su constructor valida el nombre y el mÃ©todo `Explore` cambia el estado del objeto.
-
-**Por quÃ© importa:** el estado y las acciones del explorador quedan agrupados en un objeto del dominio del juego. En el NEXUS original tambiÃ©n hay herencia entre `Personaje` y `Humano`, visible en `Program.cs`.
-
-## 4. Windows Forms: formulario y eventos de teclado y botÃ³n
-
-**UbicaciÃ³n:** [ProyectoSemestreNEXUS/Program.cs, clase ExpeditionForm, lÃ­neas 65â€“99](ProyectoSemestreNEXUS/Program.cs)
-
-```csharp
-var exploreButton = new Button { Text = "Explorar", Dock = DockStyle.Top };
-exploreButton.Click += (_, _) =>
-{
-    if (explorer.Explore())
-        status.Text = $"EnergÃ­a: {explorer.Energy} | Hallazgo: Fragmento NEXUS";
-    else
-        status.Text = "EnergÃ­a insuficiente para explorar.";
-};
-```
-
-**QuÃ© hace:** el formulario crea un botÃ³n y enlaza el evento `Click` con la acciÃ³n de explorar. Actualiza la etiqueta segÃºn el resultado del mÃ©todo del explorador.
-
-**Por quÃ© importa:** demuestra cÃ³mo Windows Forms conecta un control visual con la lÃ³gica del juego mediante un evento. El fragmento pertenece al proyecto complementario.
-
-## 5. IntegraciÃ³n de C# con SQL Server
-
-**UbicaciÃ³n:** [ProyectoSemestreNEXUS/Program.cs, ExpeditionRepository.SaveAsync(), lÃ­neas 38â€“62](ProyectoSemestreNEXUS/Program.cs)
-
-```csharp
-public async Task SaveAsync(Explorer explorer, CancellationToken cancellationToken = default)
-{
-    await using var connection = new SqlConnection(connectionString);
-    await connection.OpenAsync(cancellationToken);
-
-    const string sql = """
-        INSERT INTO dbo.ExpeditionSave (ExplorerName, Energy, Inventory)
-        VALUES (@name, @energy, @inventory);
-        """;
-
-    await using var command = new SqlCommand(sql, connection);
-    command.Parameters.Add("@name", SqlDbType.NVarChar, 80).Value = explorer.Name;
-    command.Parameters.Add("@energy", SqlDbType.Int).Value = explorer.Energy;
-    command.Parameters.Add("@inventory", SqlDbType.NVarChar, 1000).Value =
-        string.Join(", ", explorer.Inventory);
-    await command.ExecuteNonQueryAsync(cancellationToken);
-}
-```
-
-**QuÃ© hace:** abre una conexiÃ³n SQL Server, prepara un `INSERT` parametrizado y guarda nombre, energÃ­a e inventario del explorador.
-
-**Por quÃ© importa:** la partida puede almacenarse en una base de datos y los parÃ¡metros reducen errores al pasar valores a SQL. El proyecto incluye `schema.sql` con la tabla destino y requiere una cadena vÃ¡lida en la variable de entorno `NEXUS_SQL_CONNECTION`.
-
-## Mejora pendiente / informaciÃ³n faltante
-
-El proyecto original del semestre no estaba disponible, por lo que creÃ© un proyecto complementario ejecutable con los ejemplos de colecciÃ³n, POO, Windows Forms y SQL Server. Para sustituirlo por el proyecto autÃ©ntico del curso, se necesitarÃ¡ su carpeta o enlace. El informe distingue ese material nuevo del cÃ³digo existente en NEXUS.
-
----
-
-## MISIÃ“N 02 â€” Database Assessment
-
-### Alcance y mÃ©todo
-
-Se revisaron el esquema y el cÃ³digo del repositorio: [esquema SQL](WindowsForms/database/002-schema.sql), [NexusPersistence.cs](WindowsForms/NexusPersistence.cs), [NexusForm.cs](WindowsForms/NexusForm.cs) y el proyecto complementario [ProyectoSemestreNEXUS](ProyectoSemestreNEXUS/README.md). La matriz refleja operaciones implementadas en el cÃ³digo. No se ejecutÃ³ una sesiÃ³n contra SQL Server en este entorno; por eso no se afirma que la conexiÃ³n o las consultas hayan sido probadas en una instancia activa.
-
-### Tablas y CRUD en NEXUS
-
-| Tabla | Create | Read | Update | Delete |
-| --- | --- | --- | --- | --- |
-| ExplorerProfile (exploradores) | SÃ­: se crea al guardar si el nombre no existe | SÃ­: bÃºsqueda por nombre y uniÃ³n al listar partidas | Pendiente: el perfil existente no actualiza gÃ©nero, edad, condiciÃ³n fÃ­sica ni personaje | N/A en la interfaz actual; no hay borrado de perfiles |
-| Reality (realidades) | SÃ­: catÃ¡logo insertado/asegurado por cÃ³digo | SÃ­: se consulta al guardar y listar partidas | N/A: catÃ¡logo de referencia | N/A: catÃ¡logo de referencia |
-| MissionDefinition (misiones) | SÃ­: se asegura al guardar | SÃ­: bÃºsqueda por nombre | N/A: definiciones fijas en el juego | N/A: definiciones fijas en el juego |
-| MissionObjective (objetivos definidos) | SÃ­: se insertan los objetivos que falten | SÃ­: se consulta para registrar progreso | N/A: catÃ¡logo de objetivos | N/A: catÃ¡logo de objetivos |
-| Expedition (partidas SQL) | SÃ­: se crea si no existe el nombre para ese explorador | SÃ­: listado y carga del snapshot | SÃ­: SaveAsync actualiza la partida existente | SÃ­: DeleteAsync elimina la partida |
-| ItemDefinition (catÃ¡logo de objetos) | SÃ­: se crea el objeto si falta | SÃ­: bÃºsqueda por nombre y tipo al guardar | N/A: catÃ¡logo sin editor en la aplicaciÃ³n | N/A: se conserva como referencia |
-| InventoryItem (inventario relacional) | SÃ­: se insertan los objetos al guardar | Parcial: la partida se restaura desde SnapshotJson; no se consulta directamente esta tabla para cargar el inventario | SÃ­, por reemplazo: se borran y se insertan otra vez las filas del inventario en la misma transacciÃ³n | SÃ­: reemplazo al guardar y borrado en cascada al eliminar la partida |
-| ExpeditionMission (misiÃ³n de una partida) | SÃ­: se crea si falta | SÃ­: se consulta para asociar el progreso | SÃ­: se actualiza estado y experiencia | SÃ­: borrado en cascada desde Expedition |
-| ObjectiveProgress (progreso por objetivo) | SÃ­: se insertan filas al guardar | SÃ­: se cuentan objetivos completados para el listado | SÃ­, por reemplazo: se vuelven a insertar los valores actuales al guardar | SÃ­: reemplazo al guardar y borrado en cascada |
-| GameEvent (eventos de partida) | SÃ­: se insertan eventos al guardar | Parcial: los eventos se restauran desde SnapshotJson; no hay lectura directa de esta tabla | SÃ­, por reemplazo: se eliminan y se vuelven a insertar en la transacciÃ³n | SÃ­: reemplazo al guardar y borrado en cascada |
-
-El esquema declara diez tablas. Las tablas de catÃ¡logo (Reality, MissionDefinition, MissionObjective e ItemDefinition) no tienen ediciÃ³n o eliminaciÃ³n desde el juego; esas operaciones no son necesarias para el flujo actual. Las partidas y sus datos dependientes sÃ­ tienen ciclo de vida. SaveAsync reemplaza filas hijas dentro de una transacciÃ³n y confirma todo junto; si ocurre un error, revierte los cambios.
-
-### Matriz del proyecto semestral complementario
-
-El proyecto de ejemplo tiene una sola tabla:
-
-| Tabla | Create | Read | Update | Delete |
-| --- | --- | --- | --- | --- |
-| ExpeditionSave | SÃ­: schema.sql crea la tabla; SaveAsync inserta una fila | Pendiente: no hay consulta ni pantalla para listar/cargar partidas | Pendiente: cada guardado inserta una fila nueva, no actualiza una existente | Pendiente: no hay operaciÃ³n de borrado |
-
-El esquema debe ejecutarse manualmente en la base NEXUS y la aplicaciÃ³n necesita la variable NEXUS_SQL_CONNECTION. El proyecto es complementario y no reemplaza al proyecto original del semestre, que no se proporcionÃ³.
-
-### Guardar y continuar en NEXUS
-
-El cÃ³digo contiene dos flujos distintos de guardado:
-
-- **Expediciones SQL (modo clÃ¡sico):** la opciÃ³n SQL del menÃº abre ShowSavedGames; el listado usa ListAsync y el botÃ³n CONTINUAR llama LoadAsync. La carga deserializa SnapshotJson y StartGame restaura el estado mediante Program.RestaurarPartida. Guardar llama CapturarPartida y SaveAsync, que crea o actualiza por explorador y nombre de partida, guarda el snapshot y sincroniza inventario, objetivos y eventos dentro de una transacciÃ³n.
-- **Continuar / aventura (modo grÃ¡fico):** usa el sistema de archivos local de AdventureGameControl, no las tablas SQL. Sus guardados estÃ¡n en JSON en la carpeta local de datos de NEXUS.
-
-La revisiÃ³n estÃ¡tica confirma que las rutas de guardado y continuaciÃ³n SQL estÃ¡n conectadas en el cÃ³digo. La ejecuciÃ³n real depende de que SQL Server estÃ© iniciado, exista permiso para crear la base NEXUS durante la inicializaciÃ³n y la cadena de conexiÃ³n apunte a la instancia correcta. No se pudo confirmar desde este entorno que la instancia local abra, guarde y recupere una partida de extremo a extremo.
-
-### Operaciones identificadas
-
-**Implementadas en NEXUS:** crear/verificar la base y el esquema; guardar y actualizar una partida SQL; listar, cargar y eliminar expediciones SQL; persistir el snapshot y las filas relacionales con una transacciÃ³n. El esquema se copia a la salida de Windows Forms durante la compilaciÃ³n.
-
-**Pendientes o parciales:** actualizar y borrar perfiles; leer InventoryItem y GameEvent directamente desde sus tablas; ejecutar una prueba de ida y vuelta con una instancia SQL Server; implementar CRUD para el ejemplo complementario.
-
-### Mejoras pendientes de base de datos
-
-1. AÃ±adir migraciones versionadas; ahora InitializeAsync vuelve a ejecutar el archivo de esquema completo, que depende de comprobaciones idempotentes.
-2. Elegir una fuente de verdad para el estado de la partida: el snapshot JSON y las tablas hijas se escriben juntos, pero la carga lee el JSON, no reconstruye el estado desde las tablas normalizadas.
-3. Usar RowVersion para detectar dos guardados concurrentes; la columna existe en Expedition, pero el cÃ³digo no la comprueba al actualizar.
-4. Definir el ciclo de vida de perfiles: actualizar datos de un perfil existente y permitir su eliminaciÃ³n o documentar formalmente su conservaciÃ³n.
-5. Agregar una prueba de integraciÃ³n que inicialice SQL Server, guarde una partida, la liste, la continÃºe y compare energÃ­a, realidad, misiÃ³n, inventario y eventos.
-6. Completar lectura, actualizaciÃ³n y borrado en ProyectoSemestreNEXUS; definir tambiÃ©n una clave o nombre Ãºnico para que guardar de nuevo pueda actualizar una partida existente.
-
----
-
-## MISIÃ“N 03 â€” Infrastructure Request
-
-### Criterio de dimensionamiento
-
-Esta es una solicitud preliminar para un laboratorio de bootcamp con carga baja y grupos pequeÃ±os. NEXUS y el proyecto complementario son aplicaciones Windows Forms de escritorio; el servidor propuesto centraliza SQL Server. La interfaz grÃ¡fica y el render OpenGL se instalan y ejecutan en los equipos Windows de los usuarios, no dentro de la VM de base de datos.
-
-NEXUS no fija una versiÃ³n principal del motor SQL en el repositorio: su cadena predeterminada apunta a la instancia local SQLEXPRESS. El proyecto complementario tampoco fija una versiÃ³n del servidor. Se propone SQL Server 2025 Express como versiÃ³n inicial comÃºn; Microsoft lo admite en Windows Server 2022 y 2025. Su lÃ­mite publicado de tamaÃ±o relacional es 50 GB por base, suficiente para la prÃ¡ctica propuesta. Si el bootcamp ya estandarizÃ³ otra versiÃ³n soportada, debe prevalecer esa versiÃ³n. [Compatibilidad y requisitos de SQL Server 2025](https://learn.microsoft.com/en-us/sql/sql-server/install/hardware-and-software-requirements-for-installing-sql-server-2025?view=sql-server-ver17) Â· [Ediciones y lÃ­mites](https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2025?view=fabric-sqldb)
-
-### Solicitud A â€” NEXUS
-
-| Pregunta | Solicitud preliminar |
-| --- | --- |
-| 1. Componentes en el servidor | SQL Server Database Engine, una base NEXUS, el esquema de [WindowsForms/database/002-schema.sql](WindowsForms/database/002-schema.sql), copias de seguridad y telemetrÃ­a bÃ¡sica del servicio. La aplicaciÃ³n NEXUS Windows Forms/OpenGL se instala en los equipos de los jugadores. El flujo de Expediciones SQL guarda snapshots; las partidas del modo grÃ¡fico actual se guardan localmente como JSON. |
-| 2. Sistema operativo y software | VM en Proxmox VE con Windows Server 2022 Standard x64 y SQL Server 2025 Express. SQL Server 2025 soporta Windows Server 2022. En clientes: Windows 11 o Windows 10 LTSC/Enterprise compatibles con .NET 10, .NET 10 Desktop Runtime y el paquete Microsoft.Data.SqlClient incluido por el proyecto. [Requisitos de SQL Server 2025](https://learn.microsoft.com/en-us/sql/sql-server/install/hardware-and-software-requirements-for-installing-sql-server-2025?view=sql-server-ver17) Â· [Sistemas operativos compatibles con .NET 10](https://learn.microsoft.com/en-us/dotnet/core/install/windows) |
-| 3. Recursos | 2 vCPU, 4 GB RAM y 80 GB SSD para la VM. Reserva inicial de 20 GB dentro del almacenamiento para copias de seguridad locales; mover respaldos periÃ³dicos fuera de la VM. |
-| 4. Motor y versiÃ³n | El cÃ³digo actual utiliza SQL Server y una instancia llamada SQLEXPRESS por defecto, pero no registra la versiÃ³n mayor instalada. Propuesta para el bootcamp: SQL Server 2025 Express. La base tendrÃ­a un tamaÃ±o mÃ¡ximo publicado de 50 GB en Express. |
-| 5. ConexiÃ³n | Clientes Windows Forms por la red interna del laboratorio o VPN al nombre/IP privado de la VM, vÃ­a TCP 1433. Configurar NEXUS_SQL_CONNECTION_STRING con la instancia central. Autorizar solo la subred de estudiantes; usar autenticaciÃ³n de Windows del dominio si existe o una cuenta SQL exclusiva con permisos mÃ­nimos. No exponer el puerto SQL a Internet. |
-| 6. JustificaciÃ³n | Las partidas contienen perfiles, progreso, inventario, eventos y snapshot JSON, pero el volumen de un grupo de prÃ¡ctica es pequeÃ±o. 2 vCPU/4 GB superan los mÃ­nimos de instalaciÃ³n de Express y dejan capacidad para Windows Server y copias. 80 GB cubren el sistema operativo, motor, datos y registros iniciales; se debe revisar el crecimiento real despuÃ©s del piloto. |
-
-### Solicitud B â€” Proyecto semestral complementario
-
-| Pregunta | Solicitud preliminar |
-| --- | --- |
-| 1. Componentes en el servidor | SQL Server Database Engine y una base separada, por ejemplo NEXUS_Semestre, con la tabla ExpeditionSave definida en [ProyectoSemestreNEXUS/schema.sql](ProyectoSemestreNEXUS/schema.sql). La aplicaciÃ³n Windows Forms se ejecuta en los equipos clientes. |
-| 2. Sistema operativo y software | VM en Proxmox VE con Windows Server 2022 Standard x64 y SQL Server 2025 Express, compartiendo versiÃ³n con NEXUS. En clientes: Windows 11 o Windows 10 LTSC/Enterprise compatibles con .NET 10 y .NET 10 Desktop Runtime; el proyecto referencia Microsoft.Data.SqlClient. |
-| 3. Recursos | 2 vCPU, 4 GB RAM y 60 GB SSD para una VM de base de datos aislada. Si se consolida con NEXUS en una Ãºnica VM SQL, solicitar 4 vCPU, 8 GB RAM y 120 GB SSD totales, con bases separadas y respaldos independientes. |
-| 4. Motor y versiÃ³n | El proyecto usa SQL Server y Microsoft.Data.SqlClient 6.1.3; no especifica la versiÃ³n del motor. Propuesta: SQL Server 2025 Express, igual que NEXUS. |
-| 5. ConexiÃ³n | AplicaciÃ³n cliente por LAN/VPN al servidor SQL central, TCP 1433, con NEXUS_SQL_CONNECTION apuntando a NEXUS_Semestre. Mantener la misma regla de firewall y autenticaciÃ³n con privilegios mÃ­nimos. |
-| 6. JustificaciÃ³n | El esquema de prÃ¡ctica tiene una tabla y guarda pocos campos por partida; el consumo esperado es menor que NEXUS. 2 vCPU/4 GB/60 GB ofrece aislamiento didÃ¡ctico y margen para sistema operativo, motor y respaldos. Puede compartir la VM SQL de NEXUS si el bootcamp prefiere reducir recursos, manteniendo bases y permisos separados. |
-
-### Componentes que no requieren alojarse en el servidor
-
-Ninguno de los dos proyectos tiene una interfaz web ni un servidor de aplicaciÃ³n HTTP. No se solicita IIS, contenedores ni GPU para la VM de SQL. La compilaciÃ³n Windows Forms, controles grÃ¡ficos y OpenGL se ejecutan en cada PC cliente. En los equipos debe instalarse .NET 10 Desktop Runtime; Windows Server y SQL Server van en el servidor virtualizado. [InstalaciÃ³n de .NET en Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
-
-### Condiciones y datos pendientes para aprobar la solicitud
-
-- Confirmar concurrencia esperada, nÃºmero de usuarios, tamaÃ±o y retenciÃ³n de respaldos; el dimensionamiento asume un piloto de baja carga.
-- Confirmar licenciamiento de Windows Server y la polÃ­tica de Windows Authentication del bootcamp. La ediciÃ³n Express de SQL Server no resuelve el licenciamiento del sistema operativo invitado.
-- Confirmar si se usarÃ¡n dos VM aisladas o una VM SQL compartida. La opciÃ³n compartida es suficiente para el piloto y conserva bases separadas.
-- Probar conexiÃ³n remota desde un cliente y el flujo de guardar/listar/continuar de NEXUS con SQL Server activo antes de producciÃ³n.
-- El repositorio no permite confirmar quÃ© versiÃ³n de SQL Server estÃ¡ instalada actualmente; SQL Server 2025 Express es una recomendaciÃ³n para la nueva VM, no una afirmaciÃ³n sobre el entorno actual.
+OŒŒYÂˆYˆ
+[İš[™È	‰ˆÙÙÙU[Y\L
+HÈ›Ø][™ÛOSX]‹][ŒŠ\™Xİ[Û‹–\™Xİ[Û‹–ŠNÈİš\İX[”›İ][Û[™]È™XİÜŒÊX]‹“\œ[™ÛJİš\İX[”›İ][Û‹–K[™ÛK
+ŒLYŠK
+NÈBˆ[š[X]J[İš[™Ë[œ]’\ÒÙ^T™\ÜÙY
+Ù^K”ÚY
+JNÂˆB‚ˆX›XÈ›ÚY™XÙZ]™R]
+[[XYÙJBˆÂˆÚX[SX]‹“X^
+ÚX[Y[XYÙJNÂˆYˆ
+ÚX[OL
+HÈÚX[LLÈÛØ˜[ÜÚ][Û[™]È™XİÜŒÊŒY‹
+NÈ™[ØÚ]OU™XİÜŒË–™\›ÎÈBˆB‚ˆš]˜]H›ÚYİ\]XÚÊ
+BˆÂˆYˆ
+Ø]XÚĞÛÛÛİÛŒ
+H™]\›ÂˆØÛÛX›Ôİ\WØÛÛX›Õ[Y\ŒÊØÛÛX›Ôİ\	LÊJÌNŒNÈØÛÛX›Õ[Y\L™ÈØ]XÚĞÛÛÛİÛL™ÈØ]XÚÚ[™Ï]YNÈØ]XÚÕ[YOLÂˆÙ]™YJ
+KÜ™X]U[Y\ŠŒŒ
+K•[Y[İ]
+ÏJ
+OO—Ø]XÚÚ[™ÏY˜[ÙNÂˆÙ]™YJ
+KÜ™X]U[Y\ŠŒLŠK•[Y[İ]
+ÏQX[[XYÙNÂˆBˆš]˜]H›ÚYX[[XYÙJ
+BˆÂˆ›Ü™XXÚ
+˜\ˆ›ÙH[ˆÙ]™YJ
+K‘Ù]›Ù\Ò[‘Ü›İ\
+™[™[ZY\ÈŠJBˆYˆ
+›ÙH\È[™[^H[™[^H	‰ˆÛØ˜[ÜÚ][Û‹‘\İ[˜ÙUÊ[™[^K‘ÛØ˜[ÜÚ][ÛŠO‹™ŠH[™[^K•ZÙQ[XYÙJØÛÛX›Ôİ\OLÏÍŒJNÂˆBˆš]˜]H›ÚYİ\ÙÙJ
+HÈYˆ
+ÙÙÙU[Y\Œ
+\™]\›ÈÙÙÙU[Y\LŒÈØ]XÚĞÛÛÛİÛSX]‹“X^
+Ø]XÚĞÛÛÛİÛ‹Œ™ŠNÈB‚ˆš]˜]H›ÚY[š[X]J›Ø]›ÛÛ[İš[™Ë›ÛÛ[›š[™ÊBˆÂˆ›Ø][[œÚ]O[[İš[™É‰’\ÓÛ‘›ÛÜŠ
+OÌYŒÂˆİØ[Ô\ÙJÏY
+Š[›š[™ÏÌMYŠNÂˆ›Ø]İšYOSX]‹”Ú[ŠİØ[Ô\ÙJJŒMYŠš[[œÚ]NÂˆÛYYË”›İ][Û[™]È™XİÜŒÊX]‹“\œ
+ÛYYË”›İ][Û‹–İšYK
+ŒLŠK
+NÂˆÜšYÚYË”›İ][Û[™]È™XİÜŒÊX]‹“\œ
+ÜšYÚYË”›İ][Û‹–\İšYK
+ŒLŠK
+NÂˆ›Ø]\›TİÚ[™ÏK\İšYJŒÂˆÛY\›K”›İ][Û[™]È™XİÜŒÊX]‹“\œ
+ÛY\›K”›İ][Û‹–\›TİÚ[™Ë
+ŒLJK
+NÂˆYˆ
+WØ]XÚÚ[™ÊHÜšYÚ\›K”›İ][Û[™]È™XİÜŒÊX]‹“\œ
+ÜšYÚ\›K”›İ][Û‹–X\›TİÚ[™Ë
+ŒLJK
+NÂˆ›Ø]›ØR\ÓÛ‘›ÛÜŠ
+OÓX]‹XœÊX]‹”Ú[ŠİØ[Ô\ÙJŒŠJJŒŒÍYŠš[[œÚ]NŒÂˆİš\İX[”ÜÚ][Û[™]È™XİÜŒÊ›Ø‹
+NÂˆİÜœÛË”›İ][Û[™]È™XİÜŒÊX]‹”Ú[ŠİØ[Ô\ÙJJŒŒYŠš[[œÚ]JNÂˆYˆ
+Ø]XÚÚ[™ÊBˆÂˆØ]XÚÕ[YJÏYÂˆ›Ø]ÚYÛWØÛÛX›Ôİ\OLËLYŒYÂˆ›Ø]İÚ[™ÏSX]‹”Ú[ŠX]‹Û[\
+Ø]XÚÕ[YKÌŒ™‹JJ“X]‹”JJœÚYÛÂˆÜšYÚ\›K”›İ][Û[™]È™XİÜŒÊLKYŠœİÚ[™Ë
+NÂˆİÜœÛË”›İ][Û[™]È™XİÜŒÊLŒŒ™ŠœİÚ[™ÊNÂˆİÙX\Û‹•š\ÚX›OWØ]XÚÕ[YOŒŒYÂˆBˆ[ÙHİÙX\Û‹•š\ÚX›OY˜[ÙNÂˆB‚ˆš]˜]H›ÚYZ[Ú\˜Xİ\Š
+BˆÂˆ˜\ˆÚÚ[SX]
+™]ÈÛÛÜŠN‹ŒÍ™‹ŒYŠKŠNÂˆ˜\ˆ˜XÚÙ]SX]
+™]ÈÛÛÜŠŒ‹ŒŒ™‹ŒYŠKÍ™ŠNÂˆ˜\ˆÛİSX]
+™]ÈÛÛÜŠŒMY‹ŒÍ‹ŒÎYŠK™ŠNÂˆ˜\ˆ[ÏSX]
+™]ÈÛÛÜŠŒÍY‹ŒMY‹ŒL™ŠK™ŠNÂˆ˜\ˆX]\SX]
+™]ÈÛÛÜŠŒŒ‹ŒL™‹ŒÍYŠKŠNÂˆ˜\ˆY][SX]
+™]ÈÛÛÜŠŒ‹ŒÎ‹ÙŠKŒÍY‹Œ™ŠNÂˆ˜\ˆÛİÏSX]
+™]ÈÛÛÜŠŒLÙ‹Í™‹L™ŠKŒ™‹ŒMŠNÈÛİË‘[Z\ÜÚ[Û‘[˜X›Y]YNÈÛİË‘[Z\ÜÚ[Û[™]ÈÛÛÜŠŒÙ‹MY‹ŠNÂˆ˜\ˆZ\SX]
+™]ÈÛÛÜŠŒY‹ŒMY‹ŒŠKL™ŠNÂˆ˜\ˆÚÚ[“YÚSX]
+™]ÈÛÛÜŠÙ‹Y‹ŒÌÙŠKÍ™ŠNÂˆ˜\ˆÚÚ[”ÚYOSX]
+™]ÈÛÛÜŠ‹ŒŒÙ‹ŒMÙŠKŠNÂˆ˜\ˆš[OSX]
+™]ÈÛÛÜŠŒÍY‹ŒMY‹ŒLÙŠKÌ™ŠNÂˆ˜\ˆ^YUÚ]OSX]
+™]ÈÛÛÜŠ‹Î‹ÙŠKŒÌ™ŠNÂˆ˜\ˆ\š\ÏSX]
+™]ÈÛÛÜŠŒŒ™‹Ù‹ŠKŒŠNÂˆ˜\ˆ\[SX]
+™]ÈÛÛÜŠŒN‹ŒŒ™‹ŒŠKŒ™ŠNÂ‚ˆËÈZ[Ü™Y^Y\™Yİ]š]ÈÙ\\˜]H›Ú[È]HÚ[İY]H[š[X]H[œİXYÙˆÜ]X\Ú[™È\ÈÛ™HYXÙK‚ˆİÜœÛÏ[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊKŒL™‹
+HNÈİš\İX[YÚ[
+İÜœÛÊNÂˆ\
+İÜœÛË™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒÌ‹ZYÚL‹˜YX[ÙYÛY[ÏLš[™ÜÏLLˆK™XİÜŒË–™\›Ë˜XÚÙ]
+NÂˆ\
+İÜœÛË™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLM‹˜YX[ÙYÛY[ÏLš[™ÜÏLLK™]È™XİÜŒÊŒ™‹LŒYŠKÛİ
+NÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹‹ŒÍYŠHK™]È™XİÜŒÊLŒÙŠKY][
+NÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊ‹ŒL‹ŒÍŠHK™]È™XİÜŒÊLŒÎ‹
+KX]\ŠNÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒL‹ŒL™‹ŒŠHK™]È™XİÜŒÊLŒÎ‹LŒNYŠKY][
+NÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒÌY‹ŒÌÙ‹ŒNYŠHK™]È™XİÜŒÊŒÍ‹LŒ™‹ŒŠKX]\ŠNÈËÈÛÛ\XİšY[XÚÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒÍY‹ŒY‹ŒÙŠHK™]È™XİÜŒÊŒÍ‹LŒ™‹ŒMÙŠKY][
+NÂˆËÈ˜XİXØ[šY[]ÛÜ›ˆ]Z[ÈY™XYX›HX]\šX[œ™XZÜÈ[™H[Ü™HZ[Ü™YÚ[İY]K‚ˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒL™‹Ì‹ŒÍYŠHK™]È™XİÜŒÊLŒL™‹ŒY‹LŒÍÙŠKš[K™]È™XİÜŒÊLŒŠJNÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒL™‹Ì‹ŒÍYŠHK™]È™XİÜŒÊŒL™‹ŒY‹LŒÍÙŠKš[K™]È™XİÜŒÊŒŠJNÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒN‹™‹Œ™ŠHK™]È™XİÜŒÊŒ™‹LŒÌNYŠKY][
+NÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒŒ™‹ŒLÙ‹ŒYŠHK™]È™XİÜŒÊLŒN‹LŒŒ™‹LŒ™ŠKX]\ŠNÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹ŒY‹ŒÍYŠHK™]È™XİÜŒÊLŒÎY‹LŒNYŠKY][
+NÂˆ\
+İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹ŒY‹ŒYŠHK™]È™XİÜŒÊLŒÎY‹LŒŒMYŠKÛİÊNÂˆ\
+İÜœÛË™]ÈÜ\ÓY\ÚÈ[›™\”˜Y]\ÏLŒ™‹İ]\”˜Y]\ÏLŒÌ™‹š[™ÜÏLLš[™ÔÙYÛY[ÏLK™]È™XİÜŒÊ‹
+KÛİ™]È™XİÜŒÊX]‹”KÌ‹
+JNÂ‚ˆ˜\ˆ\Ï[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊÍÙ‹
+HNÈİš\İX[YÚ[
+\ÊNÂˆ\
+\Ë™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊ™‹Œ‹ŒÙŠHK™XİÜŒË–™\›Ë[ÊNÂˆÛYYÏPZ[[XŠ”Y\›˜R^œ]ZY\™H‹\Ë™]È™XİÜŒÊLŒMY‹LŒ‹
+KŒL™‹Î‹[ËX]\ŠNÂˆÜšYÚYÏPZ[[XŠ”Y\›˜Q\™XÚH‹\Ë™]È™XİÜŒÊŒMY‹LŒ‹
+KŒL™‹Î‹[ËX]\ŠNÂˆÛY\›OPZ[\›J™]È™XİÜŒÊLŒÍ‹KÙ‹
+K˜XÚÙ]ÚÚ[‹X]\‹Y][
+NÂˆÜšYÚ\›OPZ[\›J™]È™XİÜŒÊŒÍ‹KÙ‹
+K˜XÚÙ]ÚÚ[‹X]\‹Y][
+NÂ‚ˆ˜\ˆXY[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊKÎ‹
+HNÈİš\İX[YÚ[
+XY
+NÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒÍY‹ZYÚLM‹˜YX[ÙYÛY[ÏLš[™ÜÏLNK™XİÜŒË–™\›ËÚÚ[‹™]È™XİÜŒÊŒL™‹
+JNÂˆ\
+XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒLY‹ZYÚLŒŒ™‹˜YX[ÙYÛY[ÏLŒ‹š[™ÜÏLLK™]È™XİÜŒÊLŒÌ‹ŒYŠKÚÚ[”ÚYJNÂˆËÈZ\ˆØ\[™İÙ\œš[™ÙHœ˜[YHH˜XÙNÈ˜XÙH[™\Ë^Y\Ë›ÜÙH[™X\œÈXZÙH]™XYX›H]Ø[YH\İ[˜ÙK‚ˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒÍÙ‹ZYÚLŒY‹˜YX[ÙYÛY[ÏLÌš[™ÜÏLMK™]È™XİÜŒÊŒN‹ŒÍYŠKZ\ŠNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒY‹ZYÚLŒL™‹˜YX[ÙYÛY[ÏLš[™ÜÏLLˆK™]È™XİÜŒÊŒLY‹LŒMMYŠKZ\‹™]È™XİÜŒÊLŒL‹
+JNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒY‹ZYÚLŒY‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊŒY‹LŒNM™ŠKZ\‹™]È™XİÜŒÊŒNŠJNÂˆ›ÜŠ[ÚYOKLNÜÚYOLNÜÚYJÏLŠBˆÂˆ›Ø]\ÚYJŒŒÙÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLŒL™‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊŒN‹LŒŒŠKÚÚ[”ÚYK™]È™XİÜŒÊÚYJŒŒLŠJNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒÍ‹ZYÚLŒY‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊŒN‹LŒŒŠK^YUÚ]JNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒNY‹ZYÚLŒÌ™‹˜YX[ÙYÛY[ÏLM‹š[™ÜÏNK™]È™XİÜŒÊLŒ™‹LŒÙŠK\š\ÊNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒL‹ZYÚLŒŒY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊLŒ™‹LŒMÙŠK\[
+NÂˆ\
+XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒY‹ZYÚLŒMY‹˜YX[ÙYÛY[ÏLMš[™ÜÏNK™]È™XİÜŒÊŒÎ‹LŒŒŠKZ\‹™]È™XİÜŒÊ\ÚYJŒŒNŠJNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒÙ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLM‹š[™ÜÏLLK™]È™XİÜŒÊÚYJŒŒŒÌY‹LŒY‹
+KÚÚ[ŠNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊÚYJŒŒY‹LŒY‹LŒŠKÚÚ[“YÚ
+NÂˆBˆ\
+XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒÍ‹ZYÚLŒM‹˜YX[ÙYÛY[ÏLM‹š[™ÜÏNK™]È™XİÜŒÊLŒMY‹LŒŒ™ŠKÚÚ[“YÚ™]È™XİÜŒÊX]‹”KÌ‹
+JNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒÙ‹ZYÚLŒÍ‹˜YX[ÙYÛY[ÏLMš[™ÜÏNK™]È™XİÜŒÊLŒY‹LŒŠKÚÚ[”ÚYJNÂˆ\
+XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒL™‹ZYÚLŒLMY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏMˆK™]È™XİÜŒÊLŒLY‹LŒŒYŠKÚÚ[”ÚYK™]È™XİÜŒÊX]‹”KÌ‹
+JNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊLŒŒÍY‹
+KÚÚ[ŠNÂˆ\
+XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊŒŒÍY‹
+KÚÚ[ŠNÂˆ\
+XY™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊL‹ŒMY‹ŒYŠHK™]È™XİÜŒÊŒŒ‹Œ™ŠKX]\ŠNÂˆ\
+XY™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒ‹ŒY‹ŒYŠHK™]È™XİÜŒÊŒ‹ŒYŠKÛİÊNÂˆ\
+XY™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊ™‹ŒÍY‹ŒÍYŠHK™]È™XİÜŒÊŒMY‹LŒŒŠKš[K™]È™XİÜŒÊŒ™ŠJNÂˆ˜\ˆÚX][™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒLY‹M™‹ŒYŠHKÜÚ][Û[™]È™XİÜŒÊLŒÌ‹LY‹ŒŒ™ŠK›İ][Û[™]È™XİÜŒÊLŒÌ™ŠKX]\šX[İ™\œšYO[Y][NÂˆİš\İX[YÚ[
+ÚX]
+NÂˆB‚ˆš]˜]H›ÙLÑZ[[XŠİš[™È˜[YK›ÙLÑ\™[™XİÜŒÈÜÚ][Û‹›Ø]˜Y]\Ë›Ø][™İX]\šX[˜XœšXËX]\šX[›Ûİ
+BˆÂˆ˜\ˆ›Ú[[™]È›ÙLÑÈ˜[YO[˜[YKÜÚ][Û\ÜÚ][ÛˆNÈ\™[YÚ[
+›Ú[
+NÂˆ\
+›Ú[™]ÈØ\İ[SY\ÚÈ˜Y]\Ï\˜Y]\ËZYÚ[[™İ˜YX[ÙYÛY[ÏLŒš[™ÜÏLLK™]È™XİÜŒÊ[[™İ
+Œ™‹
+K˜XœšXÊNÂˆ\
+›Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒ™‹ŒM‹ŒÎŠHK™]È™XİÜŒÊ[[™İLŒ‹LŒMYŠK›Ûİ
+NÂˆ\
+›Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒÙ‹ŒÍY‹ŠHK™]È™XİÜŒÊ[[™İLŒLL™‹LŒMYŠKX]
+™]ÈÛÛÜŠŒÍY‹Œ‹ŒYŠKYŠJNÂˆ™]\›ˆ›Ú[ÂˆBˆš]˜]H›ÙLÑZ[\›J™XİÜŒÈÜÚ][Û‹X]\šX[˜XÚÙ]X]\šX[ÚÚ[‹X]\šX[X]\‹X]\šX[Y][
+BˆÂˆ˜\ˆ›Ú[[™]È›ÙLÑÈÜÚ][Û\ÜÚ][ÛˆNÈİš\İX[YÚ[
+›Ú[
+NÂˆ\
+›Ú[™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒNY‹ZYÚLŒÌY‹˜YX[ÙYÛY[ÏLŒš[™ÜÏLLˆK™XİÜŒË–™\›Ë˜XÚÙ]
+NÂˆ\
+›Ú[™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒL™‹ZYÚLŒÙ‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊLŒÌ™‹
+K˜XÚÙ]™]È™XİÜŒÊÜÚ][Û‹–ÌŒL™‹LŒL™ŠJNÂˆ\
+›Ú[™]ÈÜ\ÓY\ÚÈ[›™\”˜Y]\ÏLŒLY‹İ]\”˜Y]\ÏLŒM‹š[™ÜÏNš[™ÔÙYÛY[ÏLNK™]È™XİÜŒÊLMY‹
+KY][™]È™XİÜŒÊX]‹”KÌ‹
+JNÂˆ\
+›Ú[™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒLMY‹ZYÚLŒNY‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊLY‹
+KÚÚ[ŠNÂˆ\
+›Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒNY‹ŒM™‹ŒNŠHK™]È™XİÜŒÊL‹LŒMYŠKX]\ŠNÂˆYˆ
+ÜÚ][Û‹–Œ
+BˆÂˆİÙX\Û[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊLÌÙ‹LŒ™ŠHNÈ›Ú[YÚ[
+İÙX\ÛŠNÂˆ˜\ˆ›YOSX]
+™]ÈÛÛÜŠŒM™‹™‹MŠKŒ™‹ŒNŠNÈ›YK‘[Z\ÜÚ[Û‘[˜X›Y]YNÈ›YK‘[Z\ÜÚ[Û[™]ÈÛÛÜŠŒÙ‹M™‹ŠNÂˆİÙX\Û‹YÚ[
+™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹Ì™‹ŒYŠHKÜÚ][Û[™]È™XİÜŒÊL™‹LŒŠKX]\šX[İ™\œšYOX›YHJNÂˆİÙX\Û‹YÚ[
+™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒ™‹Œ‹ŒYŠHKÜÚ][Û[™]È™XİÜŒÊLŒY‹LŒ™ŠKX]\šX[İ™\œšYO[Y][JNÂˆİÙX\Û‹•š\ÚX›OY˜[ÙNÂˆBˆ™]\›ˆ›Ú[ÂˆBˆš]˜]Hİ]XÈ›ÚY\
+›ÙLÑ\™[Y\ÚY\Ú™XİÜŒÈÜÚ][Û‹X]\šX[X]\šX[™XİÜŒÏÈ›İ][Û[[
+BˆÂˆ˜\ˆ\[™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[Y\ÚÜÚ][Û\ÜÚ][Û‹X]\šX[İ™\œšYO[X]\šX[NÂˆYŠ›İ][Û‹’\Õ˜[YJ\\”›İ][Û\›İ][Û‹•˜[YNÈ\™[YÚ[
+\
+NÂˆBˆš]˜]Hİ]XÈİ[™\™X]\šX[ÑX]
+ÛÛÜˆÛÛÜ‹›Ø]›İYÚ™\ÜË›Ø]Y][XÏLŒ™ŠOO›™]Ê
+^Ğ[™YĞÛÛÜXÛÛÜ‹›İYÚ™\ÜÏ\›İYÚ™\ÜËY][XÏ[Y][XËÛX\˜ÛØ][˜X›Y]YKÛX\˜ÛØ]LŒLŸNÂŸB
