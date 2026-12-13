@@ -767,10 +767,17 @@ internal sealed class AdventureGameControl : UserControl
                 data.DefeatedBosses.Add(defeated.Key);
                 data.CompletedMissions.Add("main-" + data.World);
                 data.Inventory.Add(reward.Item);
-                if (data.World == 6)
+                if (data.World is 5 or 6)
                 {
-                    data.DragonBonded = true;
-                    data.Inventory.Add("Armadura de escamas dracónicas");
+                    string alphaKey = CreatureKey(data.World,4);
+                    if(!data.SeenCreatures.Contains(alphaKey)) data.SeenCreatures.Add(alphaKey);
+                    if(!data.TamedCreatures.Contains(alphaKey)) data.TamedCreatures.Add(alphaKey);
+                    data.ActiveCreatureKey=alphaKey;
+                    if(data.World==6)
+                    {
+                        data.DragonBonded=true;
+                        data.Inventory.Add("Armadura de escamas dracónicas");
+                    }
                 }
                 GainExperience(experience);
             }
@@ -780,8 +787,8 @@ internal sealed class AdventureGameControl : UserControl
                 if (!string.IsNullOrEmpty(reward.Item)) data.Inventory.Add(reward.Item);
                 GainExperience(experience);
             }
-            SetNotice(defeated.Boss && data.World == 6
-                ? $"Varkuun deja de luchar y te acepta como aliado. ¡Vínculo dracónico formado! +{credits} créditos, {experience} XP y núcleo legendario."
+            SetNotice(defeated.Boss && data.World is 5 or 6
+                ? $"El Alfa acepta el vínculo y se une a tu equipo. +{credits} créditos, {experience} XP y núcleo legendario."
                 : defeated.Boss
                     ? $"¡Jefe derrotado! +{credits} créditos, {experience} XP y núcleo legendario. El portal quedó abierto."
                     : $"¡Victoria! +{credits} créditos y {experience} XP · {reward.Item}");
