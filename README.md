@@ -107,246 +107,232 @@ internal sealed class Explorer
 
 **UbicaciÃ³n:** [ProyectoSemestreNEXUS/Program.cs, clase Explorer, lÃ­neas 16â€“34](ProyectoSemestreNEXUS/Program.cs)
 
-```cshars]ıçËh‘éì¶»§q«^v[Y\‹Ø]XÚÕ[YKİØ[Ô\ÙNÂˆš]˜]H[ØÛÛX›Ôİ\Âˆš]˜]H›ÛÛØ]XÚÚ[™ÎÂˆš]˜]H[ÚX[HLÂ‚ˆX›XÈİ™\œšYH›ÚYÔ™XYJ
-BˆÂˆ›ÛÜ”Û˜\[™İHŒÙÂˆYÚ[
-™]ÈÛÛ\Ú[Û”Ú\LÑÈÚ\HH™]ÈØ\İ[TÚ\LÑÈ˜Y]\ÏLŒÎ‹ZYÚLK™ˆKÜÚ][Û[™]È™XİÜŒÊLY‹
-HJNÂˆİš\İX[H™]È›ÙLÑÈ˜[YOHÚ\˜Xİ\•š\İX[ˆNÈYÚ[
-İš\İX[
-NÂˆZ[Ú\˜Xİ\Š
-NÂˆØØ[Y\˜T]›İH™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊKL™‹
-HNÈYÚ[
-ØØ[Y\˜T]›İ
-NÂˆ˜\ˆÜš[™ÈH™]ÈÜš[™Ğ\›LÑÈÜš[™Ó[™İMKŒ‹ÛÛ\Ú[Û“X\ÚÏLKX\™Ú[LŒ™ˆNÈØØ[Y\˜T]›İYÚ[
-Üš[™ÊNÂˆÜš[™ËYÚ[
-™]ÈØ[Y\˜LÑÈİ\œ™[]YK›İMÌÜÚ][Û[™]È™XİÜŒÊKŒ™‹Y‹
-HJNÂˆB‚ˆX›XÈİ™\œšYH›ÚYÕ[š[™Y[œ]
-[œ]]™[[œ]
-BˆÂˆYˆ
-[œ]\È[œ]]™[[İ\ÙS[İ[Ûˆ[İ[Ûˆ	‰ˆ[œ]“[İ\ÙS[ÙOOR[œ]“[İ\ÙS[ÙQ[[KØ\\™Y
-BˆÈŞX]ËO[[İ[Û‹”™[]]™K–
-ŒŒÙÈÜ]ÚSX]‹Û[\
-Ü]Ú[[İ[Û‹”™[]]™K–JŒŒ™‹LMY‹ŒNŠNÈØØ[Y\˜T]›İ”›İ][Û[™]È™XİÜŒÊÜ]ÚŞX]Ë
-NÈBˆYˆ
-[œ]\È[œ]]™[Ù^HÙ^H	‰ˆÙ^K”™\ÜÙY	‰ˆÙ^K’Ù^XÛÙOORÙ^K‘\ØØ\JBˆ[œ]“[İ\ÙS[ÙOR[œ]“[İ\ÙS[ÙOOR[œ]“[İ\ÙS[ÙQ[[KØ\\™YÒ[œ]“[İ\ÙS[ÙQ[[K•š\ÚX›N’[œ]“[İ\ÙS[ÙQ[[KØ\\™YÂˆYˆ
-[œ]\È[œ]]™[[İ\ÙP]Ûˆ]Ûˆ	‰ˆ]Û‹”™\ÜÙY
-BˆÂˆYˆ
-[œ]“[İ\ÙS[ÙOOR[œ]“[İ\ÙS[ÙQ[[K•š\ÚX›JH[œ]“[İ\ÙS[ÙOR[œ]“[İ\ÙS[ÙQ[[KØ\\™YÂˆYˆ
-]Û‹]Û’[™^OS[İ\ÙP]Û‹“Y
-Hİ\]XÚÊ
-NÂˆYˆ
-]Û‹]Û’[™^OS[İ\ÙP]Û‹”šYÚ
-Hİ\ÙÙJ
-NÂˆBˆB‚ˆX›XÈİ™\œšYH›ÚYÔ\ÚXÜÔ›ØÙ\ÜÊİX›H[JBˆÂˆ›Ø]J›Ø]
-Y[NÂˆØ]XÚĞÛÛÛİÛSX]‹“X^
-Ø]XÚĞÛÛÛİÛ‹Y
-NÈÙÙÙU[Y\SX]‹“X^
-ÙÙÙU[Y\‹Y
-NÈØÛÛX›Õ[Y\SX]‹“X^
-ØÛÛX›Õ[Y\‹Y
-NÂˆYˆ
-ØÛÛX›Õ[Y\L
-HØÛÛX›Ôİ\LÂˆ™XİÜŒˆ[œ]U™XİÜŒ‹–™\›ÎÂˆYˆ
-[œ]’\ÒÙ^T™\ÜÙY
-Ù^KJJH[œ]–OLNÈYˆ
-[œ]’\ÒÙ^T™\ÜÙY
-Ù^K‘
-JH[œ]–
-ÏLNÂˆYˆ
-[œ]’\ÒÙ^T™\ÜÙY
-Ù^K•ÊJH[œ]–KOLNÈYˆ
-[œ]’\ÒÙ^T™\ÜÙY
-Ù^K”ÊJH[œ]–JÏLNÂˆ[œ]Z[œ]“›Ü›X[^™Y
+```csharp
+internal sealed class Explorer
+{
+    public string Name { get; }
+    public int Energy { get; private set; } = 100;
+    public List<string> Inventory { get; } = ["BotiquÃ­n"];
 
-NÂˆ™XİÜŒÈ›ÜØ\™[™]ÊSX]‹”Ú[ŠŞX]ÊKSX]‹ÛÜÊŞX]ÊJKšYÚ[™]ÊX]‹ÛÜÊŞX]ÊKSX]‹”Ú[ŠŞX]ÊJNÂˆ™XİÜŒÈ\™Xİ[ÛJšYÚ
-š[œ]–
-Ù›ÜØ\™
-‹Z[œ]–JK“›Ü›X[^™Y
+    public Explorer(string name)
+    {
+        Name = string.IsNullOrWhiteSpace(name) ? "Explorador" : name.Trim();
+    }
 
-NÂˆ›Ø]ÜYYR[œ]’\ÒÙ^T™\ÜÙY
-Ù^K”ÚY
-OÔ[”ÜYY•Ø[ÔÜYYÂˆ™XİÜŒÈ™[ØÚ]OU™[ØÚ]K\™Ù]Y\™Xİ[ÛŠœÜYY
-Š\ÓÛ‘›ÛÜŠ
-OÌYŒÌ™ŠNÂˆ™[ØÚ]K–SX]‹“[İ™UİØ\™
-™[ØÚ]K–\™Ù]–XØÙ[\˜][ÛŠ™
-NÈ™[ØÚ]K–SX]‹“[İ™UİØ\™
-™[ØÚ]K–‹\™Ù]–‹XØÙ[\˜][ÛŠ™
-NÂˆYˆ
-ÙÙÙU[Y\Œ
-HÈ™XİÜŒÈÙÙOY\™Xİ[Û‹“[™İÜ]X\™Y
+    public bool Explore()
+    {
+        if (Energy < 20)
+            return false;
 
-OŒŒYÙ\™Xİ[Û™›ÜØ\™È™[ØÚ]K–YÙÙK–
-ŒL‹YÈ™[ØÚ]K–YÙÙK–ŠŒL‹YÈBˆYˆ
-\ÓÛ‘›ÛÜŠ
-JH™[ØÚ]K–OR[œ]’\ÒÙ^T™\ÜÙY
-Ù^K”ÜXÙJOÍËŒ™‹LŒ™È[ÙH™[ØÚ]K–KOQÜ˜]š]J™Âˆ™[ØÚ]O]™[ØÚ]NÈ[İ™P[™ÛYJ
-NÂˆ›ÛÛ[İš[™ÏY\™Xİ[Û‹“[™İÜ]X\™Y
+        Energy -= 20;
+        Inventory.Add("Fragmento NEXUS");
+        return true;
+    }
+}
+```
 
-OŒŒYÂˆYˆ
-[İš[™È	‰ˆÙÙÙU[Y\L
-HÈ›Ø][™ÛOSX]‹][ŒŠ\™Xİ[Û‹–\™Xİ[Û‹–ŠNÈİš\İX[”›İ][Û[™]È™XİÜŒÊX]‹“\œ[™ÛJİš\İX[”›İ][Û‹–K[™ÛK
-ŒLYŠK
-NÈBˆ[š[X]J[İš[™Ë[œ]’\ÒÙ^T™\ÜÙY
-Ù^K”ÚY
-JNÂˆB‚ˆX›XÈ›ÚY™XÙZ]™R]
-[[XYÙJBˆÂˆÚX[SX]‹“X^
-ÚX[Y[XYÙJNÂˆYˆ
-ÚX[OL
-HÈÚX[LLÈÛØ˜[ÜÚ][Û[™]È™XİÜŒÊŒY‹
-NÈ™[ØÚ]OU™XİÜŒË–™\›ÎÈBˆB‚ˆš]˜]H›ÚYİ\]XÚÊ
-BˆÂˆYˆ
-Ø]XÚĞÛÛÛİÛŒ
-H™]\›ÂˆØÛÛX›Ôİ\WØÛÛX›Õ[Y\ŒÊØÛÛX›Ôİ\	LÊJÌNŒNÈØÛÛX›Õ[Y\L™ÈØ]XÚĞÛÛÛİÛL™ÈØ]XÚÚ[™Ï]YNÈØ]XÚÕ[YOLÂˆÙ]™YJ
-KÜ™X]U[Y\ŠŒŒ
-K•[Y[İ]
-ÏJ
-OO—Ø]XÚÚ[™ÏY˜[ÙNÂˆÙ]™YJ
-KÜ™X]U[Y\ŠŒLŠK•[Y[İ]
-ÏQX[[XYÙNÂˆBˆš]˜]H›ÚYX[[XYÙJ
-BˆÂˆ›Ü™XXÚ
-˜\ˆ›ÙH[ˆÙ]™YJ
-K‘Ù]›Ù\Ò[‘Ü›İ\
-™[™[ZY\ÈŠJBˆYˆ
-›ÙH\È[™[^H[™[^H	‰ˆÛØ˜[ÜÚ][Û‹‘\İ[˜ÙUÊ[™[^K‘ÛØ˜[ÜÚ][ÛŠO‹™ŠH[™[^K•ZÙQ[XYÙJØÛÛX›Ôİ\OLÏÍŒJNÂˆBˆš]˜]H›ÚYİ\ÙÙJ
-HÈYˆ
-ÙÙÙU[Y\Œ
-\™]\›ÈÙÙÙU[Y\LŒÈØ]XÚĞÛÛÛİÛSX]‹“X^
-Ø]XÚĞÛÛÛİÛ‹Œ™ŠNÈB‚ˆš]˜]H›ÚY[š[X]J›Ø]›ÛÛ[İš[™Ë›ÛÛ[›š[™ÊBˆÂˆ›Ø][[œÚ]O[[İš[™É‰’\ÓÛ‘›ÛÜŠ
-OÌYŒÂˆİØ[Ô\ÙJÏY
-Š[›š[™ÏÌMYŠNÂˆ›Ø]İšYOSX]‹”Ú[ŠİØ[Ô\ÙJJŒMYŠš[[œÚ]NÂˆÛYYË”›İ][Û[™]È™XİÜŒÊX]‹“\œ
-ÛYYË”›İ][Û‹–İšYK
-ŒLŠK
-NÂˆÜšYÚYË”›İ][Û[™]È™XİÜŒÊX]‹“\œ
-ÜšYÚYË”›İ][Û‹–\İšYK
-ŒLŠK
-NÂˆ›Ø]\›TİÚ[™ÏK\İšYJŒÂˆÛY\›K”›İ][Û[™]È™XİÜŒÊX]‹“\œ
-ÛY\›K”›İ][Û‹–\›TİÚ[™Ë
-ŒLJK
-NÂˆYˆ
-WØ]XÚÚ[™ÊHÜšYÚ\›K”›İ][Û[™]È™XİÜŒÊX]‹“\œ
-ÜšYÚ\›K”›İ][Û‹–X\›TİÚ[™Ë
-ŒLJK
-NÂˆ›Ø]›ØR\ÓÛ‘›ÛÜŠ
-OÓX]‹XœÊX]‹”Ú[ŠİØ[Ô\ÙJŒŠJJŒŒÍYŠš[[œÚ]NŒÂˆİš\İX[”ÜÚ][Û[™]È™XİÜŒÊ›Ø‹
-NÂˆİÜœÛË”›İ][Û[™]È™XİÜŒÊX]‹”Ú[ŠİØ[Ô\ÙJJŒŒYŠš[[œÚ]JNÂˆYˆ
-Ø]XÚÚ[™ÊBˆÂˆØ]XÚÕ[YJÏYÂˆ›Ø]ÚYÛWØÛÛX›Ôİ\OLËLYŒYÂˆ›Ø]İÚ[™ÏSX]‹”Ú[ŠX]‹Û[\
-Ø]XÚÕ[YKÌŒ™‹JJ“X]‹”JJœÚYÛÂˆÜšYÚ\›K”›İ][Û[™]È™XİÜŒÊLKYŠœİÚ[™Ë
-NÂˆİÜœÛË”›İ][Û[™]È™XİÜŒÊLŒŒ™ŠœİÚ[™ÊNÂˆİÙX\Û‹•š\ÚX›OWØ]XÚÕ[YOŒŒYÂˆBˆ[ÙHİÙX\Û‹•š\ÚX›OY˜[ÙNÂˆB‚ˆš]˜]H›ÚYZ[Ú\˜Xİ\Š
-BˆÂˆ˜\ˆÚÚ[SX]
-™]ÈÛÛÜŠN‹ŒÍ™‹ŒYŠKŠNÂˆ˜\ˆ˜XÚÙ]SX]
-™]ÈÛÛÜŠŒ‹ŒŒ™‹ŒYŠKÍ™ŠNÂˆ˜\ˆÛİSX]
-™]ÈÛÛÜŠŒMY‹ŒÍ‹ŒÎYŠK™ŠNÂˆ˜\ˆ[ÏSX]
-™]ÈÛÛÜŠŒÍY‹ŒMY‹ŒL™ŠK™ŠNÂˆ˜\ˆX]\SX]
-™]ÈÛÛÜŠŒŒ‹ŒL™‹ŒÍYŠKŠNÂˆ˜\ˆY][SX]
-™]ÈÛÛÜŠŒ‹ŒÎ‹ÙŠKŒÍY‹Œ™ŠNÂˆ˜\ˆÛİÏSX]
-™]ÈÛÛÜŠŒLÙ‹Í™‹L™ŠKŒ™‹ŒMŠNÈÛİË‘[Z\ÜÚ[Û‘[˜X›Y]YNÈÛİË‘[Z\ÜÚ[Û[™]ÈÛÛÜŠŒÙ‹MY‹ŠNÂˆ˜\ˆZ\SX]
-™]ÈÛÛÜŠŒY‹ŒMY‹ŒŠKL™ŠNÂˆ˜\ˆÚÚ[“YÚSX]
-™]ÈÛÛÜŠÙ‹Y‹ŒÌÙŠKÍ™ŠNÂˆ˜\ˆÚÚ[”ÚYOSX]
-™]ÈÛÛÜŠ‹ŒŒÙ‹ŒMÙŠKŠNÂˆ˜\ˆš[OSX]
-™]ÈÛÛÜŠŒÍY‹ŒMY‹ŒLÙŠKÌ™ŠNÂˆ˜\ˆ^YUÚ]OSX]
-™]ÈÛÛÜŠ‹Î‹ÙŠKŒÌ™ŠNÂˆ˜\ˆ\š\ÏSX]
-™]ÈÛÛÜŠŒŒ™‹Ù‹ŠKŒŠNÂˆ˜\ˆ\[SX]
-™]ÈÛÛÜŠŒN‹ŒŒ™‹ŒŠKŒ™ŠNÂ‚ˆËÈZ[Ü™Y^Y\™Yİ]š]ÈÙ\\˜]H›Ú[È]HÚ[İY]H[š[X]H[œİXYÙˆÜ]X\Ú[™È\ÈÛ™HYXÙK‚ˆİÜœÛÏ[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊKŒL™‹
-HNÈİš\İX[YÚ[
-İÜœÛÊNÂˆ\
-İÜœÛË™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒÌ‹ZYÚL‹˜YX[ÙYÛY[ÏLš[™ÜÏLLˆK™XİÜŒË–™\›Ë˜XÚÙ]
-NÂˆ\
-İÜœÛË™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLM‹˜YX[ÙYÛY[ÏLš[™ÜÏLLK™]È™XİÜŒÊŒ™‹LŒYŠKÛİ
-NÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹‹ŒÍYŠHK™]È™XİÜŒÊLŒÙŠKY][
-NÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊ‹ŒL‹ŒÍŠHK™]È™XİÜŒÊLŒÎ‹
-KX]\ŠNÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒL‹ŒL™‹ŒŠHK™]È™XİÜŒÊLŒÎ‹LŒNYŠKY][
-NÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒÌY‹ŒÌÙ‹ŒNYŠHK™]È™XİÜŒÊŒÍ‹LŒ™‹ŒŠKX]\ŠNÈËÈÛÛ\XİšY[XÚÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒÍY‹ŒY‹ŒÙŠHK™]È™XİÜŒÊŒÍ‹LŒ™‹ŒMÙŠKY][
-NÂˆËÈ˜XİXØ[šY[]ÛÜ›ˆ]Z[ÈY™XYX›HX]\šX[œ™XZÜÈ[™H[Ü™HZ[Ü™YÚ[İY]K‚ˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒL™‹Ì‹ŒÍYŠHK™]È™XİÜŒÊLŒL™‹ŒY‹LŒÍÙŠKš[K™]È™XİÜŒÊLŒŠJNÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒL™‹Ì‹ŒÍYŠHK™]È™XİÜŒÊŒL™‹ŒY‹LŒÍÙŠKš[K™]È™XİÜŒÊŒŠJNÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒN‹™‹Œ™ŠHK™]È™XİÜŒÊŒ™‹LŒÌNYŠKY][
-NÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒŒ™‹ŒLÙ‹ŒYŠHK™]È™XİÜŒÊLŒN‹LŒŒ™‹LŒ™ŠKX]\ŠNÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹ŒY‹ŒÍYŠHK™]È™XİÜŒÊLŒÎY‹LŒNYŠKY][
-NÂˆ\
-İÜœÛË™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹ŒY‹ŒYŠHK™]È™XİÜŒÊLŒÎY‹LŒŒMYŠKÛİÊNÂˆ\
-İÜœÛË™]ÈÜ\ÓY\ÚÈ[›™\”˜Y]\ÏLŒ™‹İ]\”˜Y]\ÏLŒÌ™‹š[™ÜÏLLš[™ÔÙYÛY[ÏLK™]È™XİÜŒÊ‹
-KÛİ™]È™XİÜŒÊX]‹”KÌ‹
-JNÂ‚ˆ˜\ˆ\Ï[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊÍÙ‹
-HNÈİš\İX[YÚ[
-\ÊNÂˆ\
-\Ë™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊ™‹Œ‹ŒÙŠHK™XİÜŒË–™\›Ë[ÊNÂˆÛYYÏPZ[[XŠ”Y\›˜R^œ]ZY\™H‹\Ë™]È™XİÜŒÊLŒMY‹LŒ‹
-KŒL™‹Î‹[ËX]\ŠNÂˆÜšYÚYÏPZ[[XŠ”Y\›˜Q\™XÚH‹\Ë™]È™XİÜŒÊŒMY‹LŒ‹
-KŒL™‹Î‹[ËX]\ŠNÂˆÛY\›OPZ[\›J™]È™XİÜŒÊLŒÍ‹KÙ‹
-K˜XÚÙ]ÚÚ[‹X]\‹Y][
-NÂˆÜšYÚ\›OPZ[\›J™]È™XİÜŒÊŒÍ‹KÙ‹
-K˜XÚÙ]ÚÚ[‹X]\‹Y][
-NÂ‚ˆ˜\ˆXY[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊKÎ‹
-HNÈİš\İX[YÚ[
-XY
-NÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒÍY‹ZYÚLM‹˜YX[ÙYÛY[ÏLš[™ÜÏLNK™XİÜŒË–™\›ËÚÚ[‹™]È™XİÜŒÊŒL™‹
-JNÂˆ\
-XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒLY‹ZYÚLŒŒ™‹˜YX[ÙYÛY[ÏLŒ‹š[™ÜÏLLK™]È™XİÜŒÊLŒÌ‹ŒYŠKÚÚ[”ÚYJNÂˆËÈZ\ˆØ\[™İÙ\œš[™ÙHœ˜[YHH˜XÙNÈ˜XÙH[™\Ë^Y\Ë›ÜÙH[™X\œÈXZÙH]™XYX›H]Ø[YH\İ[˜ÙK‚ˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒÍÙ‹ZYÚLŒY‹˜YX[ÙYÛY[ÏLÌš[™ÜÏLMK™]È™XİÜŒÊŒN‹ŒÍYŠKZ\ŠNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒY‹ZYÚLŒL™‹˜YX[ÙYÛY[ÏLš[™ÜÏLLˆK™]È™XİÜŒÊŒLY‹LŒMMYŠKZ\‹™]È™XİÜŒÊLŒL‹
-JNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒY‹ZYÚLŒY‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊŒY‹LŒNM™ŠKZ\‹™]È™XİÜŒÊŒNŠJNÂˆ›ÜŠ[ÚYOKLNÜÚYOLNÜÚYJÏLŠBˆÂˆ›Ø]\ÚYJŒŒÙÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLŒL™‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊŒN‹LŒŒŠKÚÚ[”ÚYK™]È™XİÜŒÊÚYJŒŒLŠJNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒÍ‹ZYÚLŒY‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊŒN‹LŒŒŠK^YUÚ]JNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒNY‹ZYÚLŒÌ™‹˜YX[ÙYÛY[ÏLM‹š[™ÜÏNK™]È™XİÜŒÊLŒ™‹LŒÙŠK\š\ÊNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒL‹ZYÚLŒŒY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊLŒ™‹LŒMÙŠK\[
-NÂˆ\
-XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒY‹ZYÚLŒMY‹˜YX[ÙYÛY[ÏLMš[™ÜÏNK™]È™XİÜŒÊŒÎ‹LŒŒŠKZ\‹™]È™XİÜŒÊ\ÚYJŒŒNŠJNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒÙ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLM‹š[™ÜÏLLK™]È™XİÜŒÊÚYJŒŒŒÌY‹LŒY‹
-KÚÚ[ŠNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒŒ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊÚYJŒŒY‹LŒY‹LŒŠKÚÚ[“YÚ
-NÂˆBˆ\
-XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒÍ‹ZYÚLŒM‹˜YX[ÙYÛY[ÏLM‹š[™ÜÏNK™]È™XİÜŒÊLŒMY‹LŒŒ™ŠKÚÚ[“YÚ™]È™XİÜŒÊX]‹”KÌ‹
-JNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒÙ‹ZYÚLŒÍ‹˜YX[ÙYÛY[ÏLMš[™ÜÏNK™]È™XİÜŒÊLŒY‹LŒŠKÚÚ[”ÚYJNÂˆ\
-XY™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒL™‹ZYÚLŒLMY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏMˆK™]È™XİÜŒÊLŒLY‹LŒŒYŠKÚÚ[”ÚYK™]È™XİÜŒÊX]‹”KÌ‹
-JNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊLŒŒÍY‹
-KÚÚ[ŠNÂˆ\
-XY™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒ‹ZYÚLŒÍY‹˜YX[ÙYÛY[ÏLL‹š[™ÜÏNK™]È™XİÜŒÊŒŒÍY‹
-KÚÚ[ŠNÂˆ\
-XY™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊL‹ŒMY‹ŒYŠHK™]È™XİÜŒÊŒŒ‹Œ™ŠKX]\ŠNÂˆ\
-XY™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒ‹ŒY‹ŒYŠHK™]È™XİÜŒÊŒ‹ŒYŠKÛİÊNÂˆ\
-XY™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊ™‹ŒÍY‹ŒÍYŠHK™]È™XİÜŒÊŒMY‹LŒŒŠKš[K™]È™XİÜŒÊŒ™ŠJNÂˆ˜\ˆÚX][™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒLY‹M™‹ŒYŠHKÜÚ][Û[™]È™XİÜŒÊLŒÌ‹LY‹ŒŒ™ŠK›İ][Û[™]È™XİÜŒÊLŒÌ™ŠKX]\šX[İ™\œšYO[Y][NÂˆİš\İX[YÚ[
-ÚX]
-NÂˆB‚ˆš]˜]H›ÙLÑZ[[XŠİš[™È˜[YK›ÙLÑ\™[™XİÜŒÈÜÚ][Û‹›Ø]˜Y]\Ë›Ø][™İX]\šX[˜XœšXËX]\šX[›Ûİ
-BˆÂˆ˜\ˆ›Ú[[™]È›ÙLÑÈ˜[YO[˜[YKÜÚ][Û\ÜÚ][ÛˆNÈ\™[YÚ[
-›Ú[
-NÂˆ\
-›Ú[™]ÈØ\İ[SY\ÚÈ˜Y]\Ï\˜Y]\ËZYÚ[[™İ˜YX[ÙYÛY[ÏLŒš[™ÜÏLLK™]È™XİÜŒÊ[[™İ
-Œ™‹
-K˜XœšXÊNÂˆ\
-›Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒ™‹ŒM‹ŒÎŠHK™]È™XİÜŒÊ[[™İLŒ‹LŒMYŠK›Ûİ
-NÂˆ\
-›Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒÙ‹ŒÍY‹ŠHK™]È™XİÜŒÊ[[™İLŒLL™‹LŒMYŠKX]
-™]ÈÛÛÜŠŒÍY‹Œ‹ŒYŠKYŠJNÂˆ™]\›ˆ›Ú[ÂˆBˆš]˜]H›ÙLÑZ[\›J™XİÜŒÈÜÚ][Û‹X]\šX[˜XÚÙ]X]\šX[ÚÚ[‹X]\šX[X]\‹X]\šX[Y][
-BˆÂˆ˜\ˆ›Ú[[™]È›ÙLÑÈÜÚ][Û\ÜÚ][ÛˆNÈİš\İX[YÚ[
-›Ú[
-NÂˆ\
-›Ú[™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒNY‹ZYÚLŒÌY‹˜YX[ÙYÛY[ÏLŒš[™ÜÏLLˆK™XİÜŒË–™\›Ë˜XÚÙ]
-NÂˆ\
-›Ú[™]ÈØ\İ[SY\ÚÈ˜Y]\ÏLŒL™‹ZYÚLŒÙ‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊLŒÌ™‹
-K˜XÚÙ]™]È™XİÜŒÊÜÚ][Û‹–ÌŒL™‹LŒL™ŠJNÂˆ\
-›Ú[™]ÈÜ\ÓY\ÚÈ[›™\”˜Y]\ÏLŒLY‹İ]\”˜Y]\ÏLŒM‹š[™ÜÏNš[™ÔÙYÛY[ÏLNK™]È™XİÜŒÊLMY‹
-KY][™]È™XİÜŒÊX]‹”KÌ‹
-JNÂˆ\
-›Ú[™]ÈÜ\™SY\ÚÈ˜Y]\ÏLŒLMY‹ZYÚLŒNY‹˜YX[ÙYÛY[ÏLNš[™ÜÏLLK™]È™XİÜŒÊLY‹
-KÚÚ[ŠNÂˆ\
-›Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒNY‹ŒM™‹ŒNŠHK™]È™XİÜŒÊL‹LŒMYŠKX]\ŠNÂˆYˆ
-ÜÚ][Û‹–Œ
-BˆÂˆİÙX\Û[™]È›ÙLÑÈÜÚ][Û[™]È™XİÜŒÊLÌÙ‹LŒ™ŠHNÈ›Ú[YÚ[
-İÙX\ÛŠNÂˆ˜\ˆ›YOSX]
-™]ÈÛÛÜŠŒM™‹™‹MŠKŒ™‹ŒNŠNÈ›YK‘[Z\ÜÚ[Û‘[˜X›Y]YNÈ›YK‘[Z\ÜÚ[Û[™]ÈÛÛÜŠŒÙ‹M™‹ŠNÂˆİÙX\Û‹YÚ[
-™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒY‹Ì™‹ŒYŠHKÜÚ][Û[™]È™XİÜŒÊL™‹LŒŠKX]\šX[İ™\œšYOX›YHJNÂˆİÙX\Û‹YÚ[
-™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[™]È›ŞY\ÚÈÚ^™O[™]È™XİÜŒÊŒ™‹Œ‹ŒYŠHKÜÚ][Û[™]È™XİÜŒÊLŒY‹LŒ™ŠKX]\šX[İ™\œšYO[Y][JNÂˆİÙX\Û‹•š\ÚX›OY˜[ÙNÂˆBˆ™]\›ˆ›Ú[ÂˆBˆš]˜]Hİ]XÈ›ÚY\
-›ÙLÑ\™[Y\ÚY\Ú™XİÜŒÈÜÚ][Û‹X]\šX[X]\šX[™XİÜŒÏÈ›İ][Û[[
-BˆÂˆ˜\ˆ\[™]ÈY\Ú[œİ[˜ÙLÑÈY\Ú[Y\ÚÜÚ][Û\ÜÚ][Û‹X]\šX[İ™\œšYO[X]\šX[NÂˆYŠ›İ][Û‹’\Õ˜[YJ\\”›İ][Û\›İ][Û‹•˜[YNÈ\™[YÚ[
-\
-NÂˆBˆš]˜]Hİ]XÈİ[™\™X]\šX[ÑX]
-ÛÛÜˆÛÛÜ‹›Ø]›İYÚ™\ÜË›Ø]Y][XÏLŒ™ŠOO›™]Ê
-^Ğ[™YĞÛÛÜXÛÛÜ‹›İYÚ™\ÜÏ\›İYÚ™\ÜËY][XÏ[Y][XËÛX\˜ÛØ][˜X›Y]YKÛX\˜ÛØ]LŒLŸNÂŸB
+**QuÃ© hace:** la clase `Explorer` encapsula nombre, energÃ­a e inventario. Su constructor valida el nombre y el mÃ©todo `Explore` cambia el estado del objeto.
+
+**Por quÃ© importa:** el estado y las acciones del explorador quedan agrupados en un objeto del dominio del juego. En el NEXUS original tambiÃ©n hay herencia entre `Personaje` y `Humano`, visible en `Program.cs`.
+
+## 4. Windows Forms: formulario y eventos de teclado y botÃ³n
+
+**UbicaciÃ³n:** [ProyectoSemestreNEXUS/Program.cs, clase ExpeditionForm, lÃ­neas 65â€“99](ProyectoSemestreNEXUS/Program.cs)
+
+```csharp
+var exploreButton = new Button { Text = "Explorar", Dock = DockStyle.Top };
+exploreButton.Click += (_, _) =>
+{
+    if (explorer.Explore())
+        status.Text = $"EnergÃ­a: {explorer.Energy} | Hallazgo: Fragmento NEXUS";
+    else
+        status.Text = "EnergÃ­a insuficiente para explorar.";
+};
+```
+
+**QuÃ© hace:** el formulario crea un botÃ³n y enlaza el evento `Click` con la acciÃ³n de explorar. Actualiza la etiqueta segÃºn el resultado del mÃ©todo del explorador.
+
+**Por quÃ© importa:** demuestra cÃ³mo Windows Forms conecta un control visual con la lÃ³gica del juego mediante un evento. El fragmento pertenece al proyecto complementario.
+
+## 5. IntegraciÃ³n de C# con SQL Server
+
+**UbicaciÃ³n:** [ProyectoSemestreNEXUS/Program.cs, ExpeditionRepository.SaveAsync(), lÃ­neas 38â€“62](ProyectoSemestreNEXUS/Program.cs)
+
+```csharp
+public async Task SaveAsync(Explorer explorer, CancellationToken cancellationToken = default)
+{
+    await using var connection = new SqlConnection(connectionString);
+    await connection.OpenAsync(cancellationToken);
+
+    const string sql = """
+        INSERT INTO dbo.ExpeditionSave (ExplorerName, Energy, Inventory)
+        VALUES (@name, @energy, @inventory);
+        """;
+
+    await using var command = new SqlCommand(sql, connection);
+    command.Parameters.Add("@name", SqlDbType.NVarChar, 80).Value = explorer.Name;
+    command.Parameters.Add("@energy", SqlDbType.Int).Value = explorer.Energy;
+    command.Parameters.Add("@inventory", SqlDbType.NVarChar, 1000).Value =
+        string.Join(", ", explorer.Inventory);
+    await command.ExecuteNonQueryAsync(cancellationToken);
+}
+```
+
+**QuÃ© hace:** abre una conexiÃ³n SQL Server, prepara un `INSERT` parametrizado y guarda nombre, energÃ­a e inventario del explorador.
+
+**Por quÃ© importa:** la partida puede almacenarse en una base de datos y los parÃ¡metros reducen errores al pasar valores a SQL. El proyecto incluye `schema.sql` con la tabla destino y requiere una cadena vÃ¡lida en la variable de entorno `NEXUS_SQL_CONNECTION`.
+
+## Mejora pendiente / informaciÃ³n faltante
+
+El proyecto original del semestre no estaba disponible, por lo que creÃ© un proyecto complementario ejecutable con los ejemplos de colecciÃ³n, POO, Windows Forms y SQL Server. Para sustituirlo por el proyecto autÃ©ntico del curso, se necesitarÃ¡ su carpeta o enlace. El informe distingue ese material nuevo del cÃ³digo existente en NEXUS.
+
+---
+
+## MISIÃ“N 02 â€” Database Assessment
+
+### Alcance y mÃ©todo
+
+Se revisaron el esquema y el cÃ³digo del repositorio: [esquema SQL](WindowsForms/database/002-schema.sql), [NexusPersistence.cs](WindowsForms/NexusPersistence.cs), [NexusForm.cs](WindowsForms/NexusForm.cs) y el proyecto complementario [ProyectoSemestreNEXUS](ProyectoSemestreNEXUS/README.md). La matriz refleja operaciones implementadas en el cÃ³digo. No se ejecutÃ³ una sesiÃ³n contra SQL Server en este entorno; por eso no se afirma que la conexiÃ³n o las consultas hayan sido probadas en una instancia activa.
+
+### Tablas y CRUD en NEXUS
+
+| Tabla | Create | Read | Update | Delete |
+| --- | --- | --- | --- | --- |
+| ExplorerProfile (exploradores) | SÃ­: se crea al guardar si el nombre no existe | SÃ­: bÃºsqueda por nombre y uniÃ³n al listar partidas | Pendiente: el perfil existente no actualiza gÃ©nero, edad, condiciÃ³n fÃ­sica ni personaje | N/A en la interfaz actual; no hay borrado de perfiles |
+| Reality (realidades) | SÃ­: catÃ¡logo insertado/asegurado por cÃ³digo | SÃ­: se consulta al guardar y listar partidas | N/A: catÃ¡logo de referencia | N/A: catÃ¡logo de referencia |
+| MissionDefinition (misiones) | SÃ­: se asegura al guardar | SÃ­: bÃºsqueda por nombre | N/A: definiciones fijas en el juego | N/A: definiciones fijas en el juego |
+| MissionObjective (objetivos definidos) | SÃ­: se insertan los objetivos que falten | SÃ­: se consulta para registrar progreso | N/A: catÃ¡logo de objetivos | N/A: catÃ¡logo de objetivos |
+| Expedition (partidas SQL) | SÃ­: se crea si no existe el nombre para ese explorador | SÃ­: listado y carga del snapshot | SÃ­: SaveAsync actualiza la partida existente | SÃ­: DeleteAsync elimina la partida |
+| ItemDefinition (catÃ¡logo de objetos) | SÃ­: se crea el objeto si falta | SÃ­: bÃºsqueda por nombre y tipo al guardar | N/A: catÃ¡logo sin editor en la aplicaciÃ³n | N/A: se conserva como referencia |
+| InventoryItem (inventario relacional) | SÃ­: se insertan los objetos al guardar | Parcial: la partida se restaura desde SnapshotJson; no se consulta directamente esta tabla para cargar el inventario | SÃ­, por reemplazo: se borran y se insertan otra vez las filas del inventario en la misma transacciÃ³n | SÃ­: reemplazo al guardar y borrado en cascada al eliminar la partida |
+| ExpeditionMission (misiÃ³n de una partida) | SÃ­: se crea si falta | SÃ­: se consulta para asociar el progreso | SÃ­: se actualiza estado y experiencia | SÃ­: borrado en cascada desde Expedition |
+| ObjectiveProgress (progreso por objetivo) | SÃ­: se insertan filas al guardar | SÃ­: se cuentan objetivos completados para el listado | SÃ­, por reemplazo: se vuelven a insertar los valores actuales al guardar | SÃ­: reemplazo al guardar y borrado en cascada |
+| GameEvent (eventos de partida) | SÃ­: se insertan eventos al guardar | Parcial: los eventos se restauran desde SnapshotJson; no hay lectura directa de esta tabla | SÃ­, por reemplazo: se eliminan y se vuelven a insertar en la transacciÃ³n | SÃ­: reemplazo al guardar y borrado en cascada |
+
+El esquema declara diez tablas. Las tablas de catÃ¡logo (Reality, MissionDefinition, MissionObjective e ItemDefinition) no tienen ediciÃ³n o eliminaciÃ³n desde el juego; esas operaciones no son necesarias para el flujo actual. Las partidas y sus datos dependientes sÃ­ tienen ciclo de vida. SaveAsync reemplaza filas hijas dentro de una transacciÃ³n y confirma todo junto; si ocurre un error, revierte los cambios.
+
+### Matriz del proyecto semestral complementario
+
+El proyecto de ejemplo tiene una sola tabla:
+
+| Tabla | Create | Read | Update | Delete |
+| --- | --- | --- | --- | --- |
+| ExpeditionSave | SÃ­: schema.sql crea la tabla; SaveAsync inserta una fila | Pendiente: no hay consulta ni pantalla para listar/cargar partidas | Pendiente: cada guardado inserta una fila nueva, no actualiza una existente | Pendiente: no hay operaciÃ³n de borrado |
+
+El esquema debe ejecutarse manualmente en la base NEXUS y la aplicaciÃ³n necesita la variable NEXUS_SQL_CONNECTION. El proyecto es complementario y no reemplaza al proyecto original del semeâ€¦5697 tokens truncatedâ€¦82f,0.95f,1f)); _status.AddThemeFontSizeOverride("font_size", 16); stack.AddChild(_status);
+        _story = new Label(); _story.AutowrapMode = TextServer.AutowrapMode.WordSmart; _story.CustomMinimumSize = new Vector2(540,48); _story.AddThemeColorOverride("font_color", new Color(0.88f,0.9f,0.94f)); _story.AddThemeFontSizeOverride("font_size", 14); stack.AddChild(_story);
+        SetDimension(0);
+        Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (input is not InputEventKey key || !key.Pressed || key.Echo) return;
+        if (key.Keycode >= Key.Key1 && key.Keycode <= Key.Key6)
+            SetDimension((int)key.Keycode - (int)Key.Key1);
+        else if (key.Keycode == Key.Escape)
+            Input.MouseMode = Input.MouseMode == Input.MouseModeEnum.Captured ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        else if (key.Keycode == Key.E && _player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
+        {
+            _chapterComplete = true;
+            RefreshHud();
+        }
+    }
+
+    public void Notify(string message)
+    {
+        _chapterComplete = true;
+        _story.Text = message;
+        RefreshHud();
+    }
+
+    private void SetDimension(int index)
+    {
+        _dimension = Mathf.Clamp(index, 0, Dimensions.Length - 1);
+        _chapterComplete = false;
+        var d = Dimensions[_dimension];
+        _environment.BackgroundColor = d.Sky;
+        _groundMaterial.AlbedoColor = d.Ground;
+        _sun.LightColor = d.Light;
+        foreach (Node child in _landmarks.GetChildren()) child.QueueFree();
+        BuildLandmark(d);
+        _player.GlobalPosition = new Vector3(0, 0.1f, 4);
+        _player.Velocity = Vector3.Zero;
+        _enemy.ResetForDimension(new Vector3(0, 0.1f, -5), d.Accent);
+        RefreshHud();
+    }
+
+    private void RefreshHud()
+    {
+        var d = Dimensions[_dimension];
+        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     â™¥ 100    {d.Chapter}\nWASD mover Â· Shift correr Â· Espacio saltar Â· RatÃ³n mirar Â· clic atacar Â· clic der. esquivar Â· E interactuar Â· 1â€“6 dimensiones";
+        _story.Text = _chapterComplete ? $"CAPÃTULO COMPLETADO Â· {d.Story}" : d.Story;
+    }
+
+    private void BuildEnvironment()
+    {
+        _environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.3f,0.49f,0.6f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.66f,0.76f,0.84f), AmbientLightEnergy = 0.65f, TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.2f, SsaoEnabled = true, SsrEnabled = false };
+        AddChild(new WorldEnvironment { Environment = _environment });
+        _sun = new DirectionalLight3D { RotationDegrees = new Vector3(-48,-32,0), LightColor = new Color(1f,0.82f,0.62f), LightEnergy = 1.25f, ShadowEnabled = true, DirectionalShadowMaxDistance = 70 };
+        AddChild(_sun);
+        var ground = new StaticBody3D { Name = "Ground" }; AddChild(ground);
+        var mesh = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(110,110), SubdivideWidth = 80, SubdivideDepth = 80 } };
+        _groundMaterial = new StandardMaterial3D { AlbedoColor = new Color(0.16f,0.23f,0.15f), Roughness = 0.94f };
+        mesh.MaterialOverride = _groundMaterial; ground.AddChild(mesh);
+        ground.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(110,0.4f,110) }, Position = new Vector3(0,-0.2f,0) });
+    }
+
+    private void BuildLandmark(Dimension d)
+    {
+        var accent = new StandardMaterial3D { AlbedoColor = d.Accent, Metallic = 0.18f, Roughness = 0.3f, EmissionEnabled = true, Emission = d.Accent * 0.28f };
+        var rock = new StandardMaterial3D { AlbedoColor = new Color(d.Ground.R*1.45f,d.Ground.G*1.45f,d.Ground.B*1.45f), Roughness = 0.9f };
+        // Each world gets a distinct silhouette around a shared playable clearing.
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = Mathf.Tau * i / 12f;
+            var pos = new Vector3(Mathf.Cos(angle)*14, 0, Mathf.Sin(angle)*14);
+            if (_dimension == 0 || _dimension == 3) AddTree(pos, i, d.Accent);
+            else if (_dimension == 1 || _dimension == 2) AddCrystal(pos, accent, i);
+            else AddTechSpire(pos, accent, i);
+        }
+        for (int i=0;i<7;i++)
+        {
+            float angle = Mathf.Tau * i / 7f;
+            var boulder = new MeshInstance3D { Mesh = new SphereMesh { Radius = 1, Height = 1.7f, RadialSegments = 24, Rings = 12 }, Position = new Vector3(Mathf.Cos(angle)*7,0.6f,Mathf.Sin(angle)*7), Scale = new Vector3(1.35f,0.8f,1.1f), MaterialOverride = rock };
+            _landmarks.AddChild(boulder);
+        }
+        AddPortal(new Vector3(0,0,-13), accent);
+        var title = new Label3D { Text = d.Landmark, Position = new Vector3(0,4.8f,-11), FontSize = 38, PixelSize = 0.008f, Modulate = d.Accent, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled };
+        _landmarks.AddChild(title);
+    }
+
+    private void AddTree(Vector3 pos, int seed, Color accent)
+    {
+        var tree = new Node3D { Position = pos, Rotation = new Vector3(0, seed*0.71f, 0), Scale = new Vector3(0.82f+(seed%4)*0.13f, 0.82f+(seed%3)*0.18f, 0.82f+(seed%4)*0.13f) };
+        _landmarks.AddChild(tree);
+        var bark = new StandardMaterial3D { AlbedoColor = new Color(0.24f,0.15f,0.09f), Roughness = 0.95f };
+        tree.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius=0.16f,BottomRadius=0.28f,Height=2.8f }, Position=new Vector3(0,1.4f,0), MaterialOverride=bark });
+        var leaves = new StandardMaterial3D { AlbedoColor = _dimension == 3 ? new Color(0.42f,0.48f,0.21f) : new Color(0.12f,0.32f,0.18f), Roughness=0.88f };
+        tree.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius=1.35f,Height=2.4f,RadialSegments=28,Rings=16 }, Position=new Vector3(0,3f,0), Scale=new Vector3(1,1.24f,1), MaterialOverride=leaves });
+        tree.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius=0.72f,Height=1.3f,RadialSegments=24,Rings=14 }, Position=new Vector3(0.72f,2.55f,0.18f), MaterialOverride=leaves });
+    }
+    private void AddCrystal(Vector3 pos, Material material, int seed)
+    {
+        var crystal = new MeshInstance3D { Mesh = new PrismMesh { Size = new Vector3(1.1f+(seed%3)*0.3f,2.8f+(seed%4)*0.5f,1.0f) }, Position=pos+new Vector3(0,1.3f,0), Rotation=new Vector3(0,seed*0.8f,0), MaterialOverride=material };
+        _landmarks.AddChild(crystal);
+    }
+    private void AddTechSpire(Vector3 pos, Material material, int seed)
+    {
+        var node = new Node3D { Position=pos, Rotation=new Vector3(0,seed*0.45f,0) }; _landmarks.AddChild(node);
+        node.AddChild(new MeshInstance3D { Mesh=new BoxMesh { Size=new Vector3(0.9f,4.2f+(seed%3),0.9f) }, Position=new Vector3(0,2f,0), MaterialOverride=new StandardMaterial3D { AlbedoColor=new Color(0.12f,0.17f,0.24f),Metallic=0.7f,Roughness=0.24f } });
+        node.AddChild(new MeshInstance3D { Mesh=new BoxMesh { Size=new Vector3(1.5f,0.14f,1.5f) }, Position=new Vector3(0,3.8f,0), MaterialOverride=material });
+    }
+    private void AddPortal(Vector3 pos, Material material)
+    {
+        var portal = new Node3D { Position=pos }; _landmarks.AddChild(portal);
+        var archMesh = new TorusMesh { InnerRadius=1.05f,OuterRadius=1.25f,Rings=16,RingSegments=36 };
+        portal.AddChild(new MeshInstance3D { Mesh=archMesh, Position=new Vector3(0,2.35f,0), Rotation=new Vector3(Mathf.Pi/2,0,0), Scale=new Vector3(1,1.8f,0.5f), MaterialOverride=material });
+        var accentColor = ((StandardMaterial3D)material).AlbedoColor;
+        portal.AddChild(new MeshInstance3D { Mesh=new PlaneMesh { Size=new Vector2(2.1f,3.8f) }, Position=new Vector3(0,2.1f,0.12f), Rotation=new Vector3(Mathf.Pi/2,0,0), MaterialOverride=new StandardMaterial3D { AlbedoColor=new Color(0.1f,0.4f,0.7f,0.42f),Transparency=BaseMaterial3D.TransparencyEnum.Alpha,EmissionEnabled=true,Emission=accentColor } });
+    }
+}
