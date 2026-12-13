@@ -31,6 +31,8 @@ internal sealed class Nexus3DWorldControl : Control
     private float visualVelocityX, visualVelocityY;
     private float walkPhase;
     private float previousFrameTime;
+    private float cameraYaw;
+    private bool cameraYawReady;
     private bool visualPositionReady;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -152,6 +154,29 @@ internal sealed class Nexus3DWorldControl : Control
     {
         int world = owner.SceneWorld;
         float t = (float)clock.Elapsed.TotalSeconds;
+        float deltaTime = previousFrameTime <= 0f ? 0f : Math.Clamp(t - previousFrameTime, 0f, .05f);
+        previousFrameTime = t;
+        int px = owner.SceneX, py = owner.SceneY;
+        if (!visualPositionReady) { visualX = px; visualY = py; visualPositionReady = true; }
+        else
+        {
+            AdvanceSpring(ref visualX, ref visualVelocityX, px, deltaTime);
+            AdvanceSpring(ref visualY, ref visualVelocityY, py, deltaTime);
+        }
+        float heroOffsetX = visualX - px, heroOffsetZ = visualY - py;
+        float movementSpeed = MathF.Sqrt(visualVelocityX * visualVelocityX + visualVelocityY * visualVelocityY);
+        walkPhase += movementSpeed * 7f * deltaTime;
+
+        float targetCameraYaw = owner.SceneInBattle ? 0f : 180f - owner.SceneFacingAngle;
+        if (!cameraYawReady) { cameraYaw = targetCameraYaw; cameraYawReady = true; }
+        else
+        {
+            float yawDifference = (targetCameraYaw - cameraYaw) % 360f;
+            if (yawDifference > 180f) yawDifference -= 360f;
+            if (yawDifference < -180f) yawDifference += 360f;
+            cameraYaw += yawDifference * (1f - MathF.Exp(-7f * deltaTime));
+        }
+
         float daylight = .32f + .68f * (.5f + .5f * MathF.Sin(t * .03f + world * .55f - MathF.PI / 2f));
         int weatherPhase = ((int)(t / 85f) + world - 1) % 4;
         float skyR = (world switch { 1 => .31f, 2 => .23f, 3 => .45f, 5 => .49f, 6 => .31f, _ => .13f }) * daylight;
@@ -166,22 +191,10 @@ internal sealed class Nexus3DWorldControl : Control
         glFrustum(-aspect * .48, aspect * .48, -.48, .48, .55, 110.0);
         glMatrixMode(ModelView); glLoadIdentity();
         // Elevated adventure camera: keeps the hero readable and reveals the route ahead.
-        glRotatef(49f, 1f, 0f, 0f); glTranslatef(0f, -3.65f, -8.2f);
+        glRotatef(cameraYaw, 0f, 1f, 0f);
+        glRotatef(38f, 1f, 0f, 0f); glTranslatef(0f, -3.05f, -6.9f);
 
-        int px = owner.SceneX, py = owner.SceneY;
-        float deltaTime = previousFrameTime <= 0f ? 0f : Math.Clamp(t - previousFrameTime, 0f, .05f);
-        previousFrameTime = t;
-        if (!visualPositionReady) { visualX = px; visualY = py; visualPositionReady = true; }
-        else
-        {
-            AdvanceSpring(ref visualX, ref visualVelocityX, px, deltaTime);
-            AdvanceSpring(ref visualY, ref visualVelocityY, py, deltaTime);
-        }
-        float heroOffsetX = visualX - px, heroOffsetZ = visualY - py;
-        float movementSpeed = MathF.Sqrt(visualVelocityX * visualVelocityX + visualVelocityY * visualVelocityY);
-        walkPhase += movementSpeed * 7f * deltaTime;
-
-        if (owner.SceneInBattle) DrawBattleArena(world, t, 0f, 0f);
+        if (owner.SceneInBattle) DrawBattleArena(world, t, owner.SceneBattleX + 2f, owner.SceneBattleZ - .6f);
         else DrawOpenWorld(world, px, py, heroOffsetX, heroOffsetZ, walkPhase, movementSpeed, t);
     }
 
@@ -229,7 +242,7 @@ internal sealed class Nexus3DWorldControl : Control
                 {
                     if (world == 5) DrawDinosaur(x, z, .86f, false, t);
                     else if (world == 6) DrawDragon(x, z, .72f, false, t);
-                    else DrawCharacter(x, z, .92f, (mapX * 31 + mapY * 17) & 1, false, t, true, 0f);
+                    else DrawCharacter(x, z, 1.04f, (mapX * 31 + mapY * 17) & 1, false, t, true, 0f);
                 }
                 if (tile == 'B' && !owner.SceneBossCleared())
                 {
@@ -244,7 +257,7 @@ internal sealed class Nexus3DWorldControl : Control
                 glPopMatrix();
             }
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, px, py), 0f);
-        DrawCharacter(heroX, heroZ, 1f, owner.SceneCharacter, true, t, movementSpeed > .08f, owner.SceneFacingAngle, walkPhase);
+        DrawCharacter(heroX, heroZ, 1.16f, owner.SceneCharacter, true, t, movementSpeed > .08f, owner.SceneFacingAngle, walkPhase);
         if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t);
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
         glPopMatrix();
@@ -319,8 +332,9 @@ internal sealed class Nexus3DWorldControl : Control
                 if (Math.Abs(x) == 11 && Math.Abs(z) > 2 && z % 3 == 0) DrawTree(x, z, owner.SceneNoise(x, z));
                 glPopMatrix();
             }
-        glPushMatrix(); glTranslatef(0f, GroundHeight(world, -2, 0), 0f);
-        DrawCharacter(-2.0f + heroX, 0.6f + heroZ, 1f, owner.SceneCharacter, true, t, true, 90f);
+        float heroXPosition = -2.0f + heroX, heroZPosition = 0.6f + heroZ;
+        glPushMatrix(); glTranslatef(0f, GroundHeight(world, heroXPosition, heroZPosition), 0f);
+        DrawCharacter(heroXPosition, heroZPosition, 1.16f, owner.SceneCharacter, true, t, true, owner.SceneFacingAngle);
         glPopMatrix();
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, 2, -1), 0f);
         if (world == 5) DrawDinosaur(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t);
