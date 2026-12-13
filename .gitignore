@@ -403,3 +403,9 @@ FodyWeavers.xsd
 # Build output for .NET
 [Bb]in/
 [Oo]bj/
+
+# Godot .NET generated editor/build files
+GodotNexus/.godot/
+GodotNexus/.mono/
+GodotNexus/bin/
+GodotNexus/obj/
