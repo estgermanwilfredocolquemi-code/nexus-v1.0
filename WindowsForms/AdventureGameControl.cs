@@ -1600,11 +1600,11 @@ internal sealed class AdventureGameControl : UserControl
         int terrain = (int)(noise % 100);
         char tile = world switch
         {
-            1 => terrain < 9 ? 'T' : RiverAt(x, y) ? '~' : '.',
+            1 => terrain < 6 ? 'T' : RiverAt(x, y) ? '~' : '.',
             2 => terrain < 11 ? 'H' : terrain < 19 ? '#' : '.',
             3 => terrain < 13 ? '~' : terrain < 20 ? '#' : '.',
-            5 => terrain < 10 ? 'T' : terrain < 13 ? '#' : '.',
-            6 => terrain < 8 ? '~' : terrain < 14 ? '#' : terrain < 20 ? 'L' : terrain < 28 ? 'T' : '.',
+            5 => terrain < 7 ? 'T' : terrain < 13 ? '#' : '.',
+            6 => terrain < 8 ? '~' : terrain < 14 ? '#' : terrain < 20 ? 'L' : terrain < 24 ? 'T' : '.',
             _ => terrain < 16 ? '#' : '.'
         };
 
