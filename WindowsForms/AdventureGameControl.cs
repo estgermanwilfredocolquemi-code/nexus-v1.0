@@ -113,6 +113,17 @@ internal sealed class AdventureGameControl : UserControl
     private EnemyData enemy;
     private Panel overlay;
     private DateTime battleImpactUntil = DateTime.MinValue;
+    private DateTime attackStartedAt = DateTime.MinValue;
+    private DateTime attackEndsAt = DateTime.MinValue;
+    private DateTime comboWindowUntil = DateTime.MinValue;
+    private DateTime enemyHitUntil = DateTime.MinValue;
+    private int attackKind;
+    private int comboCount;
+    private DateTime dodgeCooldownUntil = DateTime.MinValue;
+    private DateTime dodgeStartedAt = DateTime.MinValue;
+    private DateTime dodgeEndsAt = DateTime.MinValue;
+    private DateTime dodgeInvulnerableUntil = DateTime.MinValue;
+    private float dodgeFromX, dodgeFromZ, dodgeToX, dodgeToZ;
     private readonly Random combatRng = new();
     private readonly HashSet<Keys> heldMovementKeys = [];
     private readonly HashSet<Keys> ignoredUntilReleased = [];
@@ -152,7 +163,7 @@ internal sealed class AdventureGameControl : UserControl
         header.Controls.Add(new Label { Text = "EXPLORADOR: " + data.Explorer.ToUpperInvariant(), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(195, 210, 235), TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(0, 0, 18, 0) });
         AddTool("Guardar", () => SaveCurrent()); AddTool("Inventario [I]", ShowInventory); AddTool("Equipo", ShowEquipment); AddTool("Misiones [M]", ShowMissions); AddTool("Mapa", ShowMapInfo); AddTool("Música: ON", () => { bool on = NexusSoundtrack.Toggle(); SetNotice(on ? "Música ambiental activada." : "Música ambiental silenciada."); }); AddTool("Pausa [Esc]", ShowPause); AddTool("Menú principal", () => ConfirmReturn());
         AddTool("Fauna", ShowCreatureCatalog);
-        AddBattleAction("1 · ATAQUE", 1); AddBattleAction("2 · HABILIDAD", 2); AddBattleAction("3 · DEFENDER", 3); AddBattleAction("4 · OBJETO", 4); AddBattleAction("5 · ESQUIVAR / HUIR", 5); AddBattleAction("6 · CAPTURAR", 6);
+        AddBattleAction("1 · ATAQUE", 1); AddBattleAction("2 · HABILIDAD", 2); AddBattleAction("3 · DEFENDER", 3); AddBattleAction("4 · OBJETO", 4); AddBattleAction("5 · ESQUIVA", 5); AddBattleAction("6 · CAPTURAR", 6);
         Controls.Add(canvas); Controls.Add(status); Controls.Add(battleActions); Controls.Add(hud); Controls.Add(toolbar); Controls.Add(header);
         UpdateHud(); status.Text = notice;
         ShownFocus();
@@ -258,6 +269,31 @@ internal sealed class AdventureGameControl : UserControl
     internal bool SceneEnemyStunned => enemy?.Stunned == true;
     internal float SceneEnemyHealthFraction => enemy == null ? 0 : enemy.Hp / (float)Math.Max(1, enemy.MaxHp);
     internal bool SceneAttackFlash => DateTime.UtcNow < battleImpactUntil;
+    internal bool SceneEnemyHit => DateTime.UtcNow < enemyHitUntil;
+    internal int SceneAttackKind => attackKind;
+    internal int SceneComboCount => comboCount;
+    internal float SceneDodgeProgress
+    {
+        get
+        {
+            DateTime now = DateTime.UtcNow;
+            if (dodgeStartedAt == DateTime.MinValue || now >= dodgeEndsAt) return -1f;
+            return Math.Clamp((float)(now - dodgeStartedAt).TotalMilliseconds / Math.Max(1f, (float)(dodgeEndsAt - dodgeStartedAt).TotalMilliseconds), 0f, 1f);
+        }
+    }
+    internal float SceneDodgeFromX => dodgeFromX;
+    internal float SceneDodgeFromZ => dodgeFromZ;
+    internal float SceneDodgeToX => dodgeToX;
+    internal float SceneDodgeToZ => dodgeToZ;
+    internal float SceneAttackProgress
+    {
+        get
+        {
+            DateTime now = DateTime.UtcNow;
+            if (attackStartedAt == DateTime.MinValue || now >= attackEndsAt) return -1f;
+            return Math.Clamp((float)(now - attackStartedAt).TotalMilliseconds / Math.Max(1f, (float)(attackEndsAt - attackStartedAt).TotalMilliseconds), 0f, 1f);
+        }
+    }
     internal static string[] WorldNamesForUi => WorldNames;
     internal uint SceneNoise(int x, int y) => CellNoise(data.World, x, y);
     internal char SceneTile(int x, int y)
@@ -749,15 +785,16 @@ internal sealed class AdventureGameControl : UserControl
         string[] bossNames = ["", "Coloso de raíces", "Némesis infectada", "Guardián criogénico", "Titán NEXUS", "Tyran, Alfa del Cráter", "Varkuun, Alfa del Umbral"];
         string[] enemyNames = ["", "Autómata de vigilancia", "Robot infectado", "Centinela de hielo", "Dron de la brecha", "Raptor de ceniza", "Draco de bruma alterado"];
         StopMovement(); battleHeroX = -2f; battleHeroZ = .6f;
+        comboCount = 0; comboWindowUntil = DateTime.MinValue; attackStartedAt = DateTime.MinValue; attackEndsAt = DateTime.MinValue;
+        dodgeCooldownUntil = DateTime.MinValue; dodgeInvulnerableUntil = DateTime.MinValue; dodgeStartedAt = DateTime.MinValue; dodgeEndsAt = DateTime.MinValue;
         enemy = new EnemyData { Name = !boss && !string.IsNullOrEmpty(creatureId) ? CreatureName(creatureId) : boss ? bossNames[data.World] : enemyNames[data.World], Hp = hp, MaxHp = hp, Boss = boss, Key = key, CreatureId = creatureId };
-        mode = "battle"; battleActions.Visible = true; SetNotice("¡Encuentro! El enemigo telegrafía sus ataques pesados. Usa 1–5 para decidir."); canvas.Invalidate();
+        mode = "battle"; battleActions.Visible = true; SetNotice("¡Encuentro! WASD para moverte · 1–3 para atacar/defender · 5 esquiva · 6 captura."); canvas.Invalidate();
     }
 
     private void BattleAction(int action)
     {
         if (enemy == null) return;
         bool enemyWasStunned = enemy.Stunned;
-        battleImpactUntil = DateTime.UtcNow.AddMilliseconds(450);
         guarding = false;
         if (action == 6)
         {
@@ -780,40 +817,68 @@ internal sealed class AdventureGameControl : UserControl
         }
         else if (action == 5)
         {
-            if (enemy.Charging)
+            DateTime dodgeNow = DateTime.UtcNow;
+            if (dodgeNow < dodgeCooldownUntil)
             {
-                int dodgeChance = data.CharacterId == 3 ? 92 : 84;
-                if (combatRng.Next(100) < dodgeChance)
+                SetNotice($"La esquiva se recarga en {(dodgeCooldownUntil - dodgeNow).TotalSeconds:0.0}s.");
+            }
+            else
+            {
+                int dx, dy;
+                if (heldMovementKeys.Count > 0 && TryGetHeldDirection(out int heldX, out int heldY)) { dx = heldX; dy = heldY; }
+                else
+                {
+                    float awayX = battleHeroX - 2.2f, awayZ = battleHeroZ + 1f;
+                    float awayLength = MathF.Sqrt(awayX * awayX + awayZ * awayZ);
+                    dx = awayLength < .01f ? -1 : Math.Sign(awayX);
+                    dy = awayLength < .01f ? 0 : Math.Sign(awayZ);
+                }
+                float length = MathF.Sqrt(dx * dx + dy * dy);
+                if (length < .01f) { dx = -1; length = 1f; }
+                dodgeFromX = battleHeroX; dodgeFromZ = battleHeroZ;
+                battleHeroX = Math.Clamp(battleHeroX + dx / length * 2.25f, -10f, 10f);
+                battleHeroZ = Math.Clamp(battleHeroZ + dy / length * 2.25f, -8f, 8f);
+                dodgeToX = battleHeroX; dodgeToZ = battleHeroZ;
+                lastMoveX = dx; lastMoveY = dy;
+                dodgeStartedAt = dodgeNow; dodgeEndsAt = dodgeNow.AddMilliseconds(430);
+                dodgeInvulnerableUntil = dodgeNow.AddMilliseconds(470);
+                dodgeCooldownUntil = dodgeNow.AddMilliseconds(820);
+                if (enemy.Charging)
                 {
                     enemy.Charging = false; enemy.Stunned = true;
                     data.Energy = Math.Min(100, data.Energy + 12);
-                    SetNotice($"¡Esquiva precisa! {enemy.Name} queda expuesto. +12 energía: aprovecha con 1 o 2.");
+                    SetNotice($"¡Esquiva perfecta! {enemy.Name} queda expuesto; contraataca con 1 o 2.");
                 }
-                else SetNotice("La esquiva llegó tarde: ¡el ataque pesado impactará! Prueba DEFENDER la próxima vez.");
+                else SetNotice("¡Esquiva! Reposicionamiento rápido; encadena el ataque cuando te acerques.");
             }
-            else if (enemy.Boss) SetNotice("El jefe bloquea la retirada. Usa esquiva (5) cuando cargue su ataque.");
-            else if (combatRng.Next(100) < 70) { StopMovement(); enemy = null; mode = "map"; battleActions.Visible = false; SetNotice("Te retiraste del combate. Recupera energía antes de volver."); }
-            else SetNotice("No encontraste una salida; el enemigo te corta el paso.");
-            if (enemy == null) { canvas.Invalidate(); return; }
+            canvas.Invalidate();
         }
         else if (action == 1 || action == 2)
         {
             bool special = action == 2;
             if (special && data.Energy < 35) { SetNotice("Energía insuficiente. Golpea o defiéndete para recargar (35 requeridos)."); return; }
-            if (special) data.Energy -= 35;
+            DateTime attackNow = DateTime.UtcNow;
+            attackKind = special ? 2 : 1;
+            attackStartedAt = attackNow;
+            attackEndsAt = attackNow.AddMilliseconds(special ? 610 : 440);
+            battleImpactUntil = attackNow.AddMilliseconds(special ? 520 : 390);
+            if (special) { comboCount = 0; comboWindowUntil = DateTime.MinValue; data.Energy -= 35; }
+            else { comboCount = attackNow < comboWindowUntil ? comboCount % 3 + 1 : 1; comboWindowUntil = attackNow.AddMilliseconds(1350); data.Energy = Math.Min(100, data.Energy + 18); }
             int baseDamage = AttackPower() + (special ? AttackPower() * 3 / 2 : 0);
             if (!special) data.Energy = Math.Min(100, data.Energy + 18);
             int critChance = data.CharacterId switch { 2 => 32, 3 => 30, 4 => 18, _ => 22 };
             bool critical = combatRng.Next(100) < critChance;
             int damage = baseDamage + (data.IrisAwake ? 8 : 0);
+            if (!special) damage = (int)(damage * (comboCount switch { 2 => 1.18f, 3 => 1.45f, _ => 1f }));
             if (enemy.Stunned) damage = (int)(damage * 1.35f);
+            enemyHitUntil = attackNow.AddMilliseconds(280);
             if (special && data.DragonBonded && data.World == 6) damage += 25;
             if (critical) damage = (int)(damage * 1.75f);
             enemy.Hp -= damage;
             string ability = special && data.DragonBonded && data.World == 6
                 ? "ATAQUE COORDINADO · VARKUUN"
                 : special ? data.CharacterId switch { 2 => "SOBRECARGA IÓNICA", 3 => "RUPTURA DE FASE", 4 => "CAÑÓN DE ASALTO", _ => "CORTE DIMENSIONAL" } : "ATAQUE BÁSICO";
-            SetNotice($"{(enemy.Stunned ? "GOLPE A RIVAL EXPUESTO · " : "")}{ability}{(critical ? " · ¡CRÍTICO!" : "")}: {damage} de daño · Energía {data.Energy}/100.");
+            SetNotice($"{(enemy.Stunned ? "GOLPE A RIVAL EXPUESTO · " : "")}{ability}{(!special && comboCount > 1 ? $" · COMBO {comboCount}/3" : "")}{(critical ? " · ¡CRÍTICO!" : "")}: {damage} de daño · Energía {data.Energy}/100.");
         }
         else if (action == 3)
         {
@@ -873,6 +938,10 @@ internal sealed class AdventureGameControl : UserControl
             else if (enemy.Stunned)
             {
                 // Newly staggered by a well-timed dodge or parry: the player keeps initiative.
+            }
+            else if (DateTime.UtcNow < dodgeInvulnerableUntil)
+            {
+                SetNotice("El ataque enemigo pasó de largo. Aprovecha la ventana para acercarte.");
             }
             else if (enemy.Charging)
             {
