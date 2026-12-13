@@ -185,7 +185,7 @@ internal sealed class Nexus3DWorldControl : Control
                 int mapX = px + x, mapY = py + z;
                 char tile = owner.SceneTile(mapX, mapY);
                 glPushMatrix(); glTranslatef(0f, GroundHeight(world, mapX, mapY), 0f);
-                if ((world == 1 || world == 5) && tile == '.' && owner.SceneNoise(mapX, mapY) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(mapX, mapY));
+                if ((world == 1 || world == 5) && tile == '.' && owner.SceneNoise(mapX, mapY) % 5 != 0) DrawGrassTufts(x, z, owner.SceneNoise(mapX, mapY));
                 if (tile == 'T') { if (world == 5) DrawJurassicPlant(x, z, owner.SceneNoise(mapX, mapY)); else DrawTree(x, z, owner.SceneNoise(mapX, mapY), world); }
                 else if (tile == 'H') DrawBuilding(x, z, owner.SceneNoise(mapX, mapY));
                 else if (tile == '~') DrawWater(x, z, t, owner.SceneNoise(mapX, mapY));
@@ -230,7 +230,7 @@ internal sealed class Nexus3DWorldControl : Control
             for (int x = -12; x <= 12; x++)
             {
                 glPushMatrix(); glTranslatef(0f, GroundHeight(world, x, z), 0f);
-                if ((world == 1 || world == 5) && owner.SceneNoise(x, z) % 4 != 0) DrawGrassTufts(x, z, owner.SceneNoise(x, z));
+                if ((world == 1 || world == 5) && owner.SceneNoise(x, z) % 5 != 0) DrawGrassTufts(x, z, owner.SceneNoise(x, z));
                 if (Math.Abs(x) > 7 && Math.Abs(z) > 4 && (owner.SceneNoise(x, z) % 5 == 0)) DrawBush(x, z, owner.SceneNoise(x, z));
                 if (Math.Abs(x) == 11 && Math.Abs(z) > 2 && z % 3 == 0) DrawTree(x, z, owner.SceneNoise(x, z));
                 glPopMatrix();
@@ -375,18 +375,22 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawGrassTufts(float x, float z, uint seed)
     {
+        // Crossed blades with varied height and hue create a more layered forest floor.
         float offsetX = ((seed >> 4) % 61) / 100f - .30f;
         float offsetZ = ((seed >> 11) % 61) / 100f - .30f;
-        float height = .10f + ((seed >> 19) % 8) / 100f;
+        float height = .13f + ((seed >> 19) % 11) / 100f;
         glDisable(Lighting); glBegin(Triangles);
-        for (int blade = 0; blade < 3; blade++)
+        for (int blade = 0; blade < 6; blade++)
         {
-            float bx = x + offsetX + blade * .09f - .09f;
-            float bz = z + offsetZ + (blade - 1) * .055f;
-            float tint = ((seed >> (blade * 3)) & 7) / 100f;
-            glColor3f(.24f + tint, .43f + tint, .16f + tint * .35f);
-            glVertex3f(bx - .035f, .012f, bz); glVertex3f(bx + .035f, .012f, bz);
-            glVertex3f(bx + ((blade - 1) * .025f), height, bz + .018f);
+            float angle = blade * 2.39996f + (seed % 97) * .013f;
+            float bx = x + offsetX + (float)Math.Cos(angle) * .13f;
+            float bz = z + offsetZ + (float)Math.Sin(angle) * .13f;
+            float width = .025f + ((seed >> (blade * 2)) & 3) * .004f;
+            float bladeHeight = height * (.68f + ((seed >> (blade + 9)) & 7) * .055f);
+            float tint = ((seed >> (blade * 3)) & 15) / 100f;
+            glColor3f(.13f + tint * .55f, .34f + tint, .075f + tint * .48f);
+            glVertex3f(bx - width, .012f, bz); glVertex3f(bx + width, .012f, bz);
+            glVertex3f(bx + (float)Math.Cos(angle + .35f) * .07f, bladeHeight, bz + (float)Math.Sin(angle + .35f) * .07f);
         }
         glEnd(); glEnable(Lighting);
     }
