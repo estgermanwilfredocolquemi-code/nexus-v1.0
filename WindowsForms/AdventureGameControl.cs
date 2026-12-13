@@ -17,6 +17,8 @@ internal sealed class AdventureGameControl : UserControl
     private static readonly string SaveFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NEXUS", "Partidas");
     private static readonly string[] Realities = ["TIERRA-01", "TIERRA-02", "TIERRA-07", "NEXUS-09", "TIERRA-04", "TIERRA-06"];
     private static readonly string[] WorldNames = ["TIERRA-01 · BOSQUE VIVO", "TIERRA-02 · ZONA ZOMBI", "TIERRA-07 · FRONTERA CRIOGÉNICA", "NEXUS-09 · CIUDAD DIGITAL", "TIERRA-04 · VALLE CRETÁCEO", "TIERRA-06 · REINO DE LOS DRAGONES"];
+    private static readonly string[] DinosaurNames = ["Tyrannosaurus rex", "Velociraptor de ceniza", "Triceratops de la quebrada", "Stegosaurus acorazado", "Alfa titán del valle"];
+    private static readonly string[] DragonNames = ["Draco nocturno", "Draco glacial", "Draco solar", "Draco espinario", "Varkuun, Alfa del Umbral"];
     private static readonly string[] WorldLore = [
         "La primera fractura partió el cielo sobre el Bosque Vivo. Mara Veld mantiene encendido el Refugio Raíz mientras busca a la cartógrafa que oyó por primera vez la voz de IRIS.",
         "La Zona Cero cayó cuando Némesis reescribió las órdenes de evacuación. Vexa conoce cada calle, pero aún busca a su hermano entre las máquinas infectadas.",
@@ -55,6 +57,9 @@ internal sealed class AdventureGameControl : UserControl
         public List<string> DefeatedBosses { get; set; } = [];
         public List<string> ClearedEnemies { get; set; } = [];
         public List<string> DiscoveredTiles { get; set; } = [];
+        public List<string> SeenCreatures { get; set; } = [];
+        public List<string> TamedCreatures { get; set; } = [];
+        public string ActiveCreatureKey { get; set; } = "";
         public bool IrisAwake { get; set; }
         public bool DragonBonded { get; set; }
         public bool InDungeon { get; set; }
@@ -76,6 +81,7 @@ internal sealed class AdventureGameControl : UserControl
         public string Key { get; init; }
         public bool Charging { get; set; }
         public bool Stunned { get; set; }
+        public int SpeciesIndex { get; init; }
     }
 
     private readonly Label status = new() { Dock = DockStyle.Bottom, Height = 34, ForeColor = Cyan, BackColor = Color.FromArgb(12, 19, 35), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0) };
@@ -107,7 +113,7 @@ internal sealed class AdventureGameControl : UserControl
         data.Explorer = string.IsNullOrWhiteSpace(data.Explorer) ? explorer : data.Explorer;
         data.World = Math.Clamp(data.World, 1, WorldCount); data.X = Math.Clamp(data.X, -1_000_000, 1_000_000); data.Y = Math.Clamp(data.Y, -1_000_000, 1_000_000);
         data.Level = Math.Max(1, data.Level); data.MaxHp = Math.Max(100, data.MaxHp); data.Hp = Math.Clamp(data.Hp, 1, data.MaxHp);
-        data.Inventory ??= []; data.CompletedMissions ??= []; data.AcceptedMissions ??= []; data.OpenedChests ??= []; data.DefeatedBosses ??= []; data.ClearedEnemies ??= []; data.DiscoveredTiles ??= [];
+        data.Inventory ??= []; data.CompletedMissions ??= []; data.AcceptedMissions ??= []; data.OpenedChests ??= []; data.DefeatedBosses ??= []; data.ClearedEnemies ??= []; data.DiscoveredTiles ??= []; data.SeenCreatures ??= []; data.TamedCreatures ??= []; data.ActiveCreatureKey ??= "";
         data.Energy = Math.Clamp(data.Energy, 0, 100);
         data.IrisAwake |= data.Level >= 2;
         DiscoverAroundPlayer();
@@ -119,8 +125,8 @@ internal sealed class AdventureGameControl : UserControl
         var header = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Color.FromArgb(10, 16, 32) };
         header.Controls.Add(new Label { Text = "N E X U S   //   MULTIVERSO", Dock = DockStyle.Left, Width = 330, ForeColor = Cyan, Font = new Font("Segoe UI", 15, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0) });
         header.Controls.Add(new Label { Text = "EXPLORADOR: " + data.Explorer.ToUpperInvariant(), Dock = DockStyle.Fill, ForeColor = Color.FromArgb(195, 210, 235), TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(0, 0, 18, 0) });
-        AddTool("Guardar", () => SaveCurrent()); AddTool("Inventario [I]", ShowInventory); AddTool("Equipo", ShowEquipment); AddTool("Misiones [M]", ShowMissions); AddTool("Mapa", ShowMapInfo); AddTool("Música: ON", () => { bool on = NexusSoundtrack.Toggle(); SetNotice(on ? "Música ambiental activada." : "Música ambiental silenciada."); }); AddTool("Pausa [Esc]", ShowPause); AddTool("Menú principal", () => ConfirmReturn());
-        AddBattleAction("1 · ATAQUE", 1); AddBattleAction("2 · HABILIDAD", 2); AddBattleAction("3 · DEFENDER", 3); AddBattleAction("4 · OBJETO", 4); AddBattleAction("5 · ESQUIVAR / HUIR", 5);
+        AddTool("Guardar", () => SaveCurrent()); AddTool("Inventario [I]", ShowInventory); AddTool("Catálogo [C]", ShowCreatureCatalog); AddTool("Equipo", ShowEquipment); AddTool("Misiones [M]", ShowMissions); AddTool("Mapa", ShowMapInfo); AddTool("Música: ON", () => { bool on = NexusSoundtrack.Toggle(); SetNotice(on ? "Música ambiental activada." : "Música ambiental silenciada."); }); AddTool("Pausa [Esc]", ShowPause); AddTool("Menú principal", () => ConfirmReturn());
+        AddBattleAction("1 · ATAQUE", 1); AddBattleAction("2 · HABILIDAD", 2); AddBattleAction("3 · DEFENDER", 3); AddBattleAction("4 · OBJETO", 4); AddBattleAction("5 · ESQUIVAR", 5); AddBattleAction("6 · DOMESTICAR", 6);
         Controls.Add(canvas); Controls.Add(status); Controls.Add(battleActions); Controls.Add(hud); Controls.Add(toolbar); Controls.Add(header);
         UpdateHud(); status.Text = notice;
         ShownFocus();
@@ -174,6 +180,9 @@ internal sealed class AdventureGameControl : UserControl
     internal bool SceneInBattle => mode == "battle" && enemy != null;
     internal bool SceneHasIris => data.IrisAwake;
     internal bool SceneHasDragonCompanion => data.DragonBonded && data.World == 6 && !data.InDungeon && !SceneInBattle;
+    internal bool SceneHasCreatureCompanion => !string.IsNullOrWhiteSpace(data.ActiveCreatureKey) && !data.InDungeon && !SceneInBattle && int.TryParse(data.ActiveCreatureKey.Split('-')[0],out int companionWorld) && companionWorld==data.World;
+    internal int SceneCompanionWorld => int.TryParse(data.ActiveCreatureKey?.Split('-').FirstOrDefault(),out int companionWorld)?companionWorld:0;
+    internal int SceneCompanionSpecies => int.TryParse(data.ActiveCreatureKey?.Split('-').Skip(1).FirstOrDefault(),out int companionSpecies)?companionSpecies:0;
     internal int SceneCharacter => data.CharacterId;
     internal float SceneFacingAngle => lastMoveX switch { 1 => 90f, -1 => -90f, _ => lastMoveY < 0 ? 180f : 0f };
     internal bool SceneEnemyIsBoss => enemy?.Boss == true;
@@ -246,6 +255,40 @@ internal sealed class AdventureGameControl : UserControl
         MessageBox.Show($"Partida guardada correctamente.\r\n\r\n{data.Name}\r\n{WorldNames[data.World - 1]} · Nivel {data.Level}\r\nSalud {data.Hp}/{data.MaxHp} · {data.Coins} créditos", "NEXUS · guardado", MessageBoxButtons.OK, MessageBoxIcon.Information);
         canvas.Focus();
         return true;
+    }
+
+    private static string CreatureKey(int world,int species) => $"{world}-{species}";
+    private static string CreatureName(int world,int species) =>
+        world==5 ? DinosaurNames[Math.Clamp(species,0,DinosaurNames.Length-1)] :
+        world==6 ? DragonNames[Math.Clamp(species,0,DragonNames.Length-1)] : "Criatura NEXUS";
+
+    private void ShowCreatureCatalog()
+    {
+        var entries = new List<(int World,int Species,string Name)>();
+        for(int i=0;i<DinosaurNames.Length;i++) entries.Add((5,i,DinosaurNames[i]));
+        for(int i=0;i<DragonNames.Length;i++) entries.Add((6,i,DragonNames[i]));
+        ShowOverlay("CATÁLOGO DE CRIATURAS", "Registra especies al encontrarlas. Debilítalas en combate y usa 6 para intentar domesticarlas.", panel =>
+        {
+            var list=MakeList();
+            foreach(var creature in entries)
+            {
+                string id=CreatureKey(creature.World,creature.Species);
+                string state=data.TamedCreatures.Contains(id)?"DOMESTICADA":data.SeenCreatures.Contains(id)?"AVISTADA":"SIN DESCUBRIR";
+                string type=creature.World==5?"VALLE CRETÁCEO":"REINO DE LOS DRAGONES";
+                list.Items.Add($"{state} · {type} · {creature.Name}");
+            }
+            panel.Controls.Add(list);
+            panel.Controls.Add(MakeAction("EQUIPAR COMO COMPAÑERO",() =>
+            {
+                int index=list.SelectedIndex;
+                if(index<0||index>=entries.Count){SetNotice("Selecciona una criatura del catálogo.");return;}
+                var creature=entries[index]; string id=CreatureKey(creature.World,creature.Species);
+                if(!data.TamedCreatures.Contains(id)){SetNotice("Aún no forma parte de tu equipo. Encuéntrala y debilítala en combate.");return;}
+                data.ActiveCreatureKey=id;
+                if(creature.World==6)data.DragonBonded=true;
+                CloseOverlay(); SetNotice($"{creature.Name} te acompaña. Puedes cambiar de compañero desde el catálogo."); UpdateHud(); canvas.Invalidate();
+            }));
+        });
     }
 
     private void ShowInventory()
@@ -348,6 +391,7 @@ internal sealed class AdventureGameControl : UserControl
     {
         if (overlay != null) { if (e.KeyCode == Keys.Escape) CloseOverlay(); return; }
         if (e.KeyCode == Keys.I) { ShowInventory(); e.SuppressKeyPress = true; return; }
+        if (e.KeyCode == Keys.C) { ShowCreatureCatalog(); e.SuppressKeyPress = true; return; }
         if (e.KeyCode == Keys.M) { ShowMissions(); e.SuppressKeyPress = true; return; }
         if (e.KeyCode == Keys.Escape) { ShowPause(); e.SuppressKeyPress = true; return; }
         if (mode == "battle")
@@ -357,6 +401,7 @@ internal sealed class AdventureGameControl : UserControl
             else if (e.KeyCode is Keys.D3 or Keys.NumPad3) BattleAction(3);
             else if (e.KeyCode is Keys.D4 or Keys.NumPad4) BattleAction(4);
             else if (e.KeyCode is Keys.D5 or Keys.NumPad5) BattleAction(5);
+            else if (e.KeyCode is Keys.D6 or Keys.NumPad6) BattleAction(6);
             e.SuppressKeyPress = true; return;
         }
         int dx = 0, dy = 0;
@@ -598,10 +643,13 @@ internal sealed class AdventureGameControl : UserControl
             canvas.Invalidate(); return;
         }
         int hp = (boss ? 85 : 34) + data.World * (boss ? 25 : 12);
-        string[] bossNames = ["", "Coloso de raíces", "Némesis infectada", "Guardián criogénico", "Titán NEXUS", "Tyran, Alfa del Cráter", "Varkuun, Alfa del Umbral"];
+        string[] bossNames = ["", "Coloso de raíces", "Némesis infectada", "Guardián criogénico", "Titán NEXUS", "Alfa titán del valle", "Varkuun, Alfa del Umbral"];
         string[] enemyNames = ["", "Autómata de vigilancia", "Robot infectado", "Centinela de hielo", "Dron de la brecha", "Raptor de ceniza", "Draco de bruma alterado"];
-        enemy = new EnemyData { Name = boss ? bossNames[data.World] : enemyNames[data.World], Hp = hp, MaxHp = hp, Boss = boss, Key = key };
-        mode = "battle"; battleActions.Visible = true; SetNotice("¡Encuentro! El enemigo telegrafía sus ataques pesados. Usa 1–5 para decidir."); canvas.Invalidate();
+        int species = boss ? 4 : data.World is 5 or 6 ? (int)(SceneNoise(data.X, data.Y) % 4u) : 0;
+        string name = boss ? bossNames[data.World] : data.World == 5 ? DinosaurNames[species] : data.World == 6 ? DragonNames[species] : enemyNames[data.World];
+        enemy = new EnemyData { Name = name, Hp = hp, MaxHp = hp, Boss = boss, Key = key, SpeciesIndex = species };
+        if (data.World is 5 or 6) { string seen = CreatureKey(data.World, species); if (!data.SeenCreatures.Contains(seen)) data.SeenCreatures.Add(seen); }
+        mode = "battle"; battleActions.Visible = true; SetNotice("¡Encuentro! 1–5 combate; 6 intenta domesticar a una criatura debilitada."); canvas.Invalidate();
     }
 
     private void BattleAction(int action)
@@ -661,6 +709,29 @@ internal sealed class AdventureGameControl : UserControl
             string item = data.Inventory[idx]; data.Inventory.RemoveAt(idx); int heal = item.Contains("Botiquín") ? 45 : 30;
             data.Hp = Math.Min(data.MaxHp, data.Hp + heal);
             SetNotice($"Usaste {item} y recuperaste {heal} de salud.");
+        }
+        else if (action == 6)
+        {
+            if (data.World is not (5 or 6)) SetNotice("Solo puedes domesticar criaturas en el Valle Cretáceo y el Reino de los Dragones.");
+            else if (enemy.Boss) SetNotice("Los Alfas son jefes de historia: primero tendrás que vencerlos.");
+            else if (enemy.Hp * 100 > enemy.MaxHp * 35) SetNotice("Está demasiado fuerte. Reduce su salud por debajo del 35% antes de intentarlo.");
+            else if (data.Coins < 20) SetNotice("Necesitas 20 créditos para preparar alimento y sedantes de campo.");
+            else
+            {
+                data.Coins -= 20;
+                int successChance = enemy.Hp * 100 <= enemy.MaxHp * 18 ? 90 : 68;
+                if (combatRng.Next(100) < successChance)
+                {
+                    var tamed = enemy; string id = CreatureKey(data.World,tamed.SpeciesIndex);
+                    if(!data.TamedCreatures.Contains(id)) data.TamedCreatures.Add(id);
+                    data.ActiveCreatureKey=id; if(data.World==6)data.DragonBonded=true;
+                    if(!data.ClearedEnemies.Contains(tamed.Key))data.ClearedEnemies.Add(tamed.Key);
+                    enemy=null; mode="map"; battleActions.Visible=false;
+                    SetNotice($"Vínculo formado: {CreatureName(data.World,tamed.SpeciesIndex)} ya está domesticada y te acompaña. Abre el catálogo con C.");
+                    UpdateHud(); canvas.Invalidate(); return;
+                }
+                SetNotice($"La criatura resistió el intento. Quedó débil; vuelve a intentarlo con 6 ({data.Coins} créditos restantes).");
+            }
         }
         if (enemy.Hp <= 0)
         {
