@@ -84,7 +84,7 @@ public partial class Main : Node3D
         BuildLandmark(d);
         _player.GlobalPosition = new Vector3(0, 0.1f, 4);
         _player.Velocity = Vector3.Zero;
-        _enemy.ResetForDimension(new Vector3(0, 0.1f, -5), d.Accent);
+        _enemy.ResetForDimension(new Vector3(0, 0.1f, -5), d.Accent, _dimension);
         RefreshHud();
     }
 

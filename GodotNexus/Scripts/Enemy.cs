@@ -7,6 +7,7 @@ public partial class Enemy : CharacterBody3D
     private int _health=100;
     private Node3D? _player;
     private StandardMaterial3D _bodyMaterial=null!;
+    private int _dimension;
     private Color _baseColor=new(0.48f,0.19f,0.12f);
     private double _attackWait=0.7;
     private Node3D _model=null!;
@@ -14,26 +15,17 @@ public partial class Enemy : CharacterBody3D
     public override void _Ready()
     {
         AddToGroup("enemies");
-        AddChild(new CollisionShape3D { Shape=new CapsuleShape3D { Radius=0.43f,Height=1.8f },Position=new Vector3(0,0.9f,0) });
-        _model=new Node3D { Name="ModeloVigia" }; AddChild(_model);
-        _bodyMaterial=new StandardMaterial3D { AlbedoColor=_baseColor,Roughness=0.74f };
-        Part(new CapsuleMesh { Radius=0.36f,Height=1.16f,RadialSegments=26,Rings=12 },new Vector3(0,1.02f,0),_bodyMaterial);
-        Part(new SphereMesh { Radius=0.245f,Height=0.48f,RadialSegments=24,Rings=16 },new Vector3(0,1.78f,0),new StandardMaterial3D { AlbedoColor=new Color(0.38f,0.25f,0.19f),Roughness=0.7f });
-        var armor=new StandardMaterial3D { AlbedoColor=new Color(0.12f,0.15f,0.18f),Metallic=0.48f,Roughness=0.34f };
-        Part(new BoxMesh { Size=new Vector3(0.72f,0.2f,0.42f) },new Vector3(0,1.47f,0),armor);
-        Part(new BoxMesh { Size=new Vector3(0.16f,0.52f,0.2f) },new Vector3(-0.40f,1.12f,0),armor);
-        Part(new BoxMesh { Size=new Vector3(0.16f,0.52f,0.2f) },new Vector3(0.40f,1.12f,0),armor);
-        var eye=new StandardMaterial3D { AlbedoColor=new Color(1f,0.32f,0.11f),EmissionEnabled=true,Emission=new Color(0.9f,0.12f,0.02f) };
-        Part(new SphereMesh { Radius=0.055f,Height=0.075f,RadialSegments=12,Rings=8 },new Vector3(-0.085f,1.8f,-0.213f),eye);
-        Part(new SphereMesh { Radius=0.055f,Height=0.075f,RadialSegments=12,Rings=8 },new Vector3(0.085f,1.8f,-0.213f),eye);
-        Part(new BoxMesh { Size=new Vector3(0.25f,0.06f,0.06f) },new Vector3(0,1.44f,-0.24f),new StandardMaterial3D { AlbedoColor=new Color(0.8f,0.24f,0.08f),EmissionEnabled=true,Emission=new Color(0.35f,0.05f,0.01f) });
+        AddChild(new CollisionShape3D { Shape=new CapsuleShape3D { Radius=0.46f,Height=1.9f },Position=new Vector3(0,0.95f,0) });
+        _model=new Node3D { Name="ModeloCriatura" }; AddChild(_model);
         _player=GetTree().GetFirstNodeInGroup("player") as Node3D;
+        _bodyMaterial=CreatureModels.Build(_model,0,_baseColor);
     }
 
-    public void ResetForDimension(Vector3 position,Color accent)
+    public void ResetForDimension(Vector3 position,Color accent,int dimension)
     {
         _health=100; _attackWait=0.7; GlobalPosition=position; Velocity=Vector3.Zero; _model.Visible=true;
-        _baseColor=accent.Darkened(0.50f); _bodyMaterial.AlbedoColor=_baseColor;
+        _dimension=dimension; _baseColor=accent.Darkened(0.50f);
+        _bodyMaterial=CreatureModels.Build(_model,dimension,_baseColor);
         CollisionLayer=1; CollisionMask=1;
     }
 
