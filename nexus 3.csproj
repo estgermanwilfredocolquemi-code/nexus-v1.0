@@ -15,6 +15,7 @@
   <ItemGroup>
     <Compile Remove="ProyectoSemestreNEXUS/**/*.cs" />
     <Compile Remove="WindowsForms/obj/**/*.cs" />
+    <Compile Remove="GodotNexus/**/*.cs" />
     <Compile Remove="WindowsForms/bin/**/*.cs" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <Content Include="WindowsForms\nexus-splash.png" Link="nexus-splash.png" CopyToOutputDirectory="PreserveNewest" />
