@@ -10,6 +10,7 @@ internal sealed class Nexus3DWorldControl : Control
 {
     private const uint PfdDrawToWindow = 0x00000004, PfdSupportOpenGl = 0x00000020, PfdDoubleBuffer = 0x00000001;
     private const uint ColorBufferBit = 0x00004000, DepthBufferBit = 0x00000100;
+    private const uint Blend = 0x0BE2, SrcAlpha = 0x0302, OneMinusSrcAlpha = 0x0303, TriangleFan = 0x0006, Normalize = 0x0BA1;
     private const uint DepthTest = 0x0B71, Lighting = 0x0B50, Light0 = 0x4000, ColorMaterial = 0x0B57;
     private const uint Fog = 0x0B60, CullFace = 0x0B44, Back = 0x0405, FrontAndBack = 0x0408, AmbientAndDiffuse = 0x1602;
     private const uint Projection = 0x1701, ModelView = 0x1700, Quads = 0x0007, QuadStrip = 0x0008, Triangles = 0x0004, Lines = 0x0001;
@@ -19,9 +20,10 @@ internal sealed class Nexus3DWorldControl : Control
     private const uint Rgba = 0x1908, UnsignedByte = 0x1401;
     private const uint UnpackAlignment = 0x0CF5;
     private const uint TextureEnvironment = 0x2300, TextureEnvironmentMode = 0x2200, Modulate = 0x2100;
-    private const int TextureSize = 128;
+    private const int TextureSize = 256;
     private readonly uint[] groundTextures = new uint[6];
     private uint characterTexture;
+    private uint creatureTexture;
     private readonly AdventureGameControl owner;
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly System.Windows.Forms.Timer frameTimer = new() { Interval = 16 };
@@ -71,6 +73,8 @@ internal sealed class Nexus3DWorldControl : Control
     [DllImport("opengl32.dll")] private static extern void glBegin(uint mode);
     [DllImport("opengl32.dll")] private static extern void glEnd();
     [DllImport("opengl32.dll")] private static extern void glColor3f(float r, float g, float b);
+    [DllImport("opengl32.dll")] private static extern void glColor4f(float r, float g, float b, float a);
+    [DllImport("opengl32.dll")] private static extern void glBlendFunc(uint source, uint destination);
     [DllImport("opengl32.dll")] private static extern void glNormal3f(float x, float y, float z);
     [DllImport("opengl32.dll")] private static extern void glVertex3f(float x, float y, float z);
     [DllImport("opengl32.dll")] private static extern void glColorMaterial(uint face, uint mode);
@@ -108,13 +112,14 @@ internal sealed class Nexus3DWorldControl : Control
             if (format == 0 || !SetPixelFormat(dc, format, ref pfd)) throw new InvalidOperationException("Windows no pudo crear el formato de pantalla OpenGL.");
             context = wglCreateContext(dc);
             if (context == IntPtr.Zero || !wglMakeCurrent(dc, context)) throw new InvalidOperationException("No se pudo iniciar el contexto gráfico 3D.");
-            glEnable(DepthTest); glEnable(Lighting); glEnable(Light0); glEnable(ColorMaterial); glDisable(CullFace);
+            glEnable(DepthTest); glEnable(Lighting); glEnable(Light0); glEnable(ColorMaterial); glEnable(Normalize); glEnable(Blend); glBlendFunc(SrcAlpha, OneMinusSrcAlpha); glDisable(CullFace);
             glShadeModel(Smooth); glColorMaterial(FrontAndBack, AmbientAndDiffuse);
             glLightfv(Light0, 0x1200, [0.42f, 0.44f, 0.48f, 1f]);
             glLightfv(Light0, 0x1201, [0.9f, 0.88f, 0.82f, 1f]);
             glLightfv(Light0, 0x1203, [-0.35f, 0.8f, 0.3f, 0f]);
             CreateGroundTextures();
             CreateCharacterTexture();
+            CreateCreatureTexture();
             glEnable(Fog); glFogi(FogMode, (int)Exp2); glFogf(FogDensity, 0.018f);
             glViewport(0, 0, Math.Max(1, ClientSize.Width), Math.Max(1, ClientSize.Height));
             frameTimer.Start(); ready = true;
@@ -188,11 +193,11 @@ internal sealed class Nexus3DWorldControl : Control
         glClearColor(skyR, skyG, skyB, 1f); glFogfv(FogColor, [skyR, skyG, skyB, 1f]); glClear(ColorBufferBit | DepthBufferBit);
         glMatrixMode(Projection); glLoadIdentity();
         float aspect = Math.Max(1, ClientSize.Width) / (float)Math.Max(1, ClientSize.Height);
-        glFrustum(-aspect * .48, aspect * .48, -.48, .48, .55, 110.0);
+        glFrustum(-aspect * .42, aspect * .42, -.42, .42, .55, 110.0);
         glMatrixMode(ModelView); glLoadIdentity();
         // Elevated adventure camera: keeps the hero readable and reveals the route ahead.
         glRotatef(cameraYaw, 0f, 1f, 0f);
-        glRotatef(38f, 1f, 0f, 0f); glTranslatef(0f, -3.05f, -6.9f);
+        glRotatef(33f, 1f, 0f, 0f); glTranslatef(0f, -2.65f, -6.15f);
 
         if (owner.SceneInBattle) DrawBattleArena(world, t, owner.SceneBattleX + 2f, owner.SceneBattleZ - .6f);
         else DrawOpenWorld(world, px, py, heroOffsetX, heroOffsetZ, walkPhase, movementSpeed, t);
@@ -240,12 +245,14 @@ internal sealed class Nexus3DWorldControl : Control
 
                 if (tile == 'E' && !owner.SceneEnemyCleared(mapX, mapY))
                 {
+                    DrawGroundShadow(x, z, world is 5 or 6 ? .55f : .34f, world is 5 or 6 ? .34f : .22f);
                     if (world == 5) DrawDinosaur(x, z, .86f, false, t, owner.SceneCreatureVariantAt(mapX, mapY));
                     else if (world == 6) DrawDragon(x, z, .72f, false, t, owner.SceneCreatureVariantAt(mapX, mapY));
                     else DrawCharacter(x, z, 1.04f, (mapX * 31 + mapY * 17) & 1, false, t, true, 0f);
                 }
                 if (tile == 'B' && !owner.SceneBossCleared())
                 {
+                    DrawGroundShadow(x, z, .78f, .48f);
                     if (world == 5) DrawDinosaur(x, z, 1.48f, true, t, owner.SceneEnemyCreatureVariant);
                     else if (world == 6) DrawDragon(x, z, 1.35f, true, t, owner.SceneEnemyCreatureVariant);
                     else DrawCharacter(x, z, 1.42f, 4, false, t, true, 0f);
@@ -257,7 +264,9 @@ internal sealed class Nexus3DWorldControl : Control
                 glPopMatrix();
             }
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, px, py), 0f);
-        DrawCharacter(heroX, heroZ, 1.16f, owner.SceneCharacter, true, t, movementSpeed > .08f, owner.SceneFacingAngle, walkPhase);
+        DrawGroundShadow(heroX, heroZ, .46f, .29f);
+        DrawCharacter(heroX, heroZ, 1.30f, owner.SceneCharacter, true, t, movementSpeed > .08f, owner.SceneFacingAngle, walkPhase);
+        if (owner.SceneHasDragonCompanion || owner.SceneHasDinosaurCompanion) DrawGroundShadow(heroX - 1.35f, heroZ + 1.55f, .42f, .27f);
         if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t, owner.SceneCompanionCreatureVariant);
         if (owner.SceneHasDinosaurCompanion) DrawDinosaur(heroX - 1.35f, heroZ + 1.55f, .64f, false, t, owner.SceneCompanionCreatureVariant);
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
@@ -335,12 +344,18 @@ internal sealed class Nexus3DWorldControl : Control
             }
         float heroXPosition = -2.0f + heroX, heroZPosition = 0.6f + heroZ;
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, heroXPosition, heroZPosition), 0f);
-        DrawCharacter(heroXPosition, heroZPosition, 1.16f, owner.SceneCharacter, true, t, true, owner.SceneFacingAngle);
+        DrawGroundShadow(heroXPosition, heroZPosition, .48f, .30f);
+        DrawCharacter(heroXPosition, heroZPosition, 1.30f, owner.SceneCharacter, true, t, true, owner.SceneFacingAngle, float.NaN, owner.SceneAttackKind, owner.SceneAttackProgress);
         glPopMatrix();
+        if (owner.SceneDodgeProgress >= 0f) DrawDodgeTrail(world, owner.SceneDodgeFromX, owner.SceneDodgeFromZ, owner.SceneDodgeToX, owner.SceneDodgeToZ, owner.SceneDodgeProgress, t);
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, 2, -1), 0f);
-        if (world == 5) DrawDinosaur(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t, owner.SceneEnemyCreatureVariant);
-        else if (world == 6) DrawDragon(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.42f : .98f, owner.SceneEnemyIsBoss, t, owner.SceneEnemyCreatureVariant);
-        else DrawCharacter(2.2f, -1.0f, owner.SceneEnemyIsBoss ? 1.5f : 1.05f, owner.SceneEnemyIsBoss ? 4 : 3, false, t, false, -90f);
+        DrawGroundShadow(2.2f, -1.0f, owner.SceneEnemyIsBoss ? .8f : .58f, owner.SceneEnemyIsBoss ? .5f : .36f);
+        float enemyFlinch = owner.SceneEnemyHit ? .12f + .08f * (float)Math.Sin(t * 42f) : 0f;
+        float enemyLungeX = owner.SceneEnemyCharging ? -.22f : 0f;
+        if (world == 5) DrawDinosaur(2.2f + enemyLungeX, -1.0f + enemyFlinch, owner.SceneEnemyIsBoss ? 1.55f : 1.02f, owner.SceneEnemyIsBoss, t, owner.SceneEnemyCreatureVariant);
+        else if (world == 6) DrawDragon(2.2f + enemyLungeX, -1.0f + enemyFlinch, owner.SceneEnemyIsBoss ? 1.42f : .98f, owner.SceneEnemyIsBoss, t, owner.SceneEnemyCreatureVariant);
+        else DrawCharacter(2.2f + enemyLungeX, -1.0f + enemyFlinch, owner.SceneEnemyIsBoss ? 1.5f : 1.05f, owner.SceneEnemyIsBoss ? 4 : 3, false, t, false, -90f);
+        if (owner.SceneEnemyHit) DrawImpactBurst(2.2f + enemyLungeX, 1.05f, -1.0f + enemyFlinch, t);
         glPopMatrix();
         if (owner.SceneEnemyCharging || owner.SceneEnemyStunned)
         {
@@ -349,6 +364,7 @@ internal sealed class Nexus3DWorldControl : Control
             glPopMatrix();
         }
         DrawHealthBar3D(2.2f, owner.SceneEnemyHealthFraction, t);
+        if (owner.SceneAttackProgress >= 0f) DrawAttackArc(heroXPosition, GroundHeight(world, heroXPosition, heroZPosition), heroZPosition, owner.SceneFacingAngle, owner.SceneAttackProgress, owner.SceneAttackKind, owner.SceneComboCount);
         if (owner.SceneAttackFlash) DrawEnergyStrike(t);
     }
 
@@ -379,6 +395,85 @@ internal sealed class Nexus3DWorldControl : Control
         return relief * ((float)Math.Sin(x * .17f + Math.Sin(z * .11f)) + .55f * (float)Math.Cos(z * .23f + Math.Sin(x * .09f)));
     }
 
+    private static void DrawDodgeTrail(int world, float fromX, float fromZ, float toX, float toZ, float progress, float t)
+    {
+        glDisable(Lighting); glDisable(Texture2D); glBegin(Lines);
+        const int segments = 9;
+        for (int i = 0; i < segments; i++)
+        {
+            float p0 = i / (float)segments, p1 = (i + 1) / (float)segments;
+            float x0 = toX + (fromX - toX) * p0, z0 = toZ + (fromZ - toZ) * p0;
+            float x1 = toX + (fromX - toX) * p1, z1 = toZ + (fromZ - toZ) * p1;
+            float fade = (1f - p0) * (1f - progress * .45f);
+            glColor4f(.28f, .82f, 1f, .72f * fade);
+            glVertex3f(x0, GroundHeight(world, x0, z0) + .08f + .04f * MathF.Sin(t * 20f + i), z0);
+            glVertex3f(x1, GroundHeight(world, x1, z1) + .08f + .04f * MathF.Sin(t * 20f + i + 1), z1);
+        }
+        glEnd(); glEnable(Lighting);
+    }
+
+    private static void DrawAttackArc(float x, float groundY, float z, float facing, float progress, int kind, int combo)
+    {
+        float sweep = .35f + progress * 2.25f;
+        float start = -1.1f;
+        float radius = .72f + .40f * MathF.Sin(progress * MathF.PI);
+        glPushMatrix(); glTranslatef(x, groundY, z); glRotatef(facing, 0f, 1f, 0f);
+        glDisable(Lighting); glDisable(Texture2D);
+        float red = kind == 2 ? .20f : combo >= 3 ? 1f : .30f;
+        float green = kind == 2 ? .86f : combo >= 3 ? .72f : .92f;
+        float blue = 1f;
+        glBegin(Lines);
+        const int segments = 16;
+        for (int i = 0; i < segments; i++)
+        {
+            float a0 = start + sweep * i / segments, a1 = start + sweep * (i + 1) / segments;
+            float r0 = radius * (.76f + .24f * i / segments), r1 = radius * (.76f + .24f * (i + 1) / segments);
+            glColor4f(red, green, blue, .84f * (1f - progress * .45f));
+            glVertex3f(MathF.Sin(a0) * r0, 1.10f + MathF.Cos(a0) * .42f, .52f + MathF.Cos(a0) * r0 * .35f);
+            glVertex3f(MathF.Sin(a1) * r1, 1.10f + MathF.Cos(a1) * .42f, .52f + MathF.Cos(a1) * r1 * .35f);
+        }
+        glEnd();
+        glBegin(Lines);
+        for (int i = 0; i < 5; i++)
+        {
+            float a = start + sweep * (.22f + i * .14f), r = radius * (1.04f + .10f * MathF.Sin(progress * 8f + i));
+            glColor4f(1f, .85f, .48f, .72f);
+            glVertex3f(MathF.Sin(a) * r, 1.10f + MathF.Cos(a) * .42f, .52f + MathF.Cos(a) * r * .35f);
+            glVertex3f(MathF.Sin(a) * (r + .10f), 1.10f + MathF.Cos(a) * .42f + .04f, .52f + MathF.Cos(a) * (r + .10f) * .35f);
+        }
+        glEnd();
+        glEnable(Lighting); glPopMatrix();
+    }
+
+    private static void DrawImpactBurst(float x, float y, float z, float t)
+    {
+        glDisable(Lighting); glDisable(Texture2D); glBegin(Lines);
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = i * MathF.PI / 6f + t * 3f;
+            float length = .22f + .08f * (float)Math.Sin(t * 28f + i);
+            glColor4f(1f, .62f + .25f * (i % 2), .23f, .9f);
+            glVertex3f(x + MathF.Cos(angle) * .10f, y + MathF.Sin(angle) * .10f, z);
+            glVertex3f(x + MathF.Cos(angle) * length, y + MathF.Sin(angle) * length, z + .02f);
+        }
+        glEnd(); glEnable(Lighting);
+    }
+
+    private static void DrawGroundShadow(float x, float z, float radiusX, float radiusZ)
+    {
+        glDisable(Lighting); glDisable(Texture2D);
+        glBegin(TriangleFan);
+        glColor4f(.015f, .025f, .035f, .24f); glVertex3f(x, .018f, z);
+        for (int i = 0; i <= 32; i++)
+        {
+            double angle = i * Math.PI * 2 / 32;
+            float fade = i == 0 || i == 32 ? .015f : .045f;
+            glColor4f(.015f, .025f, .035f, fade);
+            glVertex3f(x + MathF.Cos((float)angle) * radiusX, .018f, z + MathF.Sin((float)angle) * radiusZ);
+        }
+        glEnd(); glEnable(Lighting);
+    }
+
     private static void DrawCombatCue(bool charging, float t, float radius)
     {
         float pulse = .72f + .28f * (float)Math.Sin(t * (charging ? 8f : 3f));
@@ -404,7 +499,7 @@ internal sealed class Nexus3DWorldControl : Control
         glGenTextures(groundTextures.Length, groundTextures);
         glPixelStorei(UnpackAlignment, 1);
         glTexEnvi(TextureEnvironment, TextureEnvironmentMode, (int)Modulate);
-        (int r, int g, int b)[] palettes = [(57, 91, 43), (99, 91, 78), (158, 184, 194), (66, 70, 92), (61, 87, 40), (92, 70, 59)];
+        (int r, int g, int b)[] palettes = [(78, 99, 58), (102, 91, 75), (166, 186, 192), (77, 79, 103), (76, 100, 57), (105, 76, 60)];
         for (int world = 0; world < groundTextures.Length; world++)
         {
             byte[] pixels = new byte[TextureSize * TextureSize * 4];
@@ -415,9 +510,10 @@ internal sealed class Nexus3DWorldControl : Control
                     float broad = WrappedNoise(px, py, 8, (uint)(world * 177 + 17));
                     float grain = WrappedNoise(px, py, 32, (uint)(world * 271 + 51));
                     float detail = WrappedNoise(px, py, TextureSize, (uint)(world * 397 + 103));
-                    float shade = .72f + broad * .36f + grain * .20f + detail * .09f;
-                    if (grain > .76f) shade += .13f;
-                    if (grain < .19f) shade -= .14f;
+                    float leafLitter = WrappedNoise(px, py, 16, (uint)(world * 613 + 29));
+                    float shade = .82f + broad * .25f + grain * .11f + detail * .035f;
+                    if ((world is 1 or 5) && leafLitter > .78f) shade += .09f;
+                    if (world == 3 && grain > .72f) shade += .05f;
                     int i = (py * TextureSize + px) * 4;
                     pixels[i] = (byte)Math.Clamp(palette.r * shade, 0, 255);
                     pixels[i + 1] = (byte)Math.Clamp(palette.g * shade, 0, 255);
@@ -434,6 +530,36 @@ internal sealed class Nexus3DWorldControl : Control
             }
             finally { pinned.Free(); }
         }
+        glBindTexture(Texture2D, 0);
+    }
+
+    private void CreateCreatureTexture()
+    {
+        uint[] texture = new uint[1]; glGenTextures(1, texture); creatureTexture = texture[0];
+        byte[] pixels = new byte[TextureSize * TextureSize * 4];
+        for (int y = 0; y < TextureSize; y++)
+            for (int x = 0; x < TextureSize; x++)
+            {
+                float broad = WrappedNoise(x, y, 12, 0xD1A05Au);
+                float scaleNoise = WrappedNoise(x, y, 64, 0x5CA1E5u);
+                float fine = WrappedNoise(x, y, TextureSize, 0x0F31u);
+                float rowOffset = (y % 12 < 6) ? 0f : 6f;
+                float cellX = (x + rowOffset) % 12;
+                float edge = MathF.Abs(cellX - 6f) + MathF.Abs((y % 12) - 6f) * .82f;
+                float scaleRelief = edge > 7.4f ? -.11f : edge < 2.0f ? .045f : 0f;
+                byte value = (byte)Math.Clamp((.88f + broad * .12f + scaleNoise * .085f + fine * .035f + scaleRelief) * 255f, 0f, 255f);
+                int i = (y * TextureSize + x) * 4;
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = value; pixels[i + 3] = 255;
+            }
+        GCHandle pinned = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        try
+        {
+            glBindTexture(Texture2D, creatureTexture);
+            glTexParameteri(Texture2D, TextureMinFilter, Linear); glTexParameteri(Texture2D, TextureMagFilter, Linear);
+            glTexParameteri(Texture2D, TextureWrapS, Repeat); glTexParameteri(Texture2D, TextureWrapT, Repeat);
+            glTexImage2D(Texture2D, 0, 4, TextureSize, TextureSize, 0, Rgba, UnsignedByte, pinned.AddrOfPinnedObject());
+        }
+        finally { pinned.Free(); }
         glBindTexture(Texture2D, 0);
     }
 
@@ -629,7 +755,7 @@ internal sealed class Nexus3DWorldControl : Control
         DrawEllipsoid(x, .92f, z, .30f, .57f, .10f, .13f, .55f, .92f);
     }
 
-    private void DrawCharacter(float x, float z, float scale, int character, bool hero, float t, bool walking, float facing, float walkPhase = float.NaN)
+    private void DrawCharacter(float x, float z, float scale, int character, bool hero, float t, bool walking, float facing, float walkPhase = float.NaN, int attackKind = 0, float attackProgress = -1f)
     {
         float gaitPhase = float.IsNaN(walkPhase) ? t * 10f : walkPhase;
         float swing = walking ? (float)Math.Sin(gaitPhase) * .40f : (float)Math.Sin(t * 1.7f) * .025f;
@@ -681,8 +807,11 @@ internal sealed class Nexus3DWorldControl : Control
         }
         DrawEllipsoid(-.38f, 1.32f, 0, .15f, .16f, .15f, suit.r, suit.g, suit.b);
         DrawEllipsoid(.38f, 1.32f, 0, .15f, .16f, .15f, suit.r, suit.g, suit.b);
-        DrawLimb(-.40f, 1.29f, -.10f - swing, robot, suit.r, suit.g, suit.b);
-        DrawLimb(.40f, 1.29f, .10f + swing, robot, suit.r, suit.g, suit.b);
+        float attackPulse = attackProgress < 0f ? 0f : MathF.Sin(MathF.PI * attackProgress);
+        float leftArm = attackProgress < 0f ? -.10f - swing : (attackKind == 2 ? -.75f : -.35f) - attackPulse * .78f;
+        float rightArm = attackProgress < 0f ? .10f + swing : (attackKind == 2 ? .82f : .25f) + attackPulse * 1.18f;
+        DrawLimb(-.40f, 1.29f, leftArm, robot, suit.r, suit.g, suit.b);
+        DrawLimb(.40f, 1.29f, rightArm, robot, suit.r, suit.g, suit.b);
         DrawLeg(-.14f, swing, suit.r, suit.g, suit.b);
         DrawLeg(.14f, -swing, suit.r, suit.g, suit.b);
         if (hero && character == 4) DrawEllipsoid(-.36f, 1.06f, -.13f, .22f, .28f, .12f, .71f, .42f, .12f);
@@ -692,6 +821,7 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawDinosaur(float x, float z, float scale, bool alpha, float t, int variant = 0)
     {
+        glEnable(Texture2D); glBindTexture(Texture2D, creatureTexture);
         float stride = (float)Math.Sin(t * (alpha ? 3.2 : 5.5)) * (alpha ? .10f : .18f);
         float bodyR = alpha ? .40f : new[] { .34f, .24f, .43f, .19f, .48f }[variant % 5];
         float bodyG = alpha ? .22f : new[] { .31f, .40f, .25f, .34f, .26f }[variant % 5];
@@ -713,10 +843,12 @@ internal sealed class Nexus3DWorldControl : Control
         for (int i = 0; i < 5; i++)
             DrawEllipsoid(0, 1.43f - i * .08f, .42f - i * .36f, alpha ? .13f : .08f, .13f, .13f, .71f, .53f, .22f);
         glPopMatrix();
+        glDisable(Texture2D);
     }
 
     private static void DrawDragon(float x, float z, float scale, bool alpha, float t, int variant = 0)
     {
+        glEnable(Texture2D); glBindTexture(Texture2D, creatureTexture);
         float wingbeat = (float)Math.Sin(t * (alpha ? 3.1f : 4.4f)) * (alpha ? 25f : 34f);
         float stride = (float)Math.Sin(t * 4.8f) * .08f;
         float dark = alpha ? .075f : new[] { .075f, .12f, .18f, .10f, .16f }[variant % 5] + (float)Math.Sin(t * .6f) * .008f;
@@ -750,6 +882,7 @@ internal sealed class Nexus3DWorldControl : Control
         for (int i = 0; i < 5; i++)
             DrawEllipsoid(0, 1.24f - i * .07f, .40f - i * .29f, alpha ? .105f : .07f, .09f, .12f, .48f, .40f, .29f);
         glPopMatrix();
+        glDisable(Texture2D);
     }
 
     private static void DrawDragonWing(float side, float angle)
@@ -758,6 +891,7 @@ internal sealed class Nexus3DWorldControl : Control
         glTranslatef(side * .36f, 1.22f, -.02f);
         glRotatef(angle, 0f, 0f, 1f);
         glScalef(side, 1f, 1f);
+        glDisable(Texture2D);
         glDisable(Lighting);
         glColor3f(.055f, .13f, .17f);
         glBegin(Triangles);
@@ -775,6 +909,7 @@ internal sealed class Nexus3DWorldControl : Control
         glVertex3f(0f, 0f, .03f); glVertex3f(.66f, -.22f, .03f);
         glEnd();
         glEnable(Lighting);
+        glEnable(Texture2D);
         glPopMatrix();
     }
 
@@ -831,14 +966,14 @@ internal sealed class Nexus3DWorldControl : Control
     private static void DrawCylinder(float x, float y, float z, float radius, float bottom, float top, float r, float g, float b)
     {
         glColor3f(r, g, b); glBegin(QuadStrip);
-        for (int i = 0; i <= 10; i++) { double a = i * Math.PI / 5; float nx = (float)Math.Cos(a), nz = (float)Math.Sin(a); float u = i / 10f; glNormal3f(nx, 0, nz); glTexCoord2f(u, 0f); glVertex3f(x + nx * radius, y + bottom, z + nz * radius); glTexCoord2f(u, 1f); glVertex3f(x + nx * radius * .72f, y + top, z + nz * radius * .72f); }
+        for (int i = 0; i <= 20; i++) { double a = i * Math.PI / 10; float nx = (float)Math.Cos(a), nz = (float)Math.Sin(a); float u = i / 10f; glNormal3f(nx, 0, nz); glTexCoord2f(u, 0f); glVertex3f(x + nx * radius, y + bottom, z + nz * radius); glTexCoord2f(u, 1f); glVertex3f(x + nx * radius * .72f, y + top, z + nz * radius * .72f); }
         glEnd();
     }
 
     private static void DrawEllipsoid(float x, float y, float z, float rx, float ry, float rz, float r, float g, float b)
     {
         glColor3f(r, g, b);
-        const int latitudes = 12, longitudes = 18;
+        const int latitudes = 18, longitudes = 28;
         for (int i = 0; i < latitudes; i++)
         {
             double lat0 = -Math.PI / 2 + Math.PI * i / latitudes, lat1 = -Math.PI / 2 + Math.PI * (i + 1) / latitudes;
