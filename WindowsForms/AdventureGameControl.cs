@@ -101,6 +101,7 @@ internal sealed class AdventureGameControl : UserControl
     private readonly Random combatRng = new();
     private bool guarding;
     private int lastMoveX, lastMoveY = -1;
+    private float battlePlayerX = -2f, battlePlayerZ = .6f;
 
     private static readonly string[] Dungeon = [
         "##############", "#....#.......#", "#....#..##...#", "#.......##...#", "###.#........#", "#...#..###...#", "#......#.....#", "#..##........#", "#............#", "##############"];
@@ -184,6 +185,8 @@ internal sealed class AdventureGameControl : UserControl
     internal int SceneCompanionWorld => int.TryParse(data.ActiveCreatureKey?.Split('-').FirstOrDefault(),out int companionWorld)?companionWorld:0;
     internal int SceneCompanionSpecies => int.TryParse(data.ActiveCreatureKey?.Split('-').Skip(1).FirstOrDefault(),out int companionSpecies)?companionSpecies:0;
     internal int SceneCharacter => data.CharacterId;
+    internal float SceneBattlePlayerX => battlePlayerX;
+    internal float SceneBattlePlayerZ => battlePlayerZ;
     internal float SceneFacingAngle => lastMoveX switch { 1 => 90f, -1 => -90f, _ => lastMoveY < 0 ? 180f : 0f };
     internal bool SceneEnemyIsBoss => enemy?.Boss == true;
     internal bool SceneEnemyCharging => enemy?.Charging == true;
@@ -396,6 +399,9 @@ internal sealed class AdventureGameControl : UserControl
         if (e.KeyCode == Keys.Escape) { ShowPause(); e.SuppressKeyPress = true; return; }
         if (mode == "battle")
         {
+            int battleDx = e.KeyCode is Keys.Left or Keys.A ? -1 : e.KeyCode is Keys.Right or Keys.D ? 1 : 0;
+            int battleDz = e.KeyCode is Keys.Up or Keys.W ? -1 : e.KeyCode is Keys.Down or Keys.S ? 1 : 0;
+            if (battleDx != 0 || battleDz != 0) { MoveBattlePlayer(battleDx,battleDz); e.SuppressKeyPress=true; return; }
             if (e.KeyCode is Keys.D1 or Keys.NumPad1) BattleAction(1);
             else if (e.KeyCode is Keys.D2 or Keys.NumPad2) BattleAction(2);
             else if (e.KeyCode is Keys.D3 or Keys.NumPad3) BattleAction(3);
@@ -412,6 +418,15 @@ internal sealed class AdventureGameControl : UserControl
         else if (e.KeyCode == Keys.E) { Interact(); e.SuppressKeyPress = true; return; }
         else return;
         MovePlayer(dx, dy); e.SuppressKeyPress = true;
+    }
+
+    private void MoveBattlePlayer(int dx,int dz)
+    {
+        battlePlayerX=Math.Clamp(battlePlayerX+dx*.42f,-7f,7f);
+        battlePlayerZ=Math.Clamp(battlePlayerZ+dz*.42f,-6f,6f);
+        lastMoveX=dx; lastMoveY=dz;
+        SetNotice("Movimiento libre de combate · acércate para atacar; esquiva el aviso del jefe.");
+        canvas.Invalidate();
     }
 
     internal void ProcessGameKey(KeyEventArgs e) => HandleKey(e);
@@ -648,6 +663,7 @@ internal sealed class AdventureGameControl : UserControl
         int species = boss ? 4 : data.World is 5 or 6 ? (int)(SceneNoise(data.X, data.Y) % 4u) : 0;
         string name = boss ? bossNames[data.World] : data.World == 5 ? DinosaurNames[species] : data.World == 6 ? DragonNames[species] : enemyNames[data.World];
         enemy = new EnemyData { Name = name, Hp = hp, MaxHp = hp, Boss = boss, Key = key, SpeciesIndex = species };
+        battlePlayerX = -2f; battlePlayerZ = .6f;
         if (data.World is 5 or 6) { string seen = CreatureKey(data.World, species); if (!data.SeenCreatures.Contains(seen)) data.SeenCreatures.Add(seen); }
         mode = "battle"; battleActions.Visible = true; SetNotice("¡Encuentro! 1–5 combate; 6 intenta domesticar a una criatura debilitada."); canvas.Invalidate();
     }
@@ -678,6 +694,12 @@ internal sealed class AdventureGameControl : UserControl
         }
         else if (action == 1 || action == 2)
         {
+            float dx = battlePlayerX - 2.2f, dz = battlePlayerZ + 1f;
+            if (dx * dx + dz * dz > 2.35f * 2.35f)
+            {
+                SetNotice("Estás fuera del alcance. Muévete con WASD y acércate antes de atacar.");
+                canvas.Invalidate(); return;
+            }
             bool special = action == 2;
             if (special && data.Energy < 35) { SetNotice("Energía insuficiente. Golpea o defiéndete para recargar (35 requeridos)."); return; }
             if (special) data.Energy -= 35;
