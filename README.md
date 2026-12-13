@@ -13,7 +13,7 @@ NEXUS es una aventura de exploración para Windows escrita en C#. La campaña gr
 
 - Seis realidades: Bosque Vivo, Zona Cero, Frontera Criogénica, Ciudad NEXUS, Valle Cretáceo y el Reino de los Dragones, que cierra la campaña.
 - El mapa exterior se genera por coordenadas y continúa al explorar en cualquier dirección. Bosques, ruinas, agua, enemigos y suministros vuelven a aparecer en el mismo sitio al regresar.
-- Vista en tercera persona, terreno tridimensional, árboles, arbustos, rocas, ruinas, portales, cofres y personajes con extremidades animadas.
+- Cámara en tercera persona que sigue la dirección del explorador, terreno 3D con texturas, clima por bioma y personajes con ropa texturizada y animación de pasos.
 - Un prólogo presenta la primera fractura, el misterio de IRIS y el conflicto con el Titán. Cada héroe tiene un origen y una ventaja jugable.
 - Mara, Tarek, Niva, Kael y Yara ofrecen encargos en diálogos propios con objetivo, recompensa y opciones para aceptar o rechazar.
 - Las mazmorras conectan cada capítulo. El Titán NEXUS requiere nivel 2 e IRIS; el Alfa del Cráter del mundo jurásico recomienda nivel 3.
@@ -28,7 +28,8 @@ NEXUS es una aventura de exploración para Windows escrita en C#. La campaña gr
 
 ## Controles
 
-- **WASD** o **flechas**: moverse.
+- **Mantén WASD** o las **flechas**: caminar continuamente; **Shift**: correr. El movimiento diagonal conserva una velocidad uniforme.
+- En combate, mantén WASD/flechas para moverte por la arena mientras eliges acciones con **1–5**.
 - **E**: hablar, abrir cofres, entrar a mazmorras y usar portales.
 - **I**: inventario; **M**: diario de misiones; **Esc**: pausa.
 - En combate: **1** ataque normal, **2** habilidad especial, **3** defensa, **4** objeto y **5** intentar huir.
