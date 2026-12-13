@@ -210,7 +210,11 @@ internal sealed class Nexus3DWorldControl : Control
             }
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, px, py), 0f);
         DrawCharacter(heroX, heroZ, 1f, owner.SceneCharacter, true, t, Math.Abs(heroX) + Math.Abs(heroZ) > .06f, owner.SceneFacingAngle);
-        if (owner.SceneHasDragonCompanion) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t, 0);
+        if (owner.SceneHasCreatureCompanion)
+        {
+            if (owner.SceneCompanionWorld == 5) DrawDinosaur(heroX - 1.35f, heroZ + 1.55f, .62f, false, t, owner.SceneCompanionSpecies);
+            else if (owner.SceneCompanionWorld == 6) DrawDragon(heroX - 1.35f, heroZ + 1.55f, .56f, false, t, owner.SceneCompanionSpecies);
+        }
         if (owner.SceneHasIris) DrawIris(heroX + .75f, heroZ + .15f, t);
         glPopMatrix();
         DrawGuideBeacons(t);
@@ -232,7 +236,7 @@ internal sealed class Nexus3DWorldControl : Control
                 glPopMatrix();
             }
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, -2, 0), 0f);
-        DrawCharacter(-2.0f + heroX, 0.6f + heroZ, 1f, owner.SceneCharacter, true, t, true, 90f);
+        DrawCharacter(owner.SceneBattlePlayerX + heroX, owner.SceneBattlePlayerZ + heroZ, 1f, owner.SceneCharacter, true, t, true, owner.SceneFacingAngle);
         glPopMatrix();
         glPushMatrix(); glTranslatef(0f, GroundHeight(world, 2, -1), 0f);
         DrawWorldEnemy(2.2f, -1.0f, world == 5 ? (owner.SceneEnemyIsBoss ? 1.55f : 1.02f) : 1f, world, owner.SceneEnemyIsBoss, t, owner.SceneNoise(world, 11));
