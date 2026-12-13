@@ -8,6 +8,7 @@ public partial class Enemy : CharacterBody3D
     private MeshInstance3D _body = null!;
     private double _attackWait = 0.7;
     private Node3D? _player;
+    private StandardMaterial3D _bodyMaterial = null!;
 
     public override void _Ready()
     {
@@ -19,6 +20,7 @@ public partial class Enemy : CharacterBody3D
             Position = new Vector3(0, 0.9f, 0),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.48f, 0.19f, 0.12f), Roughness = 0.76f }
         };
+        _bodyMaterial = (StandardMaterial3D)_body.MaterialOverride!;
         AddChild(_body);
         var head = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.24f, Height = 0.48f }, Position = new Vector3(0, 1.83f, 0) };
         head.MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.61f, 0.4f, 0.29f), Roughness = 0.75f };
@@ -51,8 +53,8 @@ public partial class Enemy : CharacterBody3D
     {
         if (_health <= 0) return;
         _health = Mathf.Max(0, _health - amount);
-        _body.Modulate = new Color(1f, 0.46f, 0.38f);
-        GetTree().CreateTimer(0.14).Timeout += () => { if (GodotObject.IsInstanceValid(_body)) _body.Modulate = Colors.White; };
+        _bodyMaterial.AlbedoColor = new Color(0.95f, 0.42f, 0.28f);
+        GetTree().CreateTimer(0.14).Timeout += () => { if (GodotObject.IsInstanceValid(_bodyMaterial)) _bodyMaterial.AlbedoColor = new Color(0.48f, 0.19f, 0.12f); };
         if (_health == 0)
         {
             QueueFree();
