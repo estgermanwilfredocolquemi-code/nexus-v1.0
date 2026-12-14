@@ -13,7 +13,10 @@ public partial class Player : CharacterBody3D
 
     public override void _Ready()
     {
-        FloorSnapLength = 0.3f;
+        MotionMode = MotionModeEnum.Grounded;
+        UpDirection = Vector3.Up;
+        FloorSnapLength = 0.55f;
+        FloorStopOnSlope = true;
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius=0.38f,Height=1.82f }, Position=new Vector3(0,0.91f,0) });
         _visual = new Node3D { Name="CharacterVisual" }; AddChild(_visual);
         BuildCharacter();
@@ -26,8 +29,6 @@ public partial class Player : CharacterBody3D
     {
         if (input is InputEventMouseMotion motion && Input.MouseMode==Input.MouseModeEnum.Captured)
         { _yaw-=motion.Relative.X*0.0027f; _pitch=Mathf.Clamp(_pitch-motion.Relative.Y*0.002f,-0.55f,0.18f); _cameraPivot.Rotation=new Vector3(_pitch,_yaw,0); }
-        if (input is InputEventKey key && key.Pressed && key.Keycode==Key.Escape)
-            Input.MouseMode=Input.MouseMode==Input.MouseModeEnum.Captured?Input.MouseModeEnum.Visible:Input.MouseModeEnum.Captured;
         if (input is InputEventMouseButton button && button.Pressed)
         {
             if (Input.MouseMode==Input.MouseModeEnum.Visible) Input.MouseMode=Input.MouseModeEnum.Captured;
@@ -45,8 +46,13 @@ public partial class Player : CharacterBody3D
         if (Input.IsKeyPressed(Key.A)) input.X-=1; if (Input.IsKeyPressed(Key.D)) input.X+=1;
         if (Input.IsKeyPressed(Key.W)) input.Y-=1; if (Input.IsKeyPressed(Key.S)) input.Y+=1;
         input=input.Normalized();
-        Vector3 forward=new(-Mathf.Sin(_yaw),0,-Mathf.Cos(_yaw)), right=new(Mathf.Cos(_yaw),0,-Mathf.Sin(_yaw));
-        Vector3 direction=(right*input.X+forward*-input.Y).Normalized();
+        Vector3 forward = -_cameraPivot.GlobalBasis.Z;
+        forward.Y = 0f;
+        forward = forward.Normalized();
+        Vector3 right = _cameraPivot.GlobalBasis.X;
+        right.Y = 0f;
+        right = right.Normalized();
+        Vector3 direction = (right * input.X + forward * -input.Y).Normalized();
         float speed=Input.IsKeyPressed(Key.Shift)?RunSpeed:WalkSpeed;
         Vector3 velocity=Velocity, target=direction*speed*(IsOnFloor()?1f:0.72f);
         velocity.X=Mathf.MoveToward(velocity.X,target.X,Acceleration*dt); velocity.Z=Mathf.MoveToward(velocity.Z,target.Z,Acceleration*dt);
@@ -61,7 +67,15 @@ public partial class Player : CharacterBody3D
     public void ReceiveHit(int damage)
     {
         _health=Mathf.Max(0,_health-damage);
-        if (_health==0) { _health=100; GlobalPosition=new Vector3(0,0.1f,4); Velocity=Vector3.Zero; }
+        if (_health==0)
+        {
+            _health = 100;
+            var world = GetTree().Root.FindChild("Main", true, false);
+            if (world is Main main) GlobalPosition = main.PlayerSpawnPosition;
+            else GlobalPosition = new Vector3(0, 2.2f, 4);
+            Velocity = Vector3.Zero;
+            _visual.Rotation = Vector3.Zero;
+        }
     }
 
     private void StartAttack()
