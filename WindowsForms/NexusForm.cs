@@ -93,6 +93,8 @@ internal sealed class NexusForm : Form
     private void ShowHub()
     {
         KeyDown -= ForwardAdventureKey;
+        KeyUp -= ForwardAdventureKeyUp;
+        activeAdventure?.StopGameMovement();
         activeAdventure = null;
         KeyPreview = false;
         loadingTimer?.Stop();
@@ -717,8 +719,10 @@ internal sealed class NexusForm : Form
         var adventure = new AdventureGameControl(explorerName, selectedFemale, selectedCharacter, ShowHub, saved, selectedWorld);
         activeAdventure = adventure;
         KeyDown -= ForwardAdventureKey;
+        KeyUp -= ForwardAdventureKeyUp;
         KeyPreview = true;
         KeyDown += ForwardAdventureKey;
+        KeyUp += ForwardAdventureKeyUp;
         ReplacePage(adventure);
         adventure.FocusGame();
     }
@@ -755,6 +759,7 @@ internal sealed class NexusForm : Form
     }
 
     private void ForwardAdventureKey(object sender, KeyEventArgs e) => activeAdventure?.ProcessGameKey(e);
+    private void ForwardAdventureKeyUp(object sender, KeyEventArgs e) => activeAdventure?.ProcessGameKeyUp(e);
 
     private static Image LoadArtwork(string imagePath)
     {
