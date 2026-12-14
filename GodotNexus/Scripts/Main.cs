@@ -120,6 +120,7 @@ public partial class Main : Node3D
                     _enemy.MarkTamed();
                     _chapterComplete = true;
         RefreshHud();
+                    SaveGame(false);
         _story.Text = message;
             }
             else if (_player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
@@ -195,6 +196,13 @@ public partial class Main : Node3D
         file.SetValue("state","crates_destroyed",_cratesDestroyed);
         file.SetValue("state","broken_crates",string.Join("|",_brokenCrates));
         file.SetValue("state","tamed",string.Join("|",_tamedCreatures));
+        _savedDimension = _dimension;
+        _savedPlayerPosition = _player.GlobalPosition;
+        _savedPlayerHealth = _player.Health;
+        _savedEnemyHealth = _enemy.Health;
+        _savedPlayerLevel = _player.Level;
+        _savedPlayerExperience = _player.Experience;
+        _hasSavedPosition = true;
         Error error = file.Save("user://nexus-save.cfg");
         if (showMessage && _story != null) _story.Text = error == Error.Ok ? "PARTIDA GUARDADA · Dimensión, posición y nivel registrados." : "No se pudo guardar la partida.";
     }
