@@ -81,9 +81,9 @@ public partial class Main : Node3D
             _catalog.Visible = !_catalog.Visible;
             RefreshHud();
         }
-        else if ((key.Keycode == Key.PageUp || key.Keycode == Key.PageDown) && (_dimension == 1 || _dimension == 4))
+        else if ((key.Keycode == Key.Pageup || key.Keycode == Key.Pagedown) && (_dimension == 1 || _dimension == 4))
         {
-            CycleCreature(key.Keycode == Key.PageDown ? 1 : -1);
+            CycleCreature(key.Keycode == Key.Pagedown ? 1 : -1);
         }
         else if (key.Keycode == Key.Escape)
             Input.MouseMode = Input.MouseMode == Input.MouseModeEnum.Captured ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
