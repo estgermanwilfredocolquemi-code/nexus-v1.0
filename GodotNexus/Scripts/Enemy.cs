@@ -149,6 +149,7 @@ public partial class Enemy : CharacterBody3D
                 if (_isBoss) main.OnBossDefeated();
                 else main.Notify("VIGÍA VENCIDO · Usa 1–6 para explorar los seis mundos.");
             }
+        }
     }
 
     private void PlayAnimation(params string[] preferredNames)
