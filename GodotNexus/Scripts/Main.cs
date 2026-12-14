@@ -30,6 +30,14 @@ public partial class Main : Node3D
     private string _playerName = "Explorador";
     private int _launchDimension;
     private readonly List<string> _tamedCreatures = new();
+    private readonly HashSet<string> _brokenCrates = new();
+    private Vector3 _savedPlayerPosition;
+    private int _savedDimension;
+    private int _savedPlayerHealth = 100;
+    private int _savedEnemyHealth = 100;
+    private int _savedPlayerLevel = 1;
+    private int _savedPlayerExperience;
+    private bool _hasSavedPosition;
     private StandardMaterial3D _groundMaterial = null!;
     private StaticBody3D _terrainBody = null!;
     private StaticBody3D _cityFloor = null!;
@@ -49,6 +57,7 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         ReadLaunchArguments();
+        LoadGame();
         BuildEnvironment();
         _player = new Player { Name = _playerName };
         AddChild(_player);
@@ -79,6 +88,11 @@ public partial class Main : Node3D
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (input is InputEventKey saveKey && saveKey.Pressed && !saveKey.Echo && saveKey.Keycode == Key.S && saveKey.CtrlPressed)
+        {
+            SaveGame(true);
+            return;
+        }
         if (input is not InputEventKey key || !key.Pressed || key.Echo) return;
         if (key.Keycode >= Key.Key1 && key.Keycode <= Key.Key6)
             SetDimension((int)key.Keycode - (int)Key.Key1);
@@ -117,12 +131,15 @@ public partial class Main : Node3D
         }
     }
 
-    public void OnCrateDestroyed(int reward)
+    public void OnCrateDestroyed(string crateId, int reward)
     {
+        _brokenCrates.Add(crateId);
         _credits += reward;
         _cratesDestroyed++;
-        _story.Text = $"CAJA ROTA · +{reward} créditos. Busca las otras cajas antes del jefe.";
+        _player.AwardExperience(15);
+        _story.Text = $"CAJA ROTA · +{reward} créditos · +15 XP.";
         RefreshHud();
+        SaveGame(false);
     }
 
     public void Notify(string message)
@@ -131,6 +148,48 @@ public partial class Main : Node3D
         _story.Text = message;
         RefreshHud();
     }
+
+    private void LoadGame()
+    {
+        var file = new ConfigFile();
+        if (file.Load("user://nexus-save.cfg") != Error.Ok) return;
+        _savedDimension = Mathf.Clamp(file.GetValue("state","dimension",0).AsInt32(),0,5);
+        _launchDimension = _savedDimension;
+        _credits = Math.Max(0,file.GetValue("state","credits",0).AsInt32());
+        _cratesDestroyed = Math.Max(0,file.GetValue("state","crates_destroyed",0).AsInt32());
+        _savedPlayerHealth = Math.Max(1,file.GetValue("state","player_health",100).AsInt32());
+        _savedEnemyHealth = Math.Max(0,file.GetValue("state","enemy_health",100).AsInt32());
+        _savedPlayerLevel = Math.Max(1,file.GetValue("state","player_level",1).AsInt32());
+        _savedPlayerExperience = Math.Max(0,file.GetValue("state","player_experience",0).AsInt32());
+        if (file.HasSectionKey("state","player_position"))
+        {
+            _savedPlayerPosition = file.GetValue("state","player_position",Vector3.Zero).AsVector3();
+            _hasSavedPosition = true;
+        }
+        foreach (string id in file.GetValue("state","broken_crates","").AsString().Split('|',StringSplitOptions.RemoveEmptyEntries)) _brokenCrates.Add(id);
+        foreach (string name in file.GetValue("state","tamed","").AsString().Split('|',StringSplitOptions.RemoveEmptyEntries)) _tamedCreatures.Add(name);
+    }
+
+    private void SaveGame(bool showMessage)
+    {
+        if (_player == null || !GodotObject.IsInstanceValid(_player) || _enemy == null || !GodotObject.IsInstanceValid(_enemy)) return;
+        var file = new ConfigFile();
+        file.SetValue("state","dimension",_dimension);
+        file.SetValue("state","player_name",_playerName);
+        file.SetValue("state","player_position",_player.GlobalPosition);
+        file.SetValue("state","player_health",_player.Health);
+        file.SetValue("state","player_level",_player.Level);
+        file.SetValue("state","player_experience",_player.Experience);
+        file.SetValue("state","enemy_health",_enemy.Health);
+        file.SetValue("state","credits",_credits);
+        file.SetValue("state","crates_destroyed",_cratesDestroyed);
+        file.SetValue("state","broken_crates",string.Join("|",_brokenCrates));
+        file.SetValue("state","tamed",string.Join("|",_tamedCreatures));
+        Error error = file.Save("user://nexus-save.cfg");
+        if (showMessage && _story != null) _story.Text = error == Error.Ok ? "PARTIDA GUARDADA · Dimensión, posición y nivel registrados." : "No se pudo guardar la partida.";
+    }
+
+    public override void _ExitTree() => SaveGame(false);
 
     private void SetDimension(int index)
     {
@@ -154,14 +213,25 @@ public partial class Main : Node3D
         _player.GlobalPosition = PlayerSpawnPosition;
         _player.Velocity = Vector3.Zero;
         _enemy.ResetForDimension(EnemySpawnPosition, d.Accent, _dimension, SelectedCreaturePath());
+        if (_hasSavedPosition && _savedDimension == _dimension)
+        {
+            _player.GlobalPosition = _savedPlayerPosition;
+            _player.RestoreProgress(_savedPlayerLevel,_savedPlayerExperience);
+            _player.RestoreHealth(_savedPlayerHealth);
+            _enemy.RestoreHealth(_savedEnemyHealth);
+            _chapterComplete = _savedEnemyHealth <= 0;
+        }
         RefreshHud();
+    }
+
+        SaveGame(false);
     }
 
     public void RefreshHud()
     {
         var d = Dimensions[_dimension];
         string objective = _dimension == 0 ? $"   ¤ {_credits} créditos · cajas {_cratesDestroyed}/4 · JEFE {_enemy.Health}/{_enemy.MaxHealth} HP" : "";
-        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ 100    {d.Chapter}{objective}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · C catálogo · RePág/AvPág cambiar criatura · 1–6 dimensiones";
+_status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ {_player.Health}/{_player.MaxHealth} · NIV {_player.Level} · XP {_player.Experience}/{_player.ExperienceForNextLevel}    {d.Chapter}{objective}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · Ctrl+S guardar · C catálogo · 1–6 dimensiones";
         _story.Text = _chapterComplete ? $"CAPÍTULO COMPLETADO · {d.Story}" : d.Story;
         _catalog.Text = BuildCatalogText();
     }
@@ -357,8 +427,18 @@ public Vector3 PlayerSpawnPosition => _dimension == 0 ? new Vector3(0,0.22f,8f) 
         city.Scale = Vector3.One * 0.20f;
         city.Position = new Vector3(0,0.20f,0);
         _landmarks.AddChild(city);
-        foreach (Vector3 position in new[] { new Vector3(-4f,0.22f,-4f), new Vector3(4f,0.22f,-4f), new Vector3(-4f,0.22f,-13f), new Vector3(4f,0.22f,-13f) })
-            _landmarks.AddChild(new LootCrate { Position = position });
+        var crateSpawns = new[]
+        {
+            ("supplies-01", new Vector3(-4f,0.22f,-4f)), ("supplies-02", new Vector3(4f,0.22f,-4f)),
+            ("supplies-03", new Vector3(-4f,0.22f,-13f)), ("supplies-04", new Vector3(4f,0.22f,-13f))
+        };
+        foreach (var spawn in crateSpawns)
+        {
+            var crate = new LootCrate { SaveId=spawn.Item1, Position=spawn.Item2 };
+            if (_brokenCrates.Contains(crate.SaveId)) crate.RestoreBroken();
+            _landmarks.AddChild(crate);
+        }
+
         AddPortal(new Vector3(0,0.20f,-19f), new StandardMaterial3D { AlbedoColor=d.Accent,EmissionEnabled=true,Emission=d.Accent*0.7f,Metallic=0.25f });
         _landmarks.AddChild(new Label3D { Text="DISTRITO NEXUS · CABALLERO DEL UMBRAL",Position=new Vector3(0,8f,-18f),FontSize=28,PixelSize=0.009f,Modulate=d.Accent,Billboard=BaseMaterial3D.BillboardModeEnum.Enabled });
         return true;
