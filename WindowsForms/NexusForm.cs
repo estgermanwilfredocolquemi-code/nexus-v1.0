@@ -706,7 +706,7 @@ internal sealed class NexusForm : Form
         if (!File.Exists(assembly)) return false;
         DateTime built = File.GetLastWriteTimeUtc(assembly);
         string[] sources = Directory.GetFiles(Path.Combine(project, "Scripts"), "*.cs")
-            .Concat(new[] { Path.Combine(project, "NEXUS.Godot.csproj"), Path.Combine(project, "project.godot"), Path.Combine(project, "Scenes", "Main.tscn") });
+            .Concat(new[] { Path.Combine(project, "NEXUS.Godot.csproj"), Path.Combine(project, "project.godot"), Path.Combine(project, "Scenes", "Main.tscn") }).ToArray();
         return sources.All(File.Exists) && sources.All(path => File.GetLastWriteTimeUtc(path) <= built);
     }
 
