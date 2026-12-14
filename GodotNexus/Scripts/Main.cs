@@ -119,8 +119,8 @@ public partial class Main : Node3D
                     if (!_tamedCreatures.Contains(species)) _tamedCreatures.Add(species);
                     _enemy.MarkTamed();
                     _chapterComplete = true;
-                    RefreshHud();
-                }
+        RefreshHud();
+        _story.Text = message;
             }
             else if (_player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
             {
@@ -137,8 +137,8 @@ public partial class Main : Node3D
         _credits += reward;
         _cratesDestroyed++;
         _player.AwardExperience(15);
-        _story.Text = $"CAJA ROTA · +{reward} créditos · +15 XP.";
         RefreshHud();
+        _story.Text = $"CAJA ROTA · +{reward} créditos · +15 XP.";
         SaveGame(false);
     }
 
@@ -163,6 +163,7 @@ public partial class Main : Node3D
         var file = new ConfigFile();
         if (file.Load("user://nexus-save.cfg") != Error.Ok) return;
         _savedDimension = Mathf.Clamp(file.GetValue("state","dimension",0).AsInt32(),0,5);
+        _playerName = file.GetValue("state","player_name",_playerName).AsString();
         _launchDimension = _savedDimension;
         _credits = Math.Max(0,file.GetValue("state","credits",0).AsInt32());
         _cratesDestroyed = Math.Max(0,file.GetValue("state","crates_destroyed",0).AsInt32());
