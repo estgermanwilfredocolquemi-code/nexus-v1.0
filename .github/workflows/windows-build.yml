@@ -41,3 +41,12 @@ jobs:
           $godot = $env:GODOT4 -replace '^/([a-zA-Z])/', '$1:/'
           if (-not (Test-Path -LiteralPath $godot)) { throw "Godot executable not found: $godot" }
           & $godot --headless --path GodotNexus --editor --build-solutions --quit
+      - name: Load all six worlds headlessly
+        shell: pwsh
+        run: |
+          $godot = $env:GODOT4 -replace '^/([a-zA-Z])/', '$1:/'
+          for ($world = 0; $world -lt 6; $world++) {
+            Write-Host "Loading NEXUS dimension $($world + 1)/6"
+            & $godot --headless --path GodotNexus --quit-after 5 -- --world $world --name NEXUS_CI
+            if ($LASTEXITCODE -ne 0) { throw "Godot failed to load dimension $($world + 1)." }
+          }
