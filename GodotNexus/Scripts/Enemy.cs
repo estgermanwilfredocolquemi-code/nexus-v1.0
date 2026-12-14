@@ -25,11 +25,11 @@ public partial class Enemy : CharacterBody3D
         _bodyMaterial=CreatureModels.Build(_model,0,_baseColor);
     }
 
-    public void ResetForDimension(Vector3 position,Color accent,int dimension)
+    public void ResetForDimension(Vector3 position,Color accent,int dimension,string? selectedModelPath = null)
     {
         _health=100; _attackWait=0.7; GlobalPosition=position; Velocity=Vector3.Zero; _model.Visible=true;
         _dimension=dimension; _baseColor=accent.Darkened(0.50f);
-        _bodyMaterial=CreatureModels.Build(_model,dimension,_baseColor);
+        _bodyMaterial=CreatureModels.Build(_model,dimension,_baseColor,selectedModelPath);
         _animationPlayer = CreatureModels.FindAnimationPlayer(_model);
         _currentAnimation = "";
         PlayAnimation("Idle");
