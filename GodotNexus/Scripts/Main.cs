@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -201,7 +202,7 @@ public partial class Main : Node3D
 
     private static void AddTerrainVertex(SurfaceTool surface, Vector3 position, Vector2 uv, float tone)
     {
-        surface.SetUv(uv);
+        surface.SetUV(uv);
         surface.SetColor(new Color(tone, tone, tone, 1f));
         surface.AddVertex(position);
     }
