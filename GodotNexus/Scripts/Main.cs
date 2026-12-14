@@ -118,10 +118,7 @@ public partial class Main : Node3D
                     string species = CreatureDisplayName();
                     if (!_tamedCreatures.Contains(species)) _tamedCreatures.Add(species);
                     _enemy.MarkTamed();
-                    _chapterComplete = true;
-        RefreshHud();
-                    SaveGame(false);
-        _story.Text = message;
+                    Notify($"🐾 {species} domesticado y guardado en tu catálogo.");
             }
             else if (_player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
             {
