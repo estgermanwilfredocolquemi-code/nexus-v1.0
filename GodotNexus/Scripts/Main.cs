@@ -222,8 +222,7 @@ public partial class Main : Node3D
             _chapterComplete = _savedEnemyHealth <= 0;
         }
         RefreshHud();
-    }
-
+        RefreshHud();
         SaveGame(false);
     }
 
@@ -231,7 +230,7 @@ public partial class Main : Node3D
     {
         var d = Dimensions[_dimension];
         string objective = _dimension == 0 ? $"   ¤ {_credits} créditos · cajas {_cratesDestroyed}/4 · JEFE {_enemy.Health}/{_enemy.MaxHealth} HP" : "";
-_status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ {_player.Health}/{_player.MaxHealth} · NIV {_player.Level} · XP {_player.Experience}/{_player.ExperienceForNextLevel}    {d.Chapter}{objective}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · Ctrl+S guardar · C catálogo · 1–6 dimensiones";
+        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ {_player.Health}/{_player.MaxHealth} · NIV {_player.Level} · XP {_player.Experience}/{_player.ExperienceForNextLevel}    {d.Chapter}{objective}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · Ctrl+S guardar · C catálogo · 1–6 dimensiones";
         _story.Text = _chapterComplete ? $"CAPÍTULO COMPLETADO · {d.Story}" : d.Story;
         _catalog.Text = BuildCatalogText();
     }
