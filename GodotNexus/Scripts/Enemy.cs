@@ -12,6 +12,8 @@ public partial class Enemy : CharacterBody3D
     private double _attackWait=0.7;
     private Node3D _model=null!;
 
+    public int Health => _health;
+
     public override void _Ready()
     {
         AddToGroup("enemies");
@@ -27,6 +29,15 @@ public partial class Enemy : CharacterBody3D
         _dimension=dimension; _baseColor=accent.Darkened(0.50f);
         _bodyMaterial=CreatureModels.Build(_model,dimension,_baseColor);
         CollisionLayer=1; CollisionMask=1;
+    }
+
+    public void MarkTamed()
+    {
+        _health = 0;
+        _model.Visible = false;
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        Velocity = Vector3.Zero;
     }
 
     public override void _PhysicsProcess(double delta)
