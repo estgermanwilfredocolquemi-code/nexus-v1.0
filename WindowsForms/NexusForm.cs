@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
@@ -616,7 +617,81 @@ internal sealed class NexusForm : Form
         }
     }
 
-    private void StartAdventure(AdventureGameControl.SaveData saved, int world)
+    private async void StartAdventure(AdventureGameControl.SaveData saved, int world)
+    {
+        // New expeditions use the Godot 3D game. Old saves/classic mode remain available
+        // through their existing Windows Forms screens.
+        if (saved != null || classicMode)
+        {
+            StartFormsAdventure(saved, world);
+            return;
+        }
+
+        AcceptButton = null;
+        selectedWorld = Math.Clamp(world, 1, 6);
+        string project = FindGodotProject();
+        string godot = FindGodotExecutable();
+        if (project == null || godot == null)
+        {
+            MessageBox.Show(
+                "No se encontró el proyecto Godot o Godot 4.8 .NET.\r\n\r\n" +
+                "Instala la versión .NET (Mono) de Godot 4.8 o define NEXUS_GODOT_EXE " +
+                "con la ruta del ejecutable. Se conserva el menú; no se abrirá el renderizador antiguo.",
+                "NEXUS · falta Godot", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        UseWaitCursor = true;
+        try
+        {
+            var build = new ProcessStartInfo(godot)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            build.ArgumentList.Add("--headless");
+            build.ArgumentList.Add("--editor");
+            build.ArgumentList.Add("--path");
+            build.ArgumentList.Add(project);
+            build.ArgumentList.Add("--build-solutions");
+            build.ArgumentList.Add("--quit");
+
+            using var compiler = Process.Start(build);
+            if (compiler == null) throw new InvalidOperationException("No se pudo iniciar Godot para compilar el proyecto.");
+            string stdout = await compiler.StandardOutput.ReadToEndAsync();
+            string stderr = await compiler.StandardError.ReadToEndAsync();
+            await compiler.WaitForExitAsync();
+            if (compiler.ExitCode != 0)
+                throw new InvalidOperationException("La compilación de Godot falló.\r\n" +
+                    (string.IsNullOrWhiteSpace(stderr) ? stdout : stderr));
+
+            var game = new ProcessStartInfo(godot) { UseShellExecute = false, WorkingDirectory = project };
+            game.ArgumentList.Add("--path"); game.ArgumentList.Add(project);
+            game.ArgumentList.Add("--"); game.ArgumentList.Add("--name"); game.ArgumentList.Add(explorerName);
+            game.ArgumentList.Add("--world"); game.ArgumentList.Add((selectedWorld - 1).ToString());
+            game.ArgumentList.Add("--character"); game.ArgumentList.Add(selectedCharacter.ToString());
+            var running = Process.Start(game);
+            if (running == null) throw new InvalidOperationException("Godot compiló, pero no inició la partida.");
+            WindowState = FormWindowState.Minimized;
+            running.EnableRaisingEvents = true;
+            running.Exited += (_, _) =>
+            {
+                if (!IsDisposed && IsHandleCreated)
+                    BeginInvoke(new Action(() => { WindowState = FormWindowState.Normal; ShowHub(); }));
+                running.Dispose();
+            };
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("No se pudo iniciar la expedición 3D.\r\n\r\n" + ex.Message,
+                "NEXUS · error de inicio", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally { UseWaitCursor = false; }
+    }
+
+    private void StartFormsAdventure(AdventureGameControl.SaveData saved, int world)
     {
         AcceptButton = null;
         selectedWorld = Math.Clamp(world, 1, 6);
@@ -627,6 +702,37 @@ internal sealed class NexusForm : Form
         KeyDown += ForwardAdventureKey;
         ReplacePage(adventure);
         adventure.FocusGame();
+    }
+
+    private static string FindGodotProject()
+    {
+        var starts = new[] { AppContext.BaseDirectory, Environment.CurrentDirectory,
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
+        foreach (string start in starts)
+        {
+            var directory = new DirectoryInfo(start);
+            for (int depth = 0; directory != null && depth < 9; depth++, directory = directory.Parent)
+            {
+                string candidate = Path.Combine(directory.FullName, "GodotNexus", "project.godot");
+                if (File.Exists(candidate)) return Path.GetDirectoryName(candidate);
+            }
+        }
+        return null;
+    }
+
+    private static string FindGodotExecutable()
+    {
+        string configured = Environment.GetEnvironmentVariable("NEXUS_GODOT_EXE");
+        var candidates = new[]
+        {
+            configured,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Codex", "NEXUS-Entrega", "GodotPortable", "Godot_v4.8-stable_mono_win64", "Godot_v4.8-stable_mono_win64.exe"),
+            Path.Combine(AppContext.BaseDirectory, "Godot_v4.8-stable_mono_win64.exe"),
+            Path.Combine(AppContext.BaseDirectory, "Godot.exe")
+        };
+        foreach (string candidate in candidates)
+            if (!string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate)) return candidate;
+        return null;
     }
 
     private void ForwardAdventureKey(object sender, KeyEventArgs e) => activeAdventure?.ProcessGameKey(e);
