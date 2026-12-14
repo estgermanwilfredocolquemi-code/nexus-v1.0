@@ -7,6 +7,11 @@ namespace Nexus.GodotGame;
 public partial class Main : Node3D
 {
     private sealed record Dimension(string Name, string Chapter, string Story, Color Sky, Color Ground, Color Light, Color Accent, string Landmark);
+    private static readonly string[] ZombieModels = { "zombie-walker", "zombie-woman", "zombie-brute", "zombie-soldier" };
+    private static readonly string[] DinosaurModels = { "tyrannosaurus-rex", "triceratops", "stegosaurus", "brachiosaurus", "ankylosaurus", "parasaurolophus", "velociraptor", "pteranodon" };
+    private int _selectedZombie;
+    private int _selectedDinosaur = 6;
+
     private static readonly Dimension[] Dimensions =
     {
         new("TIERRA SALVAJE", "I · La primera cicatriz", "Las huellas gigantes rodean un portal recién abierto. Encuentra quién lo despertó.", new(0.30f,0.49f,0.60f), new(0.16f,0.23f,0.15f), new(1f,0.82f,0.62f), new(0.28f,0.78f,0.34f), "BOSQUE ANCESTRAL"),
@@ -76,6 +81,10 @@ public partial class Main : Node3D
             _catalog.Visible = !_catalog.Visible;
             RefreshHud();
         }
+        else if ((key.Keycode == Key.PageUp || key.Keycode == Key.PageDown) && (_dimension == 1 || _dimension == 4))
+        {
+            CycleCreature(key.Keycode == Key.PageDown ? 1 : -1);
+        }
         else if (key.Keycode == Key.Escape)
             Input.MouseMode = Input.MouseMode == Input.MouseModeEnum.Captured ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         else if (key.Keycode == Key.E)
@@ -123,14 +132,14 @@ public partial class Main : Node3D
         BuildLandmark(d);
         _player.GlobalPosition = PlayerSpawnPosition;
         _player.Velocity = Vector3.Zero;
-        _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension);
+        _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension, SelectedCreaturePath());
         RefreshHud();
     }
 
     private void RefreshHud()
     {
         var d = Dimensions[_dimension];
-        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ 100    {d.Chapter}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · C catálogo · 1–6 dimensiones";
+        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ 100    {d.Chapter}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · C catálogo · RePág/AvPág cambiar criatura · 1–6 dimensiones";
         _story.Text = _chapterComplete ? $"CAPÍTULO COMPLETADO · {d.Story}" : d.Story;
         _catalog.Text = BuildCatalogText();
     }
@@ -139,13 +148,31 @@ public partial class Main : Node3D
     {
         string worldEntry = _dimension switch
         {
-            1 => "Zona zombi · activo: Zombie Walker. Variantes GLB: Walker, Woman, Brute y Soldier.",
-            4 => "Era Jurásica · activo: Velociraptor. Catálogo GLB: T. rex, Triceratops, Stegosaurus, Brachiosaurus, Ankylosaurus, Parasaurolophus, Velociraptor y Pteranodon.",
+            1 => $"Zona zombi · activo: {ZombieModels[_selectedZombie]}. Catálogo: {string.Join(", ", ZombieModels)}.",
+            4 => $"Era Jurásica · activo: {DinosaurModels[_selectedDinosaur]}. Catálogo: {string.Join(", ", DinosaurModels)}.",
             5 => "Reino dracónico · criatura original de NEXUS. Los modelos oficiales de películas no están incluidos.",
             _ => "Catálogo de especies disponible en los mundos jurásico y zombi."
         };
         string companions = _tamedCreatures.Count == 0 ? "Ninguna criatura domesticada" : string.Join(", ", _tamedCreatures);
-        return $"REGISTRO DE CRIATURAS\n{worldEntry}\nCompañeros: {companions}\nAcércate, reduce la salud del objetivo y pulsa E para domesticar.";
+        return $"REGISTRO DE CRIATURAS · Usa RePág/AvPág para cambiar el modelo\n{worldEntry}\nCompañeros: {companions}\nAcércate, reduce la salud del objetivo y pulsa E para domesticar.";
+    }
+
+    private string SelectedCreaturePath()
+    {
+        if (_dimension == 1) return $"res://Assets/Models/Zombies/{ZombieModels[_selectedZombie]}.glb";
+        if (_dimension == 4) return $"res://Assets/Models/Dinosaurs/{DinosaurModels[_selectedDinosaur]}.glb";
+        return string.Empty;
+    }
+
+    private void CycleCreature(int delta)
+    {
+        if (_dimension == 1)
+            _selectedZombie = (_selectedZombie + delta + ZombieModels.Length) % ZombieModels.Length;
+        else if (_dimension == 4)
+            _selectedDinosaur = (_selectedDinosaur + delta + DinosaurModels.Length) % DinosaurModels.Length;
+        var d = Dimensions[_dimension];
+        _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension, SelectedCreaturePath());
+        RefreshHud();
     }
 
     private void ReadLaunchArguments()
