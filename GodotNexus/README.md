@@ -7,7 +7,7 @@ Este proyecto añade una ruta jugable en Godot 4.8 .NET y conserva la aplicació
 - Cámara en tercera persona con control de ratón, carrera continua con WASD, salto, esquiva con breve invulnerabilidad y combo de tres golpes.
 - Personaje construido por partes articuladas con silueta, ropa por capas, rostro, equipo y ciclo básico de caminata/carrera/ataque.
 - Primera dimensión urbana: distrito 3D texturizado, 65 coches aparcados y 18 coches de escena estáticos, farolas, casas y calles. El suelo tiene colisión de recorrido; los edificios aún no bloquean el paso.\n- Cuatro cajas rompibles dan 25 créditos cada una. El Caballero del Umbral tiene 420 HP y avisa su golpe pesado antes de atacar; esquiva durante el aviso para evitar el daño.
-- Seis dimensiones seleccionables con teclas 1–6: Tierra Salvaje, Reino Dracónico, Congelación, Era Jurásica, Ciudad Nexus y El Umbral. Cada una cambia cielo, terreno, luz, color y silueta del paisaje.
+- Seis dimensiones seleccionables con teclas 1–6: Ciudad Nexus, Zona Zombi, Congelación, El Umbral, Era Jurásica y Reino Dracónico. Cada una cambia cielo, terreno, luz, color y silueta del paisaje.
 - Seis capítulos con objetivo breve; E interactúa con el Vigía o intenta domesticar la criatura de las dimensiones naturales.
 - Catálogo integrado: 31 especies de dinosaurios y un Pteranodon volador, 12 dragones originales y 11 variantes de zombis con ropa distinta; el Brute no se incluye.
 
