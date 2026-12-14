@@ -19,3 +19,22 @@ jobs:
           dotnet-version: 10.0.x
       - name: Restore and build
         run: dotnet build WindowsForms/NEXUS-WindowsForms.csproj --configuration Release
+
+  godot-build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Godot 4.8 .NET editor
+        uses: appsinacup/setup-godot-action@main
+        with:
+          version: 4.8-stable
+          mono: true
+          enable_cache: true
+      - name: Build Godot C# project
+        shell: pwsh
+        run: '& $env:GODOT4 --headless --path GodotNexus --editor --build-solutions --quit'
