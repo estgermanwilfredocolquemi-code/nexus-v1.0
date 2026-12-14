@@ -7,7 +7,7 @@ public partial class Player : CharacterBody3D
 {
     private const float WalkSpeed = 5.2f, RunSpeed = 8.1f, Acceleration = 20f, Gravity = 22f;
     private Node3D _visual = null!, _cameraPivot = null!, _leftArm = null!, _rightArm = null!, _leftLeg = null!, _rightLeg = null!, _torso = null!, _weapon = null!;
-    private float _yaw, _pitch = -0.18f, _attackCooldown, _dodgeTimer, _comboTimer, _attackTime, _walkPhase;
+    private float _yaw, _pitch = -0.18f, _attackCooldown, _dodgeTimer, _invulnerableTimer, _comboTimer, _attackTime, _walkPhase;
     private int _comboStep;
     private bool _attacking;
     private int _health = 100;
@@ -43,7 +43,7 @@ public partial class Player : CharacterBody3D
     public override void _PhysicsProcess(double delta)
     {
         float dt=(float)delta;
-        _attackCooldown=Mathf.Max(0,_attackCooldown-dt); _dodgeTimer=Mathf.Max(0,_dodgeTimer-dt); _comboTimer=Mathf.Max(0,_comboTimer-dt);
+        _attackCooldown=Mathf.Max(0,_attackCooldown-dt); _dodgeTimer=Mathf.Max(0,_dodgeTimer-dt); _invulnerableTimer=Mathf.Max(0,_invulnerableTimer-dt); _comboTimer=Mathf.Max(0,_comboTimer-dt);
         if (_comboTimer<=0) _comboStep=0;
         Vector2 input=Vector2.Zero;
         if (Input.IsKeyPressed(Key.A)) input.X-=1; if (Input.IsKeyPressed(Key.D)) input.X+=1;
@@ -69,6 +69,7 @@ public partial class Player : CharacterBody3D
 
     public void ReceiveHit(int damage)
     {
+        if (_invulnerableTimer > 0f) return;
         _health=Mathf.Max(0,_health-damage);
         if (_health==0)
         {
@@ -92,8 +93,10 @@ public partial class Player : CharacterBody3D
     {
         foreach (var node in GetTree().GetNodesInGroup("enemies"))
             if (node is Enemy enemy && GlobalPosition.DistanceTo(enemy.GlobalPosition)<2.6f) enemy.TakeDamage(_comboStep==3?40:25);
+        foreach (var node in GetTree().GetNodesInGroup("breakables"))
+            if (node is LootCrate crate && GlobalPosition.DistanceTo(crate.GlobalPosition)<2.8f) crate.Hit();
     }
-    private void StartDodge() { if (_dodgeTimer>0)return; _dodgeTimer=0.28f; _attackCooldown=Mathf.Max(_attackCooldown,0.2f); }
+    private void StartDodge() { if (_dodgeTimer>0)return; _dodgeTimer=0.30f; _invulnerableTimer=0.72f; _attackCooldown=Mathf.Max(_attackCooldown,0.2f); }
 
     private void Animate(float dt,bool moving,bool running)
     {
