@@ -7,10 +7,12 @@ namespace Nexus.GodotGame;
 public partial class Main : Node3D
 {
     private sealed record Dimension(string Name, string Chapter, string Story, Color Sky, Color Ground, Color Light, Color Accent, string Landmark);
-    private static readonly string[] ZombieModels = { "zombie-walker", "zombie-woman", "zombie-brute", "zombie-soldier" };
-    private static readonly string[] DinosaurModels = { "tyrannosaurus-rex", "triceratops", "stegosaurus", "brachiosaurus", "ankylosaurus", "parasaurolophus", "velociraptor", "pteranodon" };
+    private static readonly string[] ZombieModels = { "zombie-walker", "zombie-woman", "zombie-runner", "zombie-crawler", "zombie-worker", "zombie-nurse", "zombie-soldier", "zombie-office-worker", "zombie-rotten", "zombie-bloated", "zombie-prisoner" };
+    private static readonly string[] DinosaurModels = { "tyrannosaurus-rex", "triceratops", "stegosaurus", "brachiosaurus", "ankylosaurus", "parasaurolophus", "velociraptor", "styracosaurus", "iguanodon", "diplodocus", "edmontosaurus", "corythosaurus", "pachycephalosaurus", "kentrosaurus", "edmontonia", "amargasaurus", "therizinosaurus", "protoceratops", "psittacosaurus", "spinosaurus", "allosaurus", "carnotaurus", "giganotosaurus", "utahraptor", "dilophosaurus", "baryonyx", "ceratosaurus", "deinonychus", "albertosaurus", "microraptor", "compsognathus", "pteranodon" };
+    private static readonly string[] DragonModels = { "fire-dragon", "ice-dragon", "wyvern", "eastern-dragon", "saddled-drake", "sleeping-dragon", "shadow-dragon", "three-headed-hydra", "forest-dragon", "sea-dragon", "bone-dragon", "dragon-hatchling" };
     private int _selectedZombie;
     private int _selectedDinosaur = 6;
+    private int _selectedDragon;
 
     private static readonly Dimension[] Dimensions =
     {
@@ -81,7 +83,7 @@ public partial class Main : Node3D
             _catalog.Visible = !_catalog.Visible;
             RefreshHud();
         }
-        else if ((key.Keycode == Key.Pageup || key.Keycode == Key.Pagedown) && (_dimension == 1 || _dimension == 4))
+        else if ((key.Keycode == Key.Pageup || key.Keycode == Key.Pagedown) && (_dimension == 1 || _dimension == 4 || _dimension == 5))
         {
             CycleCreature(key.Keycode == Key.Pagedown ? 1 : -1);
         }
@@ -95,7 +97,7 @@ public partial class Main : Node3D
                     _story.Text = "La criatura está alerta. Debilítala antes de intentar ganarte su confianza.";
                 else
                 {
-                    string species = _dimension == 4 ? "Raptor del Valle" : "Dragón de las Brumas";
+                    string species = CreatureDisplayName();
                     if (!_tamedCreatures.Contains(species)) _tamedCreatures.Add(species);
                     _enemy.MarkTamed();
                     _chapterComplete = true;
@@ -149,8 +151,8 @@ public partial class Main : Node3D
         string worldEntry = _dimension switch
         {
             1 => $"Zona zombi · activo: {ZombieModels[_selectedZombie]}. Catálogo: {string.Join(", ", ZombieModels)}.",
-            4 => $"Era Jurásica · activo: {DinosaurModels[_selectedDinosaur]}. Catálogo: {string.Join(", ", DinosaurModels)}.",
-            5 => "Reino dracónico · criatura original de NEXUS. Los modelos oficiales de películas no están incluidos.",
+            4 => $"Era Jurásica · {_selectedDinosaur + 1}/{DinosaurModels.Length}: {DinosaurModels[_selectedDinosaur]}. Especies: {string.Join(", ", DinosaurModels)}.",
+            5 => $"Reino dracónico · {_selectedDragon + 1}/{DragonModels.Length}: {DragonModels[_selectedDragon]}. Catálogo original: {string.Join(", ", DragonModels)}.",
             _ => "Catálogo de especies disponible en los mundos jurásico y zombi."
         };
         string companions = _tamedCreatures.Count == 0 ? "Ninguna criatura domesticada" : string.Join(", ", _tamedCreatures);
@@ -161,6 +163,7 @@ public partial class Main : Node3D
     {
         if (_dimension == 1) return $"res://Assets/Models/Zombies/{ZombieModels[_selectedZombie]}.glb";
         if (_dimension == 4) return $"res://Assets/Models/Dinosaurs/{DinosaurModels[_selectedDinosaur]}.glb";
+        if (_dimension == 5) return $"res://Assets/Models/Dragons/{DragonModels[_selectedDragon]}.glb";
         return string.Empty;
     }
 
@@ -170,9 +173,17 @@ public partial class Main : Node3D
             _selectedZombie = (_selectedZombie + delta + ZombieModels.Length) % ZombieModels.Length;
         else if (_dimension == 4)
             _selectedDinosaur = (_selectedDinosaur + delta + DinosaurModels.Length) % DinosaurModels.Length;
+        else if (_dimension == 5)
+            _selectedDragon = (_selectedDragon + delta + DragonModels.Length) % DragonModels.Length;
         var d = Dimensions[_dimension];
         _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension, SelectedCreaturePath());
         RefreshHud();
+    }
+
+    private string CreatureDisplayName()
+    {
+        string slug = _dimension == 4 ? DinosaurModels[_selectedDinosaur] : DragonModels[_selectedDragon];
+        return slug.Replace("-", " ").ToUpperInvariant();
     }
 
     private void ReadLaunchArguments()
