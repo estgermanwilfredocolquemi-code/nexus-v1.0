@@ -11,6 +11,8 @@ public partial class Enemy : CharacterBody3D
     private Color _baseColor=new(0.48f,0.19f,0.12f);
     private double _attackWait=0.7;
     private Node3D _model=null!;
+    private AnimationPlayer? _animationPlayer;
+    private string _currentAnimation = "";
 
     public int Health => _health;
 
@@ -28,6 +30,9 @@ public partial class Enemy : CharacterBody3D
         _health=100; _attackWait=0.7; GlobalPosition=position; Velocity=Vector3.Zero; _model.Visible=true;
         _dimension=dimension; _baseColor=accent.Darkened(0.50f);
         _bodyMaterial=CreatureModels.Build(_model,dimension,_baseColor);
+        _animationPlayer = CreatureModels.FindAnimationPlayer(_model);
+        _currentAnimation = "";
+        PlayAnimation("Idle");
         CollisionLayer=1; CollisionMask=1;
     }
 
@@ -50,9 +55,16 @@ public partial class Enemy : CharacterBody3D
             Velocity=new Vector3(direction.X*2.0f,IsOnFloor()?-0.15f:Velocity.Y-22f*(float)delta,direction.Z*2.0f);
             MoveAndSlide(); LookAt(new Vector3(_player.GlobalPosition.X,GlobalPosition.Y,_player.GlobalPosition.Z));
             _model.Position=new Vector3(0,Mathf.Abs(Mathf.Sin((float)Time.GetTicksMsec()*0.008f))*0.025f,0);
+            PlayAnimation(distance > 5f ? "Run" : "Walk");
         }
+        else PlayAnimation("Idle");
         _attackWait-=delta;
-        if(distance<1.5f&&_attackWait<=0){_attackWait=1.25;if(_player is Player player)player.ReceiveHit(8);}
+        if(distance<1.5f&&_attackWait<=0)
+        {
+            _attackWait=1.25;
+            if (_animationPlayer != null) PlayAnimation("Attack", "Bite");
+            if(_player is Player player)player.ReceiveHit(8);
+        }
     }
 
     public void TakeDamage(int amount)
@@ -67,6 +79,18 @@ public partial class Enemy : CharacterBody3D
             if(root is Main main) main.Notify("VIGÍA VENCIDO · Habla con él de nuevo con E. Usa 1–6 para explorar los seis mundos.");
         }
     }
+    private void PlayAnimation(params string[] preferredNames)
+    {
+        if (_animationPlayer == null) return;
+        foreach (string preferred in preferredNames)
+        foreach (string clip in _animationPlayer.GetAnimationList())
+        {
+            if (!string.Equals(clip, preferred, System.StringComparison.OrdinalIgnoreCase)) continue;
+            if (_currentAnimation != clip) { _animationPlayer.Play(clip); _currentAnimation = clip; }
+            return;
+        }
+    }
+
     private void Part(Mesh mesh,Vector3 position,Material material)
     { _model.AddChild(new MeshInstance3D { Mesh=mesh,Position=position,MaterialOverride=material }); }
 }
