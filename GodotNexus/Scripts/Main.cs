@@ -157,7 +157,7 @@ public partial class Main : Node3D
         RefreshHud();
     }
 
-    private void RefreshHud()
+    public void RefreshHud()
     {
         var d = Dimensions[_dimension];
         string objective = _dimension == 0 ? $"   ¤ {_credits} créditos · cajas {_cratesDestroyed}/4 · JEFE {_enemy.Health}/{_enemy.MaxHealth} HP" : "";
