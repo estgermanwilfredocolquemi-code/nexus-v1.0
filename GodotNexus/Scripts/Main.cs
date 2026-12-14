@@ -142,11 +142,20 @@ public partial class Main : Node3D
         SaveGame(false);
     }
 
+    public void OnBossDefeated()
+    {
+        _player.AwardExperience(250);
+        Notify("CABALLERO DEL UMBRAL DERROTADO · +250 XP. Primera dimensión asegurada.");
+    }
+
+    public void SaveProgress() => SaveGame(false);
+
     public void Notify(string message)
     {
         _chapterComplete = true;
         _story.Text = message;
         RefreshHud();
+        SaveGame(false);
     }
 
     private void LoadGame()
