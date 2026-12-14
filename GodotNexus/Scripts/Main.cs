@@ -192,12 +192,23 @@ public partial class Main : Node3D
         AddChild(ground);
         ground.AddChild(new MeshInstance3D { Name = "MallaDelTerreno", Mesh = terrainMesh });
         ground.AddChild(new CollisionShape3D { Shape = terrainMesh.CreateTrimeshShape() });
+
+        // A solid base remains below the raised terrain so a collision-mesh issue cannot leave the player falling through the world.
+        var safetyFloor = new MeshInstance3D { Name = "PisoBaseVisible", Mesh = new PlaneMesh { Size = new Vector2(size,size) } };
+        safetyFloor.MaterialOverride = _groundMaterial;
+        ground.AddChild(safetyFloor);
+        ground.AddChild(new CollisionShape3D
+        {
+            Name = "ColisionPisoBase",
+            Shape = new BoxShape3D { Size = new Vector3(size,0.5f,size) },
+            Position = new Vector3(0,-0.25f,0)
+        });
         BuildGrass(cells);
     }
 
     private float GroundHeightAt(float x, float z)
     {
-        return _terrainNoise.GetNoise2D(x,z) * 1.65f + _terrainNoise.GetNoise2D(x*2.7f+17f,z*2.7f-9f) * 0.34f;
+        return 1.8f + _terrainNoise.GetNoise2D(x,z) * 1.15f + _terrainNoise.GetNoise2D(x*2.7f+17f,z*2.7f-9f) * 0.22f;
     }
 
     private static void AddTerrainVertex(SurfaceTool surface, Vector3 position, Vector2 uv, float tone)
