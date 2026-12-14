@@ -31,6 +31,31 @@ internal static class CreatureModels
         return ImageTexture.CreateFromImage(image);
     }
 
+    private static bool TryAddModel(Node3D root, string resourcePath, float scale)
+    {
+        if (!ResourceLoader.Exists(resourcePath)) return false;
+        var scene = GD.Load<PackedScene>(resourcePath);
+        if (scene == null) return false;
+        var imported = scene.Instantiate();
+        if (imported is not Node3D model) { imported.QueueFree(); return false; }
+        model.Name = "ImportedLicensedModel";
+        model.Scale = Vector3.One * scale;
+        model.Rotation = new Vector3(0f, Mathf.Pi, 0f);
+        root.AddChild(model);
+        return true;
+    }
+
+    internal static AnimationPlayer? FindAnimationPlayer(Node root)
+    {
+        if (root is AnimationPlayer player) return player;
+        foreach (Node child in root.GetChildren())
+        {
+            var found = FindAnimationPlayer(child);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
     internal static StandardMaterial3D Build(Node3D root, int dimension, Color accent)
     {
         foreach (Node child in root.GetChildren()) child.Free();
@@ -42,10 +67,16 @@ internal static class CreatureModels
         glow.Emission = accent * 0.42f;
         switch (dimension)
         {
-            case 1: BuildInfected(root, hide, hideLight, armor, glow); return hide;
+            case 1:
+                if (!TryAddModel(root, "res://Assets/Models/Zombies/zombie-walker.glb", 1f))
+                    BuildInfected(root, hide, hideLight, armor, glow);
+                return hide;
             case 2: BuildIceWarden(root, hide, hideLight, armor, glow); return hide;
             case 3: BuildSentinel(root, armor, glow); return armor;
-            case 4: BuildRaptor(root, hideLight, armor, glow); return hideLight;
+            case 4:
+                if (!TryAddModel(root, "res://Assets/Models/Dinosaurs/velociraptor.glb", 1.75f))
+                    BuildRaptor(root, hideLight, armor, glow);
+                return hideLight;
             case 5: BuildDragon(root, hide, hideLight, armor, glow); return hide;
             default: BuildRaider(root, hide, hideLight, armor, glow); return hide;
         }
