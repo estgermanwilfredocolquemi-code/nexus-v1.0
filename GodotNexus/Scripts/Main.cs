@@ -182,7 +182,6 @@ public partial class Main : Node3D
     private string SelectedCreaturePath()
     {
         if (_dimension == 0) return "res://Assets/Models/Bosses/plate-armour-knight.glb";
-    {
         if (_dimension == 1) return $"res://Assets/Models/Zombies/{ZombieModels[_selectedZombie]}.glb";
         if (_dimension == 4) return $"res://Assets/Models/Dinosaurs/{DinosaurModels[_selectedDinosaur]}.glb";
         if (_dimension == 5) return $"res://Assets/Models/Dragons/{DragonModels[_selectedDragon]}.glb";
@@ -198,7 +197,7 @@ public partial class Main : Node3D
         else if (_dimension == 5)
             _selectedDragon = (_selectedDragon + delta + DragonModels.Length) % DragonModels.Length;
         var d = Dimensions[_dimension];
-        _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension, SelectedCreaturePath());
+        _enemy.ResetForDimension(EnemySpawnPosition, d.Accent, _dimension, SelectedCreaturePath());
         RefreshHud();
     }
 
@@ -253,7 +252,7 @@ public partial class Main : Node3D
         _groundMaterial = new StandardMaterial3D { AlbedoColor = new Color(0.16f,0.23f,0.15f), Roughness = 0.96f, VertexColorUseAsAlbedo = true };
         terrainMesh.SurfaceSetMaterial(0, _groundMaterial);
         var ground = new StaticBody3D { Name = "TerrenoConRelieve", CollisionLayer = 1, CollisionMask = 1 };
-_terrainBody = ground;
+        _terrainBody = ground;
         AddChild(ground);
         ground.AddChild(new MeshInstance3D { Name = "MallaDelTerreno", Mesh = terrainMesh });
         ground.AddChild(new CollisionShape3D { Shape = terrainMesh.CreateTrimeshShape() });
@@ -345,7 +344,6 @@ public Vector3 PlayerSpawnPosition => _dimension == 0 ? new Vector3(0,0.22f,8f) 
         _landmarks.AddChild(title);
     }
 
-    private void AddTree(Vector3 pos, int seed, Color accent)
     private bool BuildCityScene(Dimension d)
     {
         const string cityPath = "res://Assets/Models/Worlds/san-francisco-hill-district.glb";
@@ -363,6 +361,7 @@ public Vector3 PlayerSpawnPosition => _dimension == 0 ? new Vector3(0,0.22f,8f) 
         _landmarks.AddChild(new Label3D { Text="DISTRITO NEXUS · CABALLERO DEL UMBRAL",Position=new Vector3(0,8f,-18f),FontSize=28,PixelSize=0.009f,Modulate=d.Accent,Billboard=BaseMaterial3D.BillboardModeEnum.Enabled });
         return true;
     }
+    private void AddTree(Vector3 pos, int seed, Color accent)
 
     {
         var tree = new Node3D { Position = pos, Rotation = new Vector3(0, seed*0.71f, 0), Scale = new Vector3(0.82f+(seed%4)*0.13f, 0.82f+(seed%3)*0.18f, 0.82f+(seed%4)*0.13f) };
