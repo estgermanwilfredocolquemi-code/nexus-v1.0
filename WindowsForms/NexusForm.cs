@@ -28,6 +28,7 @@ internal sealed class NexusForm : Form
     private int selectedCharacter = 1;
     private int selectedWorld = 1;
     private bool classicMode;
+    private bool launchingGodot;
     private AdventureGameControl activeAdventure;
     private readonly NexusPersistence persistence = new();
     private volatile bool closing;
@@ -619,6 +620,7 @@ internal sealed class NexusForm : Form
 
     private async void StartAdventure(AdventureGameControl.SaveData saved, int world)
     {
+        if (launchingGodot) return;
         // New expeditions use the Godot 3D game. Old saves/classic mode remain available
         // through their existing Windows Forms screens.
         if (saved != null || classicMode)
@@ -641,7 +643,9 @@ internal sealed class NexusForm : Form
             return;
         }
 
+        launchingGodot = true;
         UseWaitCursor = true;
+        string oldTitle = Text;
         try
         {
             var build = new ProcessStartInfo(godot)
@@ -651,22 +655,27 @@ internal sealed class NexusForm : Form
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
-            build.ArgumentList.Add("--headless");
-            build.ArgumentList.Add("--editor");
-            build.ArgumentList.Add("--path");
-            build.ArgumentList.Add(project);
-            build.ArgumentList.Add("--build-solutions");
-            build.ArgumentList.Add("--quit");
+            if (!IsGodotBuildCurrent(project))
+            {
+                Text = "NEXUS · Preparando el mundo 3D…";
+                build.ArgumentList.Add("--headless");
+                build.ArgumentList.Add("--editor");
+                build.ArgumentList.Add("--path");
+                build.ArgumentList.Add(project);
+                build.ArgumentList.Add("--build-solutions");
+                build.ArgumentList.Add("--quit");
 
-            using var compiler = Process.Start(build);
-            if (compiler == null) throw new InvalidOperationException("No se pudo iniciar Godot para compilar el proyecto.");
-            string stdout = await compiler.StandardOutput.ReadToEndAsync();
-            string stderr = await compiler.StandardError.ReadToEndAsync();
-            await compiler.WaitForExitAsync();
-            if (compiler.ExitCode != 0)
-                throw new InvalidOperationException("La compilación de Godot falló.\r\n" +
-                    (string.IsNullOrWhiteSpace(stderr) ? stdout : stderr));
+                using var compiler = Process.Start(build);
+                if (compiler == null) throw new InvalidOperationException("No se pudo iniciar Godot para compilar el proyecto.");
+                string stdout = await compiler.StandardOutput.ReadToEndAsync();
+                string stderr = await compiler.StandardError.ReadToEndAsync();
+                await compiler.WaitForExitAsync();
+                if (compiler.ExitCode != 0)
+                    throw new InvalidOperationException("La compilación de Godot falló.\\r\\n" +
+                        (string.IsNullOrWhiteSpace(stderr) ? stdout : stderr));
+            }
 
+            Text = "NEXUS · Abriendo dimensión…";
             var game = new ProcessStartInfo(godot) { UseShellExecute = false, WorkingDirectory = project };
             game.ArgumentList.Add("--path"); game.ArgumentList.Add(project);
             game.ArgumentList.Add("--"); game.ArgumentList.Add("--name"); game.ArgumentList.Add(explorerName);
@@ -688,7 +697,17 @@ internal sealed class NexusForm : Form
             MessageBox.Show("No se pudo iniciar la expedición 3D.\r\n\r\n" + ex.Message,
                 "NEXUS · error de inicio", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-        finally { UseWaitCursor = false; }
+        finally { UseWaitCursor = false; Text = oldTitle; launchingGodot = false; }
+    }
+
+    private static bool IsGodotBuildCurrent(string project)
+    {
+        string assembly = Path.Combine(project, ".godot", "mono", "temp", "bin", "Debug", "NEXUS.dll");
+        if (!File.Exists(assembly)) return false;
+        DateTime built = File.GetLastWriteTimeUtc(assembly);
+        string[] sources = Directory.GetFiles(Path.Combine(project, "Scripts"), "*.cs")
+            .Concat(new[] { Path.Combine(project, "NEXUS.Godot.csproj"), Path.Combine(project, "project.godot"), Path.Combine(project, "Scenes", "Main.tscn") });
+        return sources.All(File.Exists) && sources.All(path => File.GetLastWriteTimeUtc(path) <= built);
     }
 
     private void StartFormsAdventure(AdventureGameControl.SaveData saved, int world)
