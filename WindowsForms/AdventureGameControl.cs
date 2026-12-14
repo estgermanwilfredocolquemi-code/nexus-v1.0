@@ -94,7 +94,7 @@ internal sealed class AdventureGameControl : UserControl
     private SaveData data;
     private string mode = "map";
     private bool prologuePending;
-    private string notice = "Explora con WASD o flechas · E interactuar · I inventario · M misiones · Esc pausa";
+    private string notice = "Mantén WASD o flechas · E interactuar · I inventario · M misiones · Esc pausa";
     private EnemyData enemy;
     private Panel overlay;
     private DateTime battleImpactUntil = DateTime.MinValue;
@@ -102,6 +102,8 @@ internal sealed class AdventureGameControl : UserControl
     private bool guarding;
     private int lastMoveX, lastMoveY = -1;
     private float battlePlayerX = -2f, battlePlayerZ = .6f;
+    private readonly HashSet<Keys> heldMovementKeys = new();
+    private readonly System.Windows.Forms.Timer movementTimer = new() { Interval = 115 };
 
     private static readonly string[] Dungeon = [
         "##############", "#....#.......#", "#....#..##...#", "#.......##...#", "###.#........#", "#...#..###...#", "#......#.....#", "#..##........#", "#............#", "##############"];
@@ -122,6 +124,8 @@ internal sealed class AdventureGameControl : UserControl
         string portraitPath = Path.Combine(AppContext.BaseDirectory, portrait);
         if (File.Exists(portraitPath)) { using var image = Image.FromFile(portraitPath); heroPortrait = new Bitmap(image); }
         canvas = new Nexus3DWorldControl(this);
+        movementTimer.Tick += (_, _) => RepeatHeldMovement();
+        Disposed += (_, _) => { movementTimer.Stop(); movementTimer.Dispose(); };
         canvas.MouseDown += (_, _) => canvas.Focus();
         var header = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Color.FromArgb(10, 16, 32) };
         header.Controls.Add(new Label { Text = "N E X U S   //   MULTIVERSO", Dock = DockStyle.Left, Width = 330, ForeColor = Cyan, Font = new Font("Segoe UI", 15, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0) });
@@ -169,7 +173,7 @@ internal sealed class AdventureGameControl : UserControl
         };
         ShowOverlay("CAPÍTULO I · LA PRIMERA FRACTURA", WorldLore[data.World - 1], panel =>
         {
-            var story = new Label { Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 12), Text = $"{origin}\r\n\r\nLa Anomalía está conectando realidades y despertando máquinas que ya no distinguen aliados. Sigue las señales hasta el refugio, escucha a sus habitantes y averigua quién abrió el primer portal.\r\n\r\nWASD o flechas para moverte · E para hablar y usar estructuras · 1–5 durante el combate · M para el diario.", TextAlign = ContentAlignment.MiddleLeft };
+            var story = new Label { Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 12), Text = $"{origin}\r\n\r\nLa Anomalía está conectando realidades y despertando máquinas que ya no distinguen aliados. Sigue las señales hasta el refugio, escucha a sus habitantes y averigua quién abrió el primer portal.\r\n\r\nMantén WASD o flechas para moverte · E para hablar y usar estructuras · 1–5 durante el combate · M para el diario.", TextAlign = ContentAlignment.MiddleLeft };
             panel.Controls.Add(story);
         });
     }
@@ -392,16 +396,20 @@ internal sealed class AdventureGameControl : UserControl
 
     private void HandleKey(KeyEventArgs e)
     {
-        if (overlay != null) { if (e.KeyCode == Keys.Escape) CloseOverlay(); return; }
+        if (overlay != null) { StopMovement(); if (e.KeyCode == Keys.Escape) CloseOverlay(); return; }
+        if (IsMovementKey(e.KeyCode))
+        {
+            if (heldMovementKeys.Add(e.KeyCode)) ApplyHeldMovement();
+            movementTimer.Start();
+            e.SuppressKeyPress = true;
+            return;
+        }
         if (e.KeyCode == Keys.I) { ShowInventory(); e.SuppressKeyPress = true; return; }
         if (e.KeyCode == Keys.C) { ShowCreatureCatalog(); e.SuppressKeyPress = true; return; }
         if (e.KeyCode == Keys.M) { ShowMissions(); e.SuppressKeyPress = true; return; }
         if (e.KeyCode == Keys.Escape) { ShowPause(); e.SuppressKeyPress = true; return; }
         if (mode == "battle")
         {
-            int battleDx = e.KeyCode is Keys.Left or Keys.A ? -1 : e.KeyCode is Keys.Right or Keys.D ? 1 : 0;
-            int battleDz = e.KeyCode is Keys.Up or Keys.W ? -1 : e.KeyCode is Keys.Down or Keys.S ? 1 : 0;
-            if (battleDx != 0 || battleDz != 0) { MoveBattlePlayer(battleDx,battleDz); e.SuppressKeyPress=true; return; }
             if (e.KeyCode is Keys.D1 or Keys.NumPad1) BattleAction(1);
             else if (e.KeyCode is Keys.D2 or Keys.NumPad2) BattleAction(2);
             else if (e.KeyCode is Keys.D3 or Keys.NumPad3) BattleAction(3);
@@ -410,14 +418,8 @@ internal sealed class AdventureGameControl : UserControl
             else if (e.KeyCode is Keys.D6 or Keys.NumPad6) BattleAction(6);
             e.SuppressKeyPress = true; return;
         }
-        int dx = 0, dy = 0;
-        if (e.KeyCode is Keys.Up or Keys.W) dy = -1;
-        else if (e.KeyCode is Keys.Down or Keys.S) dy = 1;
-        else if (e.KeyCode is Keys.Left or Keys.A) dx = -1;
-        else if (e.KeyCode is Keys.Right or Keys.D) dx = 1;
-        else if (e.KeyCode == Keys.E) { Interact(); e.SuppressKeyPress = true; return; }
+        if (e.KeyCode == Keys.E) { Interact(); e.SuppressKeyPress = true; return; }
         else return;
-        MovePlayer(dx, dy); e.SuppressKeyPress = true;
     }
 
     private void MoveBattlePlayer(int dx,int dz)
@@ -429,7 +431,37 @@ internal sealed class AdventureGameControl : UserControl
         canvas.Invalidate();
     }
 
+    private static bool IsMovementKey(Keys key) => key is Keys.W or Keys.A or Keys.S or Keys.D or Keys.Up or Keys.Down or Keys.Left or Keys.Right;
+
+    private void RepeatHeldMovement()
+    {
+        if (overlay != null || FindForm()?.ContainsFocus != true) { StopMovement(); return; }
+        ApplyHeldMovement();
+    }
+
+    private void ApplyHeldMovement()
+    {
+        int dx = (heldMovementKeys.Contains(Keys.D) || heldMovementKeys.Contains(Keys.Right) ? 1 : 0)
+            - (heldMovementKeys.Contains(Keys.A) || heldMovementKeys.Contains(Keys.Left) ? 1 : 0);
+        int dy = (heldMovementKeys.Contains(Keys.S) || heldMovementKeys.Contains(Keys.Down) ? 1 : 0)
+            - (heldMovementKeys.Contains(Keys.W) || heldMovementKeys.Contains(Keys.Up) ? 1 : 0);
+        if (dx == 0 && dy == 0) return;
+        if (mode == "battle") MoveBattlePlayer(dx, dy);
+        else MovePlayer(dx, dy);
+    }
+
+    private void StopMovement()
+    {
+        heldMovementKeys.Clear();
+        movementTimer.Stop();
+    }
+
     internal void ProcessGameKey(KeyEventArgs e) => HandleKey(e);
+    internal void ProcessGameKeyUp(KeyEventArgs e)
+    {
+        if (heldMovementKeys.Remove(e.KeyCode) && heldMovementKeys.Count == 0) movementTimer.Stop();
+    }
+    internal void StopGameMovement() => StopMovement();
     internal void FocusGame() { if (canvas.CanFocus) canvas.Focus(); }
 
     private void MovePlayer(int dx, int dy)
