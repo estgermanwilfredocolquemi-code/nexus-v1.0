@@ -10,7 +10,13 @@ public partial class Player : CharacterBody3D
     private float _yaw, _pitch = -0.18f, _attackCooldown, _dodgeTimer, _invulnerableTimer, _comboTimer, _attackTime, _walkPhase;
     private int _comboStep;
     private bool _attacking;
-    private int _health = 100;
+    private int _health = 100, _maxHealth = 100, _level = 1, _experience;
+    public int Health => _health;
+    public int MaxHealth => _maxHealth;
+    public int Level => _level;
+    public int Experience => _experience;
+    public int ExperienceForNextLevel => _level * 100;
+
     private AnimationPlayer? _modelAnimationPlayer;
     private string _currentModelAnimation = "";
 
@@ -67,13 +73,35 @@ public partial class Player : CharacterBody3D
         Animate(dt,moving,Input.IsKeyPressed(Key.Shift));
     }
 
+    public void RestoreHealth(int health) => _health = Mathf.Clamp(health, 1, _maxHealth);
+
+    public void RestoreProgress(int level, int experience)
+    {
+        _level = Mathf.Max(1, level);
+        _experience = Mathf.Max(0, experience);
+        _maxHealth = 100 + (_level - 1) * 15;
+        _health = Mathf.Min(_health, _maxHealth);
+    }
+
+    public void AwardExperience(int amount)
+    {
+        _experience += Mathf.Max(0, amount);
+        while (_experience >= ExperienceForNextLevel)
+        {
+            _experience -= ExperienceForNextLevel;
+            _level++;
+            _maxHealth += 15;
+            _health = _maxHealth;
+        }
+    }
+
     public void ReceiveHit(int damage)
     {
         if (_invulnerableTimer > 0f) return;
         _health=Mathf.Max(0,_health-damage);
         if (_health==0)
         {
-            _health = 100;
+            _health = _maxHealth;
             var world = GetTree().Root.FindChild("Main", true, false);
             if (world is Main main) GlobalPosition = main.PlayerSpawnPosition;
             else GlobalPosition = new Vector3(0, 2.2f, 4);
