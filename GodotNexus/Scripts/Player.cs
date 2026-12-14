@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace Nexus.GodotGame;
@@ -10,6 +11,8 @@ public partial class Player : CharacterBody3D
     private int _comboStep;
     private bool _attacking;
     private int _health = 100;
+    private AnimationPlayer? _modelAnimationPlayer;
+    private string _currentModelAnimation = "";
 
     public override void _Ready()
     {
@@ -94,6 +97,12 @@ public partial class Player : CharacterBody3D
 
     private void Animate(float dt,bool moving,bool running)
     {
+        if (_modelAnimationPlayer != null)
+        {
+            PlayModelAnimation(!moving ? "Idle" : running ? "Run" : "Walk");
+            _visual.Position = new Vector3(0, IsOnFloor() ? Mathf.Abs(Mathf.Sin(_walkPhase * 2f)) * 0.018f : 0f, 0);
+            return;
+        }
         float intensity=moving&&IsOnFloor()?1f:0f;
         _walkPhase+=dt*(running?14f:9f);
         float stride=Mathf.Sin(_walkPhase)*0.55f*intensity;
@@ -119,6 +128,7 @@ public partial class Player : CharacterBody3D
 
     private void BuildCharacter()
     {
+        if (TryBuildImportedCharacter()) return;
         var skin=Mat(new Color(0.58f,0.36f,0.25f),0.68f);
         var jacket=Mat(new Color(0.08f,0.22f,0.29f),0.76f);
         var cloth=Mat(new Color(0.15f,0.34f,0.39f),0.82f);
@@ -189,8 +199,39 @@ public partial class Player : CharacterBody3D
         _visual.AddChild(sheath);
     }
 
-    private Node3D BuildLimb(string name,Node3D parent,Vector3 position,float radius,float length,Material fabric,Material boot)
+    private bool TryBuildImportedCharacter()
     {
+        const string path = "res://Assets/Models/Characters/casual-man.glb";
+        if (!ResourceLoader.Exists(path)) return false;
+        var scene = GD.Load<PackedScene>(path);
+        if (scene == null) return false;
+        var imported = scene.Instantiate();
+        if (imported is not Node3D model) { imported.QueueFree(); return false; }
+        model.Name = "ExploradorModeloRiggeado";
+        model.Rotation = new Vector3(0f, Mathf.Pi, 0f);
+        _visual.AddChild(model);
+        _modelAnimationPlayer = CreatureModels.FindAnimationPlayer(model);
+        PlayModelAnimation("Idle");
+        return true;
+    }
+
+    private void PlayModelAnimation(string preferred)
+    {
+        if (_modelAnimationPlayer == null) return;
+        foreach (string clip in _modelAnimationPlayer.GetAnimationList())
+        {
+            if (!string.Equals(clip, preferred, StringComparison.OrdinalIgnoreCase)) continue;
+            if (_currentModelAnimation != clip)
+            {
+                _modelAnimationPlayer.Play(clip);
+                _currentModelAnimation = clip;
+            }
+            return;
+        }
+    }
+
+    private Node3D BuildLimb(string name,Node3D parent,Vector3 position,float radius,float length,Material fabric,Material boot)
+{
         var joint=new Node3D { Name=name,Position=position }; parent.AddChild(joint);
         Part(joint,new CapsuleMesh { Radius=radius,Height=length,RadialSegments=20,Rings=10 },new Vector3(0,-length*0.42f,0),fabric);
         Part(joint,new BoxMesh { Size=new Vector3(0.26f,0.14f,0.38f) },new Vector3(0,-length-0.04f,-0.055f),boot);
