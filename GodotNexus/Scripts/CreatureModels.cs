@@ -34,15 +34,53 @@ internal static class CreatureModels
 
     private static float ScaleForModel(string resourcePath)
     {
-        if (resourcePath.Contains("tyrannosaurus-rex", StringComparison.OrdinalIgnoreCase)) return 0.65f;
-        if (resourcePath.Contains("triceratops", StringComparison.OrdinalIgnoreCase)) return 0.72f;
-        if (resourcePath.Contains("stegosaurus", StringComparison.OrdinalIgnoreCase)) return 0.55f;
-        if (resourcePath.Contains("brachiosaurus", StringComparison.OrdinalIgnoreCase)) return 0.18f;
-        if (resourcePath.Contains("ankylosaurus", StringComparison.OrdinalIgnoreCase)) return 1.10f;
-        if (resourcePath.Contains("parasaurolophus", StringComparison.OrdinalIgnoreCase)) return 0.60f;
-        if (resourcePath.Contains("velociraptor", StringComparison.OrdinalIgnoreCase)) return 1.75f;
-        if (resourcePath.Contains("pteranodon", StringComparison.OrdinalIgnoreCase)) return 0.75f;
-        return 1f;
+        string path = resourcePath.ToLowerInvariant();
+        if (path.Contains("/dragons/"))
+        {
+            if (path.Contains("eastern-dragon")) return 0.42f;
+            if (path.Contains("sea-dragon")) return 0.48f;
+            if (path.Contains("hydra")) return 0.40f;
+            if (path.Contains("hatchling")) return 1.6f;
+            if (path.Contains("sleeping-dragon")) return 0.24f;
+            return 0.32f;
+        }
+
+        return path switch
+        {
+            var p when p.Contains("tyrannosaurus-rex") => 0.65f,
+            var p when p.Contains("triceratops") => 0.72f,
+            var p when p.Contains("stegosaurus") => 0.55f,
+            var p when p.Contains("brachiosaurus") => 0.18f,
+            var p when p.Contains("ankylosaurus") => 1.10f,
+            var p when p.Contains("parasaurolophus") => 0.60f,
+            var p when p.Contains("velociraptor") => 1.75f,
+            var p when p.Contains("pteranodon") => 0.75f,
+            var p when p.Contains("diplodocus") => 0.10f,
+            var p when p.Contains("iguanodon") => 0.60f,
+            var p when p.Contains("edmontosaurus") => 0.52f,
+            var p when p.Contains("corythosaurus") => 0.64f,
+            var p when p.Contains("pachycephalosaurus") => 1.00f,
+            var p when p.Contains("kentrosaurus") => 1.05f,
+            var p when p.Contains("edmontonia") => 0.95f,
+            var p when p.Contains("amargasaurus") => 0.60f,
+            var p when p.Contains("therizinosaurus") => 0.40f,
+            var p when p.Contains("protoceratops") => 1.55f,
+            var p when p.Contains("psittacosaurus") => 1.50f,
+            var p when p.Contains("styracosaurus") => 0.90f,
+            var p when p.Contains("spinosaurus") => 0.18f,
+            var p when p.Contains("giganotosaurus") => 0.19f,
+            var p when p.Contains("allosaurus") => 0.72f,
+            var p when p.Contains("carnotaurus") => 0.78f,
+            var p when p.Contains("utahraptor") => 0.95f,
+            var p when p.Contains("dilophosaurus") => 0.90f,
+            var p when p.Contains("baryonyx") => 0.58f,
+            var p when p.Contains("ceratosaurus") => 0.92f,
+            var p when p.Contains("deinonychus") => 1.70f,
+            var p when p.Contains("albertosaurus") => 0.66f,
+            var p when p.Contains("microraptor") => 1.80f,
+            var p when p.Contains("compsognathus") => 1.80f,
+            _ => 1f
+        };
     }
 
     private static bool TryAddModel(Node3D root, string resourcePath, float scale)
