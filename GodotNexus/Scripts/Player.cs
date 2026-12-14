@@ -17,6 +17,7 @@ public partial class Player : CharacterBody3D
     public int Experience => _experience;
     public int ExperienceForNextLevel => _level * 100;
 
+    private MeshInstance3D? _slashEffect;
     private AnimationPlayer? _modelAnimationPlayer;
     private string _currentModelAnimation = "";
 
@@ -29,6 +30,7 @@ public partial class Player : CharacterBody3D
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius=0.38f,Height=1.82f }, Position=new Vector3(0,0.91f,0) });
         _visual = new Node3D { Name="CharacterVisual" }; AddChild(_visual);
         BuildCharacter();
+        BuildSlashEffect();
         _cameraPivot = new Node3D { Position=new Vector3(0,1.52f,0) }; AddChild(_cameraPivot);
         var spring = new SpringArm3D { SpringLength=5.0f,CollisionMask=1,Margin=0.2f }; _cameraPivot.AddChild(spring);
         spring.AddChild(new Camera3D { Current=true,Fov=70,Position=new Vector3(1.2f,0.45f,0) });
@@ -132,6 +134,16 @@ public partial class Player : CharacterBody3D
         {
             PlayModelAnimation(!moving ? "Idle" : running ? "Run" : "Walk");
             _visual.Position = new Vector3(0, IsOnFloor() ? Mathf.Abs(Mathf.Sin(_walkPhase * 2f)) * 0.018f : 0f, 0);
+            if (_attacking)
+            {
+                _attackTime += dt;
+                if (_slashEffect != null)
+                {
+                    _slashEffect.Visible = _attackTime < 0.20f;
+                    _slashEffect.Rotation = new Vector3(Mathf.Pi/2, (_comboStep-2)*0.35f, Mathf.Sin(_attackTime*18f)*0.22f);
+                }
+            }
+            else if (_slashEffect != null) _slashEffect.Visible = false;
             return;
         }
         float intensity=moving&&IsOnFloor()?1f:0f;
@@ -155,6 +167,30 @@ public partial class Player : CharacterBody3D
             _weapon.Visible=_attackTime>0.045f;
         }
         else _weapon.Visible=false;
+    }
+
+    private void BuildSlashEffect()
+    {
+        var slashMaterial = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.24f,0.92f,1f,0.82f),
+            EmissionEnabled = true,
+            Emission = new Color(0.08f,0.66f,1f),
+            EmissionEnergyMultiplier = 1.6f,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled
+        };
+        _slashEffect = new MeshInstance3D
+        {
+            Name = "DestelloAnimeDeAtaque",
+            Mesh = new TorusMesh { InnerRadius=0.42f,OuterRadius=0.54f,Rings=8,RingSegments=28 },
+            Position = new Vector3(0,1.15f,-0.60f),
+            Scale = new Vector3(1.05f,0.36f,0.52f),
+            MaterialOverride = slashMaterial,
+            Visible = false
+        };
+        _visual.AddChild(_slashEffect);
     }
 
     private void BuildCharacter()
