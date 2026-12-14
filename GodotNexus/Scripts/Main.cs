@@ -48,10 +48,10 @@ public partial class Main : Node3D
         var canvas = new CanvasLayer(); AddChild(canvas);
         var card = new PanelContainer();
         card.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
-        card.Position = new Vector2(22, 18); card.CustomMinimumSize = new Vector2(565, 128);
+        card.Position = new Vector2(22, 18); card.CustomMinimumSize = new Vector2(700, 170);
         canvas.AddChild(card);
         var stack = new VBoxContainer(); card.AddChild(stack);
-        _status = new Label(); _status.AddThemeColorOverride("font_color", new Color(0.82f,0.95f,1f)); _status.AddThemeFontSizeOverride("font_size", 16); stack.AddChild(_status);
+        _status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; _status.CustomMinimumSize = new Vector2(670, 58); _status.AddThemeColorOverride("font_color", new Color(0.82f,0.95f,1f)); _status.AddThemeFontSizeOverride("font_size", 14); stack.AddChild(_status);
         _story = new Label(); _story.AutowrapMode = TextServer.AutowrapMode.WordSmart; _story.CustomMinimumSize = new Vector2(540,48); _story.AddThemeColorOverride("font_color", new Color(0.88f,0.9f,0.94f)); _story.AddThemeFontSizeOverride("font_size", 14); stack.AddChild(_story);
         _catalog = new Label { Visible = false, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _catalog.CustomMinimumSize = new Vector2(540, 76);
@@ -171,8 +171,8 @@ public partial class Main : Node3D
         {
             float angle = Mathf.Tau * i / 12f;
             var pos = new Vector3(Mathf.Cos(angle)*14, 0, Mathf.Sin(angle)*14);
-            if (_dimension == 0 || _dimension == 3) AddTree(pos, i, d.Accent);
-            else if (_dimension == 1 || _dimension == 2) AddCrystal(pos, accent, i);
+            if (_dimension == 0 || _dimension == 4) AddTree(pos, i, d.Accent);
+            else if (_dimension == 2 || _dimension == 5) AddCrystal(pos, accent, i);
             else AddTechSpire(pos, accent, i);
         }
         for (int i=0;i<7;i++)
@@ -192,7 +192,7 @@ public partial class Main : Node3D
         _landmarks.AddChild(tree);
         var bark = new StandardMaterial3D { AlbedoColor = new Color(0.24f,0.15f,0.09f), Roughness = 0.95f };
         tree.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius=0.16f,BottomRadius=0.28f,Height=2.8f }, Position=new Vector3(0,1.4f,0), MaterialOverride=bark });
-        var leaves = new StandardMaterial3D { AlbedoColor = _dimension == 3 ? new Color(0.42f,0.48f,0.21f) : new Color(0.12f,0.32f,0.18f), Roughness=0.88f };
+        var leaves = new StandardMaterial3D { AlbedoColor = _dimension == 4 ? new Color(0.42f,0.48f,0.21f) : new Color(0.12f,0.32f,0.18f), Roughness=0.88f };
         tree.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius=1.35f,Height=2.4f,RadialSegments=28,Rings=16 }, Position=new Vector3(0,3f,0), Scale=new Vector3(1,1.24f,1), MaterialOverride=leaves });
         tree.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius=0.72f,Height=1.3f,RadialSegments=24,Rings=14 }, Position=new Vector3(0.72f,2.55f,0.18f), MaterialOverride=leaves });
     }
