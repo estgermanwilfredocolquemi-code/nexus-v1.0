@@ -648,25 +648,25 @@ internal sealed class NexusForm : Form
         string oldTitle = Text;
         try
         {
-            var build = new ProcessStartInfo(godot)
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
             if (!IsGodotBuildCurrent(project))
             {
                 Text = "NEXUS · Preparando el mundo 3D…";
-                build.ArgumentList.Add("--headless");
-                build.ArgumentList.Add("--editor");
-                build.ArgumentList.Add("--path");
-                build.ArgumentList.Add(project);
-                build.ArgumentList.Add("--build-solutions");
-                build.ArgumentList.Add("--quit");
+                var build = new ProcessStartInfo("dotnet")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = project,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+                build.ArgumentList.Add("build");
+                build.ArgumentList.Add(Path.Combine(project, "NEXUS.Godot.csproj"));
+                build.ArgumentList.Add("--configuration");
+                build.ArgumentList.Add("Debug");
+                build.ArgumentList.Add("--nologo");
 
                 using var compiler = Process.Start(build);
-                if (compiler == null) throw new InvalidOperationException("No se pudo iniciar Godot para compilar el proyecto.");
+                if (compiler == null) throw new InvalidOperationException("No se pudo iniciar .NET para compilar Godot.");
                 string stdout = await compiler.StandardOutput.ReadToEndAsync();
                 string stderr = await compiler.StandardError.ReadToEndAsync();
                 await compiler.WaitForExitAsync();
