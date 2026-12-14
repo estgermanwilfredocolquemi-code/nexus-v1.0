@@ -54,7 +54,7 @@ public partial class Player : CharacterBody3D
         if (IsOnFloor()) velocity.Y=Input.IsKeyPressed(Key.Space)?7.2f:-0.2f; else velocity.Y-=Gravity*dt;
         Velocity=velocity; MoveAndSlide();
         bool moving=direction.LengthSquared()>0.01f;
-        if (moving && _dodgeTimer<=0) { float angle=Mathf.Atan2(direction.X,direction.Z); _visual.Rotation=new Vector3(0,Mathf.LerpAngle(_visual.Rotation.Y,angle,dt*11f),0); }
+        if (moving && _dodgeTimer<=0) { float angle=Mathf.Atan2(-direction.X,-direction.Z); _visual.Rotation=new Vector3(0,Mathf.LerpAngle(_visual.Rotation.Y,angle,dt*11f),0); }
         Animate(dt,moving,Input.IsKeyPressed(Key.Shift));
     }
 
