@@ -31,6 +31,19 @@ internal static class CreatureModels
         return ImageTexture.CreateFromImage(image);
     }
 
+    private static float ScaleForModel(string resourcePath)
+    {
+        if (resourcePath.Contains("tyrannosaurus-rex", StringComparison.OrdinalIgnoreCase)) return 0.65f;
+        if (resourcePath.Contains("triceratops", StringComparison.OrdinalIgnoreCase)) return 0.72f;
+        if (resourcePath.Contains("stegosaurus", StringComparison.OrdinalIgnoreCase)) return 0.55f;
+        if (resourcePath.Contains("brachiosaurus", StringComparison.OrdinalIgnoreCase)) return 0.18f;
+        if (resourcePath.Contains("ankylosaurus", StringComparison.OrdinalIgnoreCase)) return 1.10f;
+        if (resourcePath.Contains("parasaurolophus", StringComparison.OrdinalIgnoreCase)) return 0.60f;
+        if (resourcePath.Contains("velociraptor", StringComparison.OrdinalIgnoreCase)) return 1.75f;
+        if (resourcePath.Contains("pteranodon", StringComparison.OrdinalIgnoreCase)) return 0.75f;
+        return 1f;
+    }
+
     private static bool TryAddModel(Node3D root, string resourcePath, float scale)
     {
         if (!ResourceLoader.Exists(resourcePath)) return false;
@@ -56,7 +69,7 @@ internal static class CreatureModels
         return null;
     }
 
-    internal static StandardMaterial3D Build(Node3D root, int dimension, Color accent)
+    internal static StandardMaterial3D Build(Node3D root, int dimension, Color accent, string? selectedModelPath = null)
     {
         foreach (Node child in root.GetChildren()) child.Free();
         var hide = Mat(new Color(0.17f, 0.19f, 0.20f), 0.92f);
@@ -65,6 +78,8 @@ internal static class CreatureModels
         var glow = Mat(accent.Lightened(0.20f), 0.26f, 0.14f);
         glow.EmissionEnabled = true;
         glow.Emission = accent * 0.42f;
+        if (!string.IsNullOrWhiteSpace(selectedModelPath) && TryAddModel(root, selectedModelPath, ScaleForModel(selectedModelPath)))
+            return hide;
         switch (dimension)
         {
             case 1:
