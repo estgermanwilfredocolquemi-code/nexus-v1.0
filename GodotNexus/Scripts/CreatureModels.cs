@@ -42,7 +42,7 @@ internal static class CreatureModels
         glow.Emission = accent * 0.42f;
         switch (dimension)
         {
-            case 1: BuildInfected(root, hide, hideLight, glow); return hide;
+            case 1: BuildInfected(root, hide, hideLight, armor, glow); return hide;
             case 2: BuildIceWarden(root, hide, hideLight, armor, glow); return hide;
             case 3: BuildSentinel(root, armor, glow); return armor;
             case 4: BuildRaptor(root, hideLight, armor, glow); return hideLight;
