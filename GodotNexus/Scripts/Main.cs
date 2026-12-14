@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace Nexus.GodotGame;
@@ -8,15 +9,19 @@ public partial class Main : Node3D
     private static readonly Dimension[] Dimensions =
     {
         new("TIERRA SALVAJE", "I · La primera cicatriz", "Las huellas gigantes rodean un portal recién abierto. Encuentra quién lo despertó.", new(0.30f,0.49f,0.60f), new(0.16f,0.23f,0.15f), new(1f,0.82f,0.62f), new(0.28f,0.78f,0.34f), "BOSQUE ANCESTRAL"),
-        new("REINO DRACÓNICO", "II · Ceniza en el cielo", "Una cría de dragón protege el último nido. Gánate su confianza antes de cruzar.", new(0.24f,0.28f,0.43f), new(0.20f,0.17f,0.20f), new(0.73f,0.78f,1f), new(0.35f,0.78f,1f), "NIDO DE LAS BRUMAS"),
+        new("ZONA ZOMBI", "II · La señal rota", "La señal de emergencia atrae infectados. Cruza el distrito y encuentra quién sigue transmitiendo.", new(0.25f,0.32f,0.31f), new(0.19f,0.20f,0.16f), new(0.78f,0.78f,0.61f), new(0.56f,0.72f,0.32f), "DISTRITO EN RUINAS"),
         new("CONGELACIÓN", "III · El invierno que escucha", "El hielo repite voces del pasado. Sigue el eco hasta la torre del norte.", new(0.43f,0.64f,0.74f), new(0.42f,0.58f,0.64f), new(0.72f,0.86f,1f), new(0.46f,0.88f,1f), "GLACIAR DE VIDRIO"),
-        new("ERA JURÁSICA", "IV · Gigantes bajo la lluvia", "Los dinosaurios huyen de una tormenta extraña. Descubre qué altera su territorio.", new(0.33f,0.47f,0.37f), new(0.23f,0.26f,0.17f), new(0.82f,0.92f,0.68f), new(0.82f,0.62f,0.23f), "VALLE DE LOS TITANES"),
-        new("CIUDAD NEXUS", "V · Señal fantasma", "Una ciudad tecnológica transmite desde una dimensión que ya no existe.", new(0.12f,0.19f,0.32f), new(0.19f,0.22f,0.28f), new(0.55f,0.76f,1f), new(0.22f,0.83f,1f), "DISTRITO LUMEN"),
-        new("EL UMBRAL", "VI · Todas las voces", "Las seis dimensiones convergen. Decide qué mundo salvar y qué recuerdo conservar.", new(0.19f,0.14f,0.29f), new(0.18f,0.15f,0.22f), new(0.91f,0.63f,1f), new(0.93f,0.42f,0.78f), "CORAZÓN DEL NEXUS")
+        new("CIUDAD NEXUS", "IV · Señal fantasma", "Una ciudad tecnológica transmite desde una dimensión que ya no existe.", new(0.12f,0.19f,0.32f), new(0.19f,0.22f,0.28f), new(0.55f,0.76f,1f), new(0.22f,0.83f,1f), "DISTRITO LUMEN"),
+        new("ERA JURÁSICA", "V · Gigantes bajo la lluvia", "Los dinosaurios huyen de una tormenta extraña. Descubre qué altera su territorio.", new(0.33f,0.47f,0.37f), new(0.23f,0.26f,0.17f), new(0.82f,0.92f,0.68f), new(0.82f,0.62f,0.23f), "VALLE DE LOS TITANES"),
+        new("REINO DRACÓNICO", "VI · Ceniza en el cielo", "Una cría de dragón protege el último nido. Gánate su confianza antes de cruzar.", new(0.24f,0.28f,0.43f), new(0.20f,0.17f,0.20f), new(0.73f,0.78f,1f), new(0.35f,0.78f,1f), "NIDO DE LAS BRUMAS")
     };
 
     private Label _status = null!;
     private Label _story = null!;
+    private Label _catalog = null!;
+    private string _playerName = "Explorador";
+    private int _launchDimension;
+    private readonly List<string> _tamedCreatures = new();
     private StandardMaterial3D _groundMaterial = null!;
     private Godot.Environment _environment = null!;
     private DirectionalLight3D _sun = null!;
@@ -28,8 +33,9 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        ReadLaunchArguments();
         BuildEnvironment();
-        _player = new Player { Name = "Explorer" };
+        _player = new Player { Name = _playerName };
         AddChild(_player);
         _player.AddToGroup("player");
         _player.GlobalPosition = new Vector3(0, 0.1f, 4);
@@ -47,7 +53,12 @@ public partial class Main : Node3D
         var stack = new VBoxContainer(); card.AddChild(stack);
         _status = new Label(); _status.AddThemeColorOverride("font_color", new Color(0.82f,0.95f,1f)); _status.AddThemeFontSizeOverride("font_size", 16); stack.AddChild(_status);
         _story = new Label(); _story.AutowrapMode = TextServer.AutowrapMode.WordSmart; _story.CustomMinimumSize = new Vector2(540,48); _story.AddThemeColorOverride("font_color", new Color(0.88f,0.9f,0.94f)); _story.AddThemeFontSizeOverride("font_size", 14); stack.AddChild(_story);
-        SetDimension(0);
+        _catalog = new Label { Visible = false, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _catalog.CustomMinimumSize = new Vector2(540, 76);
+        _catalog.AddThemeColorOverride("font_color", new Color(0.70f,0.91f,1f));
+        _catalog.AddThemeFontSizeOverride("font_size", 13);
+        stack.AddChild(_catalog);
+        SetDimension(_launchDimension);
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -56,12 +67,34 @@ public partial class Main : Node3D
         if (input is not InputEventKey key || !key.Pressed || key.Echo) return;
         if (key.Keycode >= Key.Key1 && key.Keycode <= Key.Key6)
             SetDimension((int)key.Keycode - (int)Key.Key1);
+        else if (key.Keycode == Key.C)
+        {
+            _catalog.Visible = !_catalog.Visible;
+            RefreshHud();
+        }
         else if (key.Keycode == Key.Escape)
             Input.MouseMode = Input.MouseMode == Input.MouseModeEnum.Captured ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
-        else if (key.Keycode == Key.E && _player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
+        else if (key.Keycode == Key.E)
         {
-            _chapterComplete = true;
-            RefreshHud();
+            if (_dimension >= 4 && _enemy.Health > 0 && _player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
+            {
+                if (_enemy.Health > 35)
+                    _story.Text = "La criatura está alerta. Debilítala antes de intentar ganarte su confianza.";
+                else
+                {
+                    string species = _dimension == 4 ? "Raptor del Valle" : "Dragón de las Brumas";
+                    if (!_tamedCreatures.Contains(species)) _tamedCreatures.Add(species);
+                    _enemy.MarkTamed();
+                    _chapterComplete = true;
+                    RefreshHud();
+                }
+            }
+            else if (_player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
+            {
+                _chapterComplete = true;
+                RefreshHud();
+            }
+            else _story.Text = "Acércate al objetivo para interactuar.";
         }
     }
 
@@ -91,10 +124,31 @@ public partial class Main : Node3D
     private void RefreshHud()
     {
         var d = Dimensions[_dimension];
-        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ 100    {d.Chapter}\nWASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar · 1–6 dimensiones";
+        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ 100    {d.Chapter}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · C catálogo · 1–6 dimensiones";
         _story.Text = _chapterComplete ? $"CAPÍTULO COMPLETADO · {d.Story}" : d.Story;
+        _catalog.Text = BuildCatalogText();
     }
 
+    private string BuildCatalogText()
+    {
+        string worldEntry = _dimension == 4 ? "Era Jurásica · Raptor del Valle (modelo de campaña)" :
+            _dimension == 5 ? "Reino dracónico · Dragón de las Brumas (modelo de campaña)" :
+            "Catálogo de criaturas disponible al entrar en Era Jurásica o Reino Dracónico.";
+        string companions = _tamedCreatures.Count == 0 ? "Ninguna criatura domesticada" : string.Join(", ", _tamedCreatures);
+        return $"REGISTRO DE CRIATURAS · {worldEntry}\nCompañeros: {companions}\nAcércate, reduce la salud del objetivo y pulsa E para domesticar.";
+    }
+
+    private void ReadLaunchArguments()
+    {
+        var args = OS.GetCmdlineUserArgs();
+        for (int i = 0; i + 1 < args.Length; i++)
+        {
+            if (args[i] == "--name") _playerName = args[++i];
+            else if (args[i] == "--world" && int.TryParse(args[++i], out int world)) _launchDimension = Mathf.Clamp(world, 0, 5);
+            else if (args[i] == "--character") i++; // reserved for the character selection screen
+        }
+        if (string.IsNullOrWhiteSpace(_playerName)) _playerName = "Explorador";
+    }
     private void BuildEnvironment()
     {
         _environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.3f,0.49f,0.6f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.66f,0.76f,0.84f), AmbientLightEnergy = 0.65f, TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.2f, SsaoEnabled = true, SsrEnabled = false };
