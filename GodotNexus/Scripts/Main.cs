@@ -179,6 +179,8 @@ public partial class Main : Node3D
         return $"REGISTRO DE CRIATURAS · Usa RePág/AvPág para cambiar el modelo\n{worldEntry}\nCompañeros: {companions}\nAcércate, reduce la salud del objetivo y pulsa E para domesticar.";
     }
 
+    private Vector3 EnemySpawnPosition => _dimension == 0 ? new Vector3(0,0.22f,-9f) : new Vector3(0,GroundHeightAt(0,-5)+0.12f,-5f);
+
     private string SelectedCreaturePath()
     {
         if (_dimension == 0) return "res://Assets/Models/Bosses/plate-armour-knight.glb";
