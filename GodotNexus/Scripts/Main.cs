@@ -137,11 +137,15 @@ public partial class Main : Node3D
 
     private string BuildCatalogText()
     {
-        string worldEntry = _dimension == 4 ? "Era Jurásica · Raptor del Valle (modelo de campaña)" :
-            _dimension == 5 ? "Reino dracónico · Dragón de las Brumas (modelo de campaña)" :
-            "Catálogo de criaturas disponible al entrar en Era Jurásica o Reino Dracónico.";
+        string worldEntry = _dimension switch
+        {
+            1 => "Zona zombi · activo: Zombie Walker. Variantes GLB: Walker, Woman, Brute y Soldier.",
+            4 => "Era Jurásica · activo: Velociraptor. Catálogo GLB: T. rex, Triceratops, Stegosaurus, Brachiosaurus, Ankylosaurus, Parasaurolophus, Velociraptor y Pteranodon.",
+            5 => "Reino dracónico · criatura original de NEXUS. Los modelos oficiales de películas no están incluidos.",
+            _ => "Catálogo de especies disponible en los mundos jurásico y zombi."
+        };
         string companions = _tamedCreatures.Count == 0 ? "Ninguna criatura domesticada" : string.Join(", ", _tamedCreatures);
-        return $"REGISTRO DE CRIATURAS · {worldEntry}\nCompañeros: {companions}\nAcércate, reduce la salud del objetivo y pulsa E para domesticar.";
+        return $"REGISTRO DE CRIATURAS\n{worldEntry}\nCompañeros: {companions}\nAcércate, reduce la salud del objetivo y pulsa E para domesticar.";
     }
 
     private void ReadLaunchArguments()
