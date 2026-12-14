@@ -28,6 +28,7 @@ internal sealed class Nexus3DWorldControl : Control
     private bool ready;
     private float visualX, visualY;
     private bool visualPositionReady;
+    private static bool drawCharacterInk;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PixelFormatDescriptor
@@ -518,6 +519,8 @@ internal sealed class Nexus3DWorldControl : Control
         if (world == 5) { DrawDinosaur(x,z,scale,boss,t,boss?4:(int)(seed%4u)); return; }
         if (world == 6) { DrawDragon(x,z,scale,boss,t,boss?4:(int)(seed%4u)); return; }
         if (world == 1) { DrawCharacter(x, z, scale, boss ? 4 : (int)(seed & 1), false, t, true, 0f); return; }
+        bool previousInk = drawCharacterInk;
+        drawCharacterInk = true;
         glPushMatrix(); glTranslatef(x, 0f, z); glScalef(scale, scale, scale);
         if (world == 2)
         {
@@ -576,6 +579,7 @@ internal sealed class Nexus3DWorldControl : Control
             DrawEllipsoid(.18f,2.05f,-.06f,.06f,.18f,.07f,.86f,.64f,.22f);
         }
         glPopMatrix();
+        drawCharacterInk = previousInk;
     }
 
     private void DrawCharacter(float x, float z, float scale, int character, bool hero, float t, bool walking, float facing)
@@ -585,6 +589,7 @@ internal sealed class Nexus3DWorldControl : Control
         (float r, float g, float b) suit = hero ? character switch { 2 => (.16f, .48f, .43f), 3 => (.61f, .20f, .25f), 4 => (.34f, .38f, .47f), _ => (.15f, .40f, .61f) }
             : character == 4 ? (.47f, .17f, .22f) : (.39f, .43f, .36f);
         glPushMatrix(); glTranslatef(x, 0, z); glRotatef(facing, 0, 1, 0); glScalef(scale, scale, scale);
+        drawCharacterInk = true;
         DrawEllipsoid(0, 1.02f, 0, .31f, .45f, .22f, suit.r, suit.g, suit.b);
         DrawEllipsoid(0, .56f, 0, .25f, .17f, .21f, .18f, .21f, .28f);
         // Layered chest plate, collar and utility strap make the explorer read clearly from above.
@@ -612,18 +617,22 @@ internal sealed class Nexus3DWorldControl : Control
         DrawLeg(-.14f, swing, suit.r, suit.g, suit.b);
         DrawLeg(.14f, -swing, suit.r, suit.g, suit.b);
         if (hero && character == 4) DrawEllipsoid(-.36f, 1.06f, -.13f, .22f, .28f, .12f, .71f, .42f, .12f);
+        drawCharacterInk = false;
         glPopMatrix();
     }
 
     // Encounter seed selects a distinct original silhouette for each creature.
     private static void DrawDinosaur(float x,float z,float scale,bool boss,float t,int species)
     {
+        bool previousInk = drawCharacterInk;
+        drawCharacterInk = true;
         float formScale=species switch { 1=>.78f, 2=>1.08f, 3=>1.03f, 4=>1.16f, _=>1f };
         DrawDinosaurCore(x,z,scale*formScale,boss||species==4,t);
         if(species==1) DrawDinoFeathers(x,z,scale*formScale,t);
         else if(species==2) DrawDinoHorns(x,z,scale*formScale);
         else if(species==3) DrawDinoPlates(x,z,scale*formScale);
         else if(species==4) DrawDinoTitanCrest(x,z,scale*formScale);
+        drawCharacterInk = previousInk;
     }
 
     private static void DrawDinoFeathers(float x,float z,float scale,float t)
@@ -667,12 +676,15 @@ internal sealed class Nexus3DWorldControl : Control
 
     private static void DrawDragon(float x,float z,float scale,bool boss,float t,int species)
     {
+        bool previousInk = drawCharacterInk;
+        drawCharacterInk = true;
         float formScale=species switch { 1=>.98f, 2=>1.04f, 3=>1.10f, 4=>1.20f, _=>1f };
         DrawDragonCore(x,z,scale*formScale,boss||species==4,t);
         if(species==1) DrawDragonCrystalCrest(x,z,scale*formScale);
         else if(species==2) DrawDragonSunCrest(x,z,scale*formScale);
         else if(species==3) DrawDragonSpines(x,z,scale*formScale);
         else if(species==4) DrawDragonElderCrest(x,z,scale*formScale);
+        drawCharacterInk = previousInk;
     }
 
     private static void DrawDragonCrystalCrest(float x,float z,float scale)
@@ -863,6 +875,13 @@ internal sealed class Nexus3DWorldControl : Control
     }
 
     private static void DrawEllipsoid(float x, float y, float z, float rx, float ry, float rz, float r, float g, float b)
+    {
+        if (drawCharacterInk)
+            DrawEllipsoidGeometry(x, y, z, rx * 1.055f, ry * 1.055f, rz * 1.055f, .035f, .045f, .075f);
+        DrawEllipsoidGeometry(x, y, z, rx, ry, rz, r, g, b);
+    }
+
+    private static void DrawEllipsoidGeometry(float x, float y, float z, float rx, float ry, float rz, float r, float g, float b)
     {
         glColor3f(r, g, b);
         const int latitudes = 12, longitudes = 18;
