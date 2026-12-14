@@ -25,6 +25,31 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Download licensed character and creature models
+        shell: pwsh
+        run: |
+          $assets = @(
+            @{ Path = "Characters/casual-man.glb"; Url = "https://models.vinish.dev/people/casual-man.glb" },
+            @{ Path = "Zombies/zombie-walker.glb"; Url = "https://vinish-models.pages.dev/zombies/zombie-walker.glb" },
+            @{ Path = "Zombies/zombie-woman.glb"; Url = "https://vinish-models.pages.dev/zombies/zombie-woman.glb" },
+            @{ Path = "Zombies/zombie-brute.glb"; Url = "https://vinish-models.pages.dev/zombies/zombie-brute.glb" },
+            @{ Path = "Zombies/zombie-soldier.glb"; Url = "https://vinish-models.pages.dev/zombies/zombie-soldier.glb" },
+            @{ Path = "Dinosaurs/tyrannosaurus-rex.glb"; Url = "https://models.vinish.dev/dinosaurs/tyrannosaurus-rex.glb" },
+            @{ Path = "Dinosaurs/triceratops.glb"; Url = "https://models.vinish.dev/dinosaurs/triceratops.glb" },
+            @{ Path = "Dinosaurs/stegosaurus.glb"; Url = "https://models.vinish.dev/dinosaurs/stegosaurus.glb" },
+            @{ Path = "Dinosaurs/brachiosaurus.glb"; Url = "https://models.vinish.dev/dinosaurs/brachiosaurus.glb" },
+            @{ Path = "Dinosaurs/ankylosaurus.glb"; Url = "https://models.vinish.dev/dinosaurs/ankylosaurus.glb" },
+            @{ Path = "Dinosaurs/parasaurolophus.glb"; Url = "https://models.vinish.dev/dinosaurs/parasaurolophus.glb" },
+            @{ Path = "Dinosaurs/velociraptor.glb"; Url = "https://models.vinish.dev/dinosaurs/velociraptor.glb" },
+            @{ Path = "Dinosaurs/pteranodon.glb"; Url = "https://models.vinish.dev/dinosaurs/pteranodon.glb" }
+          )
+          foreach ($asset in $assets) {
+            $destination = Join-Path "GodotNexus/Assets/Models" $asset.Path
+            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
+            Invoke-WebRequest -Uri $asset.Url -OutFile $destination
+            if ((Get-Item $destination).Length -lt 10000) { throw "Downloaded model is unexpectedly small: $destination" }
+            Write-Host "Downloaded $destination"
+          }
       - name: Install .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
@@ -56,3 +81,41 @@ jobs:
               throw "Godot failed to load dimension $($world + 1)."
             }
           }
+
+      - name: Upload verified licensed models
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-licensed-models
+          path: GodotNexus/Assets/Models/
+          if-no-files-found: error
+
+  publish-models:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: godot-build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download verified models
+        uses: actions/download-artifact@v4
+        with:
+          name: nexus-licensed-models
+          path: GodotNexus/Assets/Models/
+      - name: Publish models to main
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GodotNexus/Assets/Models
+          if (git diff --cached --quiet) {
+            Write-Host "Licensed models are already present."
+            exit 0
+          }
+          git commit -m "Add licensed 3D characters, dinosaurs, and infected models"
+          git push origin main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
