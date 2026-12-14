@@ -25,9 +25,3 @@ Pteranodon (pterosaurio, no dinosaurio) — vinish.dev, [colección Dinosaurios]
 Fire Dragon, Ice Dragon, Wyvern, Eastern Dragon, Saddled Drake, Sleeping Dragon, Shadow Dragon, Three-Headed Hydra, Forest Dragon, Sea Dragon, Bone Dragon, Dragon Hatchling — vinish.dev, [colección de dragones](https://vinish.dev/free-3d-models/dragons), CC BY 4.0.
 
 No son modelos oficiales de franquicias de películas. No se copiaron diseños reconocibles de Cómo entrenar a tu dragón.
-
-## Escenario y jefe de la primera dimensión
-
-- “San Francisco Hill District” by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modelo urbano con casas, calles, árboles, lámparas y vehículos; ajustado de escala para el distrito inicial.
-- “Plate Armour Knight” by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modelo humanoide riggeado con clips Idle, Walk y Run; se usa para el Caballero del Umbral.
-- Las cajas de suministros y su acabado son modelos originales del proyecto NEXUS.
