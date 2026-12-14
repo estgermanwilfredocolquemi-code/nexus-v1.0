@@ -241,6 +241,7 @@ public partial class Player : CharacterBody3D
         model.Name = "ExploradorModeloRiggeado";
         model.Rotation = new Vector3(0f, Mathf.Pi, 0f);
         _visual.AddChild(model);
+        AnimeStyle.Apply(model,new Color(0.035f,0.025f,0.08f));
         _modelAnimationPlayer = CreatureModels.FindAnimationPlayer(model);
         PlayModelAnimation("Idle");
         return true;
