@@ -8,16 +8,18 @@ Este proyecto añade una ruta jugable en Godot 4.8 .NET y conserva la aplicació
 - Personaje construido por partes articuladas con silueta, ropa por capas, rostro, equipo y ciclo básico de caminata/carrera/ataque.
 - Vigía con armadura, reacción al daño, persecución y golpe cercano.
 - Seis dimensiones seleccionables con teclas 1–6: Tierra Salvaje, Reino Dracónico, Congelación, Era Jurásica, Ciudad Nexus y El Umbral. Cada una cambia cielo, terreno, luz, color y silueta del paisaje.
-- Seis capítulos que conectan esas dimensiones con una historia y un objetivo breve; E interactúa con el Vigía si estás cerca.
+- Seis capítulos con objetivo breve; E interactúa con el Vigía o intenta domesticar la criatura de las dimensiones naturales.
+- Catálogo integrado: 31 especies de dinosaurios y un Pteranodon volador, 12 dragones originales y 11 variantes de zombis con ropa distinta; el Brute no se incluye.
 
 ## Controles
 
-WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic izquierdo atacar · clic derecho esquivar · E interactuar · 1–6 cambiar dimensión · Esc liberar/recapturar el ratón.
+WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic izquierdo atacar · clic derecho esquivar · E interactuar/domesticar · C abrir catálogo · RePág/AvPág cambiar zombi, dinosaurio o dragón · 1–6 cambiar dimensión · Esc liberar/recapturar el ratón.
 
 ## Abrir y ejecutar
 
 Abre `project.godot` con Godot 4.8 .NET y usa F6 para ejecutar la escena abierta o F5 para iniciar el proyecto. Requiere el .NET SDK 10. El proyecto también está agregado a la solución de Visual Studio para editar sus archivos C#.
 
-## Próxima producción de arte y contenido
+## Modelos y licencias
+Los modelos del catálogo proceden de los paquetes originales de Vinish.dev y se publican bajo Creative Commons Attribution 4.0 (CC BY 4.0), con atribución. Se descargan en el flujo de compilación, se importan en Godot y se guardan en el repositorio tras compilar. Consulta [Assets/Models/CREDITS.md](Assets/Models/CREDITS.md).
 
-Los personajes y escenarios aún son mallas procedurales estilizadas, sin modelos humanos realistas, texturas PBR importadas ni animaciones capturadas. Los mundos tienen una identidad y una variación jugable iniciales, pero todavía no son seis mapas amplios y completos. Los catálogos y sistemas de doma de dragones/dinosaurios, misiones ramificadas, diálogos, voces y cinemáticas aún necesitan producción. Para subir el nivel visual harán falta modelos glTF/GLB riggeados, materiales PBR, mapas hechos a mano y animaciones con licencia compatible; guardar esos recursos en `Assets/Models`, `Assets/Textures` y `Assets/Animations`.
+Las doce criaturas dracónicas son modelos originales genéricos. No son Toothless, Light Fury ni modelos de Cómo entrenar a tu dragón. Los diseños de una franquicia requieren licencia escrita del titular. Cambiarles manchas o colores no sustituye ese permiso.
