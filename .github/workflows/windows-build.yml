@@ -37,4 +37,7 @@ jobs:
           enable_cache: true
       - name: Build Godot C# project
         shell: pwsh
-        run: '& $env:GODOT4 --headless --path GodotNexus --editor --build-solutions --quit'
+        run: |
+          $godot = $env:GODOT4 -replace '^/([a-zA-Z])/', '$1:/'
+          if (-not (Test-Path -LiteralPath $godot)) { throw "Godot executable not found: $godot" }
+          & $godot --headless --path GodotNexus --editor --build-solutions --quit
