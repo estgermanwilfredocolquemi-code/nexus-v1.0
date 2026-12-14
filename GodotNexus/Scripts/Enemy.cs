@@ -48,11 +48,24 @@ public partial class Enemy : CharacterBody3D
         _bossWarning.Visible = false;
         _baseColor = accent.Darkened(0.50f);
         _bodyMaterial = CreatureModels.Build(_model,dimension,_baseColor,selectedModelPath);
+        AnimeStyle.Apply(_model,new Color(0.035f,0.025f,0.08f));
         _animationPlayer = CreatureModels.FindAnimationPlayer(_model);
         _currentAnimation = "";
         PlayAnimation("Idle");
         CollisionLayer = 1;
         CollisionMask = 1;
+    }
+
+    public void RestoreHealth(int health)
+    {
+        _health = Mathf.Clamp(health,0,_maxHealth);
+        if (_health == 0)
+        {
+            _model.Visible = false;
+            _bossWarning.Visible = false;
+            CollisionLayer = 0;
+            CollisionMask = 0;
+        }
     }
 
     public void MarkTamed()
@@ -119,7 +132,7 @@ public partial class Enemy : CharacterBody3D
         _health = Mathf.Max(0,_health-amount);
         _bodyMaterial.AlbedoColor = new Color(1f,0.42f,0.24f);
         var mainNode = GetTree().Root.FindChild("Main",true,false);
-        if (mainNode is Main hud) hud.RefreshHud();
+        if (mainNode is Main hud) { hud.RefreshHud(); hud.SaveProgress(); }
         GetTree().CreateTimer(0.14).Timeout += () =>
         {
             if (GodotObject.IsInstanceValid(_bodyMaterial) && _health > 0) _bodyMaterial.AlbedoColor = _baseColor;
@@ -132,8 +145,10 @@ public partial class Enemy : CharacterBody3D
             CollisionMask = 0;
             Velocity = Vector3.Zero;
             if (mainNode is Main main)
-                main.Notify(_isBoss ? "CABALLERO DEL UMBRAL DERROTADO · Primera dimensión asegurada. Explora los otros mundos con 1–6." : "VIGÍA VENCIDO · Usa 1–6 para explorar los seis mundos.");
-        }
+            {
+                if (_isBoss) main.OnBossDefeated();
+                else main.Notify("VIGÍA VENCIDO · Usa 1–6 para explorar los seis mundos.");
+            }
     }
 
     private void PlayAnimation(params string[] preferredNames)
