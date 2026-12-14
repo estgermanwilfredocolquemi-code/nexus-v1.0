@@ -23,6 +23,9 @@ public partial class Main : Node3D
     private int _launchDimension;
     private readonly List<string> _tamedCreatures = new();
     private StandardMaterial3D _groundMaterial = null!;
+    private FastNoiseLite _terrainNoise = null!;
+    private Node3D _grass = null!;
+    private StandardMaterial3D _grassMaterial = null!;
     private Godot.Environment _environment = null!;
     private DirectionalLight3D _sun = null!;
     private Node3D _landmarks = null!;
@@ -38,7 +41,7 @@ public partial class Main : Node3D
         _player = new Player { Name = _playerName };
         AddChild(_player);
         _player.AddToGroup("player");
-        _player.GlobalPosition = new Vector3(0, 0.1f, 4);
+        _player.GlobalPosition = new Vector3(0, GroundHeightAt(0,4) + 0.12f, 4);
         _enemy = new Enemy { Name = "Vigía" };
         AddChild(_enemy);
         _enemy.GlobalPosition = new Vector3(0, 0.1f, -5);
@@ -112,12 +115,14 @@ public partial class Main : Node3D
         var d = Dimensions[_dimension];
         _environment.BackgroundColor = d.Sky;
         _groundMaterial.AlbedoColor = d.Ground;
+        _grass.Visible = _dimension == 0 || _dimension == 4;
+        _grassMaterial.AlbedoColor = _dimension == 4 ? new Color(0.42f,0.46f,0.20f) : new Color(0.28f,0.48f,0.19f);
         _sun.LightColor = d.Light;
         foreach (Node child in _landmarks.GetChildren()) child.QueueFree();
         BuildLandmark(d);
         _player.GlobalPosition = new Vector3(0, 0.1f, 4);
         _player.Velocity = Vector3.Zero;
-        _enemy.ResetForDimension(new Vector3(0, 0.1f, -5), d.Accent, _dimension);
+        _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension);
         RefreshHud();
     }
 
@@ -151,17 +156,87 @@ public partial class Main : Node3D
     }
     private void BuildEnvironment()
     {
-        _environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.3f,0.49f,0.6f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.66f,0.76f,0.84f), AmbientLightEnergy = 0.65f, TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.2f, SsaoEnabled = true, SsrEnabled = false };
+        _terrainNoise = new FastNoiseLite { Seed = 48127, Frequency = 0.035f, FractalOctaves = 4, FractalGain = 0.48f, FractalLacunarity = 2.0f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth };
+        _environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.3f,0.49f,0.6f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.66f,0.76f,0.84f), AmbientLightEnergy = 0.72f, TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.16f, SsaoEnabled = true, SsrEnabled = false };
         AddChild(new WorldEnvironment { Environment = _environment });
-        _sun = new DirectionalLight3D { RotationDegrees = new Vector3(-48,-32,0), LightColor = new Color(1f,0.82f,0.62f), LightEnergy = 1.25f, ShadowEnabled = true, DirectionalShadowMaxDistance = 70 };
+        _sun = new DirectionalLight3D { RotationDegrees = new Vector3(-48,-32,0), LightColor = new Color(1f,0.82f,0.62f), LightEnergy = 1.3f, ShadowEnabled = true, DirectionalShadowMaxDistance = 80 };
         AddChild(_sun);
-        var ground = new StaticBody3D { Name = "Ground" }; AddChild(ground);
-        var mesh = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(110,110), SubdivideWidth = 80, SubdivideDepth = 80 } };
-        _groundMaterial = new StandardMaterial3D { AlbedoColor = new Color(0.16f,0.23f,0.15f), Roughness = 0.94f };
-        mesh.MaterialOverride = _groundMaterial; ground.AddChild(mesh);
-        ground.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(110,0.4f,110) }, Position = new Vector3(0,-0.2f,0) });
+
+        const int cells = 96;
+        const float size = 110f;
+        float step = size / cells;
+        var surface = new SurfaceTool();
+        surface.Begin(Mesh.PrimitiveType.Triangles);
+        for (int z = 0; z < cells; z++)
+        for (int x = 0; x < cells; x++)
+        {
+            float x0 = -size * 0.5f + x * step, x1 = x0 + step;
+            float z0 = -size * 0.5f + z * step, z1 = z0 + step;
+            Vector3 a = new(x0, GroundHeightAt(x0,z0), z0), b = new(x0, GroundHeightAt(x0,z1), z1);
+            Vector3 c = new(x1, GroundHeightAt(x1,z1), z1), d = new(x1, GroundHeightAt(x1,z0), z0);
+            float tone = 0.88f + 0.10f * (_terrainNoise.GetNoise2D((x0+x1)*0.15f,(z0+z1)*0.15f) * 0.5f + 0.5f);
+            AddTerrainVertex(surface, a, new Vector2(x0/6f,z0/6f), tone);
+            AddTerrainVertex(surface, b, new Vector2(x0/6f,z1/6f), tone);
+            AddTerrainVertex(surface, c, new Vector2(x1/6f,z1/6f), tone);
+            AddTerrainVertex(surface, a, new Vector2(x0/6f,z0/6f), tone);
+            AddTerrainVertex(surface, c, new Vector2(x1/6f,z1/6f), tone);
+            AddTerrainVertex(surface, d, new Vector2(x1/6f,z0/6f), tone);
+        }
+        surface.Index();
+        surface.GenerateNormals();
+        var terrainMesh = surface.Commit();
+        _groundMaterial = new StandardMaterial3D { AlbedoColor = new Color(0.16f,0.23f,0.15f), Roughness = 0.96f, VertexColorUseAsAlbedo = true };
+        terrainMesh.SurfaceSetMaterial(0, _groundMaterial);
+        var ground = new StaticBody3D { Name = "TerrenoConRelieve", CollisionLayer = 1, CollisionMask = 1 };
+        AddChild(ground);
+        ground.AddChild(new MeshInstance3D { Name = "MallaDelTerreno", Mesh = terrainMesh });
+        ground.AddChild(new CollisionShape3D { Shape = terrainMesh.CreateTrimeshShape() });
+        BuildGrass(cells);
     }
 
+    private float GroundHeightAt(float x, float z)
+    {
+        return _terrainNoise.GetNoise2D(x,z) * 1.65f + _terrainNoise.GetNoise2D(x*2.7f+17f,z*2.7f-9f) * 0.34f;
+    }
+
+    private static void AddTerrainVertex(SurfaceTool surface, Vector3 position, Vector2 uv, float tone)
+    {
+        surface.SetUv(uv);
+        surface.SetColor(new Color(tone, tone, tone, 1f));
+        surface.AddVertex(position);
+    }
+
+    private void BuildGrass(int clumps)
+    {
+        _grass = new Node3D { Name = "HierbaInstanciada" };
+        AddChild(_grass);
+        _grassMaterial = new StandardMaterial3D { AlbedoColor = new Color(0.28f,0.48f,0.19f), Roughness = 1f, CullMode = BaseMaterial3D.CullModeEnum.Disabled } ;
+        var blade = new PlaneMesh { Size = new Vector2(0.11f,0.42f), Material = _grassMaterial } ;
+        const int count = 1100;
+        var first = MakeGrassMultiMesh(blade, count);
+        var crossed = MakeGrassMultiMesh(blade, count);
+        var random = new Random(71831);
+        for (int i = 0; i < count; i++)
+        {
+            float x = (float)(random.NextDouble()*92.0-46.0), z = (float)(random.NextDouble()*92.0-46.0);
+            if (x*x + (z-4f)*(z-4f) < 100f) { i--; continue; }
+            float height = (float)(0.72 + random.NextDouble()*0.8);
+            float angle = (float)(random.NextDouble()*Mathf.Tau);
+            var pos = new Vector3(x, GroundHeightAt(x,z) + height*0.5f, z);
+            var basis = new Basis(Vector3.Up, angle).Scaled(new Vector3(1f,height,1f));
+            var basisCrossed = new Basis(Vector3.Up, angle + Mathf.Pi*0.5f).Scaled(new Vector3(1f,height,1f));
+            first.SetInstanceTransform(i,new Transform3D(basis,pos));
+            crossed.SetInstanceTransform(i,new Transform3D(basisCrossed,pos));
+        }
+        var grassA = new MultiMeshInstance3D { Name = "HierbaA", Multimesh = first };
+        var grassB = new MultiMeshInstance3D { Name = "HierbaB", Multimesh = crossed };
+        _grass.AddChild(grassA); _grass.AddChild(grassB);
+    }
+
+    private static MultiMesh MakeGrassMultiMesh(Mesh blade, int count)
+    {
+        return new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = blade, InstanceCount = count, VisibleInstanceCount = count };
+    }
     private void BuildLandmark(Dimension d)
     {
         var accent = new StandardMaterial3D { AlbedoColor = d.Accent, Metallic = 0.18f, Roughness = 0.3f, EmissionEnabled = true, Emission = d.Accent * 0.28f };
@@ -170,7 +245,8 @@ public partial class Main : Node3D
         for (int i = 0; i < 12; i++)
         {
             float angle = Mathf.Tau * i / 12f;
-            var pos = new Vector3(Mathf.Cos(angle)*14, 0, Mathf.Sin(angle)*14);
+            float x = Mathf.Cos(angle)*14, z = Mathf.Sin(angle)*14;
+            var pos = new Vector3(x, GroundHeightAt(x,z), z);
             if (_dimension == 0 || _dimension == 4) AddTree(pos, i, d.Accent);
             else if (_dimension == 2 || _dimension == 5) AddCrystal(pos, accent, i);
             else AddTechSpire(pos, accent, i);
@@ -178,11 +254,11 @@ public partial class Main : Node3D
         for (int i=0;i<7;i++)
         {
             float angle = Mathf.Tau * i / 7f;
-            var boulder = new MeshInstance3D { Mesh = new SphereMesh { Radius = 1, Height = 1.7f, RadialSegments = 24, Rings = 12 }, Position = new Vector3(Mathf.Cos(angle)*7,0.6f,Mathf.Sin(angle)*7), Scale = new Vector3(1.35f,0.8f,1.1f), MaterialOverride = rock };
+            var boulder = new MeshInstance3D { Mesh = new SphereMesh { Radius = 1, Height = 1.7f, RadialSegments = 24, Rings = 12 }, Position = new Vector3(Mathf.Cos(angle)*7,GroundHeightAt(Mathf.Cos(angle)*7,Mathf.Sin(angle)*7)+0.6f,Mathf.Sin(angle)*7), Scale = new Vector3(1.35f,0.8f,1.1f), MaterialOverride = rock };
             _landmarks.AddChild(boulder);
         }
-        AddPortal(new Vector3(0,0,-13), accent);
-        var title = new Label3D { Text = d.Landmark, Position = new Vector3(0,4.8f,-11), FontSize = 38, PixelSize = 0.008f, Modulate = d.Accent, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled };
+        AddPortal(new Vector3(0,GroundHeightAt(0,-13),-13), accent);
+        var title = new Label3D { Text = d.Landmark, Position = new Vector3(0,GroundHeightAt(0,-11)+4.8f,-11), FontSize = 38, PixelSize = 0.008f, Modulate = d.Accent, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled };
         _landmarks.AddChild(title);
     }
 
