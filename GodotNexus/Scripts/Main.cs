@@ -119,6 +119,7 @@ public partial class Main : Node3D
                     if (!_tamedCreatures.Contains(species)) _tamedCreatures.Add(species);
                     _enemy.MarkTamed();
                     Notify($"🐾 {species} domesticado y guardado en tu catálogo.");
+                }
             }
             else if (_player.GlobalPosition.DistanceTo(_enemy.GlobalPosition) < 4.5f)
             {
