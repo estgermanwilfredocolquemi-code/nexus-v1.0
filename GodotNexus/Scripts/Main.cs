@@ -231,7 +231,6 @@ public partial class Main : Node3D
             _chapterComplete = _savedEnemyHealth <= 0;
         }
         RefreshHud();
-        RefreshHud();
         SaveGame(false);
     }
 
