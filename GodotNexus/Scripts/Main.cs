@@ -42,7 +42,7 @@ public partial class Main : Node3D
         _player = new Player { Name = _playerName };
         AddChild(_player);
         _player.AddToGroup("player");
-        _player.GlobalPosition = new Vector3(0, GroundHeightAt(0,4) + 0.12f, 4);
+        _player.GlobalPosition = PlayerSpawnPosition;
         _enemy = new Enemy { Name = "Vigía" };
         AddChild(_enemy);
         _enemy.GlobalPosition = new Vector3(0, 0.1f, -5);
@@ -121,7 +121,7 @@ public partial class Main : Node3D
         _sun.LightColor = d.Light;
         foreach (Node child in _landmarks.GetChildren()) child.QueueFree();
         BuildLandmark(d);
-        _player.GlobalPosition = new Vector3(0, 0.1f, 4);
+        _player.GlobalPosition = PlayerSpawnPosition;
         _player.Velocity = Vector3.Zero;
         _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension);
         RefreshHud();
@@ -205,6 +205,8 @@ public partial class Main : Node3D
         });
         BuildGrass(cells);
     }
+
+    public Vector3 PlayerSpawnPosition => new(0, GroundHeightAt(0, 4) + 0.08f, 4);
 
     private float GroundHeightAt(float x, float z)
     {
