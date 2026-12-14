@@ -16,10 +16,10 @@ public partial class Main : Node3D
 
     private static readonly Dimension[] Dimensions =
     {
-        new("TIERRA SALVAJE", "I · La primera cicatriz", "Las huellas gigantes rodean un portal recién abierto. Encuentra quién lo despertó.", new(0.30f,0.49f,0.60f), new(0.16f,0.23f,0.15f), new(1f,0.82f,0.62f), new(0.28f,0.78f,0.34f), "BOSQUE ANCESTRAL"),
+        new("CIUDAD NEXUS", "I · La primera cicatriz", "Explora el distrito, rompe las cajas de suministro y derrota al Caballero del Umbral.", new(0.28f,0.43f,0.56f), new(0.18f,0.20f,0.22f), new(1f,0.82f,0.66f), new(0.28f,0.78f,0.92f), "DISTRITO NEXUS"),
         new("ZONA ZOMBI", "II · La señal rota", "La señal de emergencia atrae infectados. Cruza el distrito y encuentra quién sigue transmitiendo.", new(0.25f,0.32f,0.31f), new(0.19f,0.20f,0.16f), new(0.78f,0.78f,0.61f), new(0.56f,0.72f,0.32f), "DISTRITO EN RUINAS"),
         new("CONGELACIÓN", "III · El invierno que escucha", "El hielo repite voces del pasado. Sigue el eco hasta la torre del norte.", new(0.43f,0.64f,0.74f), new(0.42f,0.58f,0.64f), new(0.72f,0.86f,1f), new(0.46f,0.88f,1f), "GLACIAR DE VIDRIO"),
-        new("CIUDAD NEXUS", "IV · Señal fantasma", "Una ciudad tecnológica transmite desde una dimensión que ya no existe.", new(0.12f,0.19f,0.32f), new(0.19f,0.22f,0.28f), new(0.55f,0.76f,1f), new(0.22f,0.83f,1f), "DISTRITO LUMEN"),
+        new("EL UMBRAL", "IV · Señal fantasma", "Una ciudad tecnológica transmite desde una dimensión que ya no existe.", new(0.12f,0.19f,0.32f), new(0.19f,0.22f,0.28f), new(0.55f,0.76f,1f), new(0.22f,0.83f,1f), "DISTRITO LUMEN"),
         new("ERA JURÁSICA", "V · Gigantes bajo la lluvia", "Los dinosaurios huyen de una tormenta extraña. Descubre qué altera su territorio.", new(0.33f,0.47f,0.37f), new(0.23f,0.26f,0.17f), new(0.82f,0.92f,0.68f), new(0.82f,0.62f,0.23f), "VALLE DE LOS TITANES"),
         new("REINO DRACÓNICO", "VI · Ceniza en el cielo", "Una cría de dragón protege el último nido. Gánate su confianza antes de cruzar.", new(0.24f,0.28f,0.43f), new(0.20f,0.17f,0.20f), new(0.73f,0.78f,1f), new(0.35f,0.78f,1f), "NIDO DE LAS BRUMAS")
     };
@@ -31,6 +31,10 @@ public partial class Main : Node3D
     private int _launchDimension;
     private readonly List<string> _tamedCreatures = new();
     private StandardMaterial3D _groundMaterial = null!;
+    private StaticBody3D _terrainBody = null!;
+    private StaticBody3D _cityFloor = null!;
+    private int _credits;
+    private int _cratesDestroyed;
     private FastNoiseLite _terrainNoise = null!;
     private Node3D _grass = null!;
     private StandardMaterial3D _grassMaterial = null!;
@@ -113,6 +117,14 @@ public partial class Main : Node3D
         }
     }
 
+    public void OnCrateDestroyed(int reward)
+    {
+        _credits += reward;
+        _cratesDestroyed++;
+        _story.Text = $"CAJA ROTA · +{reward} créditos. Busca las otras cajas antes del jefe.";
+        RefreshHud();
+    }
+
     public void Notify(string message)
     {
         _chapterComplete = true;
@@ -127,21 +139,29 @@ public partial class Main : Node3D
         var d = Dimensions[_dimension];
         _environment.BackgroundColor = d.Sky;
         _groundMaterial.AlbedoColor = d.Ground;
-        _grass.Visible = _dimension == 0 || _dimension == 4;
+        bool cityMode = _dimension == 0;
+        _grass.Visible = _dimension == 4;
+        _terrainBody.CollisionLayer = cityMode ? 0u : 1u;
+        _terrainBody.CollisionMask = cityMode ? 0u : 1u;
+        _terrainBody.Visible = !cityMode;
+        _cityFloor.GetChild<CollisionShape3D>(0).Disabled = !cityMode;
+        _cityFloor.CollisionLayer = cityMode ? 1u : 0u;
+        _cityFloor.CollisionMask = cityMode ? 1u : 0u;
         _grassMaterial.AlbedoColor = _dimension == 4 ? new Color(0.42f,0.46f,0.20f) : new Color(0.28f,0.48f,0.19f);
         _sun.LightColor = d.Light;
         foreach (Node child in _landmarks.GetChildren()) child.QueueFree();
         BuildLandmark(d);
         _player.GlobalPosition = PlayerSpawnPosition;
         _player.Velocity = Vector3.Zero;
-        _enemy.ResetForDimension(new Vector3(0, GroundHeightAt(0,-5) + 0.12f, -5), d.Accent, _dimension, SelectedCreaturePath());
+        _enemy.ResetForDimension(EnemySpawnPosition, d.Accent, _dimension, SelectedCreaturePath());
         RefreshHud();
     }
 
     private void RefreshHud()
     {
         var d = Dimensions[_dimension];
-        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ 100    {d.Chapter}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · C catálogo · RePág/AvPág cambiar criatura · 1–6 dimensiones";
+        string objective = _dimension == 0 ? $"   ¤ {_credits} créditos · cajas {_cratesDestroyed}/4 · JEFE {_enemy.Health}/{_enemy.MaxHealth} HP" : "";
+        _status.Text = $"NEXUS  /  {_dimension + 1}/6  {d.Name}     ♥ 100    {d.Chapter}{objective}\nExplorador: {_playerName} · WASD mover · Shift correr · Espacio saltar · Ratón mirar · clic atacar · clic der. esquivar · E interactuar/domesticar · C catálogo · RePág/AvPág cambiar criatura · 1–6 dimensiones";
         _story.Text = _chapterComplete ? $"CAPÍTULO COMPLETADO · {d.Story}" : d.Story;
         _catalog.Text = BuildCatalogText();
     }
@@ -160,6 +180,8 @@ public partial class Main : Node3D
     }
 
     private string SelectedCreaturePath()
+    {
+        if (_dimension == 0) return "res://Assets/Models/Bosses/plate-armour-knight.glb";
     {
         if (_dimension == 1) return $"res://Assets/Models/Zombies/{ZombieModels[_selectedZombie]}.glb";
         if (_dimension == 4) return $"res://Assets/Models/Dinosaurs/{DinosaurModels[_selectedDinosaur]}.glb";
@@ -231,6 +253,7 @@ public partial class Main : Node3D
         _groundMaterial = new StandardMaterial3D { AlbedoColor = new Color(0.16f,0.23f,0.15f), Roughness = 0.96f, VertexColorUseAsAlbedo = true };
         terrainMesh.SurfaceSetMaterial(0, _groundMaterial);
         var ground = new StaticBody3D { Name = "TerrenoConRelieve", CollisionLayer = 1, CollisionMask = 1 };
+_terrainBody = ground;
         AddChild(ground);
         ground.AddChild(new MeshInstance3D { Name = "MallaDelTerreno", Mesh = terrainMesh });
         ground.AddChild(new CollisionShape3D { Shape = terrainMesh.CreateTrimeshShape() });
@@ -246,9 +269,12 @@ public partial class Main : Node3D
             Position = new Vector3(0,-0.25f,0)
         });
         BuildGrass(cells);
+        _cityFloor = new StaticBody3D { Name = "ColisionSueloCiudad", CollisionLayer = 0, CollisionMask = 0 };
+        _cityFloor.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(58f,0.4f,98f) } });
+        AddChild(_cityFloor);
     }
 
-    public Vector3 PlayerSpawnPosition => new(0, GroundHeightAt(0, 4) + 0.08f, 4);
+public Vector3 PlayerSpawnPosition => _dimension == 0 ? new Vector3(0,0.22f,8f) : new Vector3(0,GroundHeightAt(0,4)+0.08f,4);
 
     private float GroundHeightAt(float x, float z)
     {
@@ -296,6 +322,7 @@ public partial class Main : Node3D
     private void BuildLandmark(Dimension d)
     {
         var accent = new StandardMaterial3D { AlbedoColor = d.Accent, Metallic = 0.18f, Roughness = 0.3f, EmissionEnabled = true, Emission = d.Accent * 0.28f };
+        if (_dimension == 0 && BuildCityScene(d)) return;
         var rock = new StandardMaterial3D { AlbedoColor = new Color(d.Ground.R*1.45f,d.Ground.G*1.45f,d.Ground.B*1.45f), Roughness = 0.9f };
         // Each world gets a distinct silhouette around a shared playable clearing.
         for (int i = 0; i < 12; i++)
@@ -319,6 +346,24 @@ public partial class Main : Node3D
     }
 
     private void AddTree(Vector3 pos, int seed, Color accent)
+    private bool BuildCityScene(Dimension d)
+    {
+        const string cityPath = "res://Assets/Models/Worlds/san-francisco-hill-district.glb";
+        if (!ResourceLoader.Exists(cityPath)) return false;
+        var packed = GD.Load<PackedScene>(cityPath);
+        if (packed == null) return false;
+        var city = packed.Instantiate<Node3D>();
+        city.Name = "DistritoUrbanoConTexturas";
+        city.Scale = Vector3.One * 0.20f;
+        city.Position = new Vector3(0,0.20f,0);
+        _landmarks.AddChild(city);
+        foreach (Vector3 position in new[] { new Vector3(-4f,0.22f,-4f), new Vector3(4f,0.22f,-4f), new Vector3(-4f,0.22f,-13f), new Vector3(4f,0.22f,-13f) })
+            _landmarks.AddChild(new LootCrate { Position = position });
+        AddPortal(new Vector3(0,0.20f,-19f), new StandardMaterial3D { AlbedoColor=d.Accent,EmissionEnabled=true,Emission=d.Accent*0.7f,Metallic=0.25f });
+        _landmarks.AddChild(new Label3D { Text="DISTRITO NEXUS · CABALLERO DEL UMBRAL",Position=new Vector3(0,8f,-18f),FontSize=28,PixelSize=0.009f,Modulate=d.Accent,Billboard=BaseMaterial3D.BillboardModeEnum.Enabled });
+        return true;
+    }
+
     {
         var tree = new Node3D { Position = pos, Rotation = new Vector3(0, seed*0.71f, 0), Scale = new Vector3(0.82f+(seed%4)*0.13f, 0.82f+(seed%3)*0.18f, 0.82f+(seed%4)*0.13f) };
         _landmarks.AddChild(tree);
